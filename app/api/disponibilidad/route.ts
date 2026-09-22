@@ -11,17 +11,20 @@ export async function GET(req: NextRequest) {
 
   const { barberiaId, barberoId, fecha, hold, slot, servicioId } = parsed.data;
 
-let duracion = parsed.data.duracion;
-if (servicioId) {
-  const servicio = await prisma.servicio.findFirst({
-    where: { id: servicioId, barberiaId, activo: true },
-    select: { duracion: true },
-  });
-  if (!servicio) {
-    return NextResponse.json({ error: "Servicio no encontrado" }, { status: 404 });
+  let duracion = parsed.data.duracion;
+  if (servicioId) {
+    const servicio = await prisma.servicio.findFirst({
+      where: { id: servicioId, barberiaId, activo: true },
+      select: { duracion: true },
+    });
+    if (!servicio) {
+      return NextResponse.json({ error: "Servicio no encontrado" }, { status: 404 });
+    }
+    duracion = servicio.duracion;
   }
-  duracion = servicio.duracion;
-}
+  if (!duracion) {
+    return NextResponse.json({ error: "duracion o servicioId requerido" }, { status: 400 });
+  }
 
   const tenant = await prisma.barberia.findUnique({ where: { id: barberiaId } });
   if (!tenant) {
