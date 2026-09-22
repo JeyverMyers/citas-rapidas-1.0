@@ -35,10 +35,6 @@ export function parseTimeToDate(hhmm: string): Date {
   return minutesToTimeDate(h * 60 + m);
 }
 
-export function dateOnlyUtc(date: Date): Date {
-  return new Date(Date.UTC(date.getUTCFullYear(), date.getUTCMonth(), date.getUTCDate()));
-}
-
 export function whatsappLink(phone: string, message: string): string {
   const digits = phone.replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
