@@ -22,7 +22,7 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
   const [slug, setSlug] = useState("");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminNombre, setAdminNombre] = useState("");
-  const [adminPassword, setAdminPassword] = useState("123456");
+  const [adminPassword, setAdminPassword] = useState("barberflow2026");
 
   async function createShop(e: FormEvent) {
     e.preventDefault();
@@ -40,10 +40,16 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
       }),
     });
     if (!res.ok) {
-      toast.error("No se pudo crear");
+      const data = await res.json().catch(() => ({}));
+      toast.error(data.error ?? "No se pudo crear");
       return;
     }
     toast.success("Barbería creada");
+    setNombre("");
+    setSlug("");
+    setAdminEmail("");
+    setAdminNombre("");
+    setAdminPassword("barberflow2026");
     window.location.reload();
   }
 
@@ -54,7 +60,11 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: row.id, estadoSuscripcion: next }),
     });
-    if (!res.ok) return;
+    if (!res.ok) {
+      const data = await res.json().catch(() => ({}));
+      toast.error(data.error ?? "No se pudo cambiar el estado");
+      return;
+    }
     setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, estadoSuscripcion: next } : r)));
   }
 
@@ -66,7 +76,12 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
       </div>
       <form className="grid max-w-3xl gap-3 rounded-xl border border-white/10 bg-[#161616] p-4 md:grid-cols-2" onSubmit={createShop}>
         <Input placeholder="Nombre barbería" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
-        <Input placeholder="slug" value={slug} onChange={(e) => setSlug(e.target.value)} required />
+        <Input
+          placeholder="slug (minúsculas, guiones)"
+          value={slug}
+          onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
+          required
+        />
         <Input placeholder="Admin nombre" value={adminNombre} onChange={(e) => setAdminNombre(e.target.value)} required />
         <Input placeholder="Admin email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
         <Input placeholder="Password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} required />
