@@ -29,7 +29,8 @@ export async function POST(req: NextRequest) {
   if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   const parsed = superAdminBarberiaSchema.safeParse(await req.json());
   if (!parsed.success) {
-    return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    const firstError = parsed.error.errors[0]?.message ?? "Datos inválidos";
+    return NextResponse.json({ error: firstError }, { status: 400 });
   }
   const slugEnUso = await prisma.barberia.findUnique({
     where: { slug: parsed.data.slug },
