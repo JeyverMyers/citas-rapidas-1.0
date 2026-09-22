@@ -1,0 +1,56 @@
+import { NextResponse } from "next/server";
+import type { NextRequest } from "next/server";
+import { getToken } from "next-auth/jwt";
+
+const DASHBOARD_PREFIXES = ["/dashboard", "/agenda", "/barberos", "/servicios", "/clientes", "/finanzas", "/configuracion"];
+
+export async function middleware(req: NextRequest) {
+  const { pathname, searchParams } = req.nextUrl;
+
+  if (pathname.startsWith("/api/") && !pathname.startsWith("/api/auth")) {
+    const isPublicApi =
+      pathname.startsWith("/api/barberias") ||
+      pathname.startsWith("/api/disponibilidad") ||
+    (pathname === "/api/citas" && req.method === "POST");
+
+    const tenantParam = searchParams.get("barberiaId");
+    if (!isPublicApi && req.method === "GET" && !tenantParam) {
+      return NextResponse.json(
+        { error: "barberiaId es obligatorio en todas las consultas" },
+        { status: 400 },
+      );
+    }
+  }
+
+  const token = await getToken({ req, secret: process.env.NEXTAUTH_SECRET });
+
+  const isDashboard = DASHBOARD_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
+  const isSuper = pathname.startsWith("/super-admin");
+
+  if (isDashboard || isSuper) {
+    if (!token) {
+      const login = new URL("/login", req.url);
+      login.searchParams.set("callbackUrl", pathname);
+      return NextResponse.redirect(login);
+    }
+    if (isSuper && token.rol !== "super_admin") {
+      return NextResponse.redirect(new URL("/dashboard", req.url));
+    }
+    if (isDashboard && token.rol === "super_admin") {
+      return NextResponse.redirect(new URL("/super-admin", req.url));
+    }
+  }
+
+  if (pathname === "/login" && token) {
+    if (token.rol === "super_admin") {
+      return NextResponse.redirect(new URL("/super-admin", req.url));
+    }
+    return NextResponse.redirect(new URL("/dashboard", req.url));
+  }
+
+  return NextResponse.next();
+}
+
+export const config = {
+  matcher: ["/((?!_next/static|_next/image|favicon.ico).*)"],
+};

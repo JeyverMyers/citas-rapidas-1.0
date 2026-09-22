@@ -1,0 +1,141 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+enum Plan {
+  basico
+  pro
+  premium
+}
+
+enum EstadoSuscripcion {
+  activa
+  vencida
+  pausada
+}
+
+enum Rol {
+  super_admin
+  admin_barberia
+  barbero
+}
+
+enum EstadoCita {
+  pendiente
+  confirmada
+  en_silla
+  completada
+  cancelada
+  no_show
+}
+
+enum MetodoPago {
+  wompi
+  nequi
+  efectivo
+}
+
+model Barberia {
+  id                  String             @id @default(uuid())
+  slug                String             @unique
+  nombre              String
+  logoUrl             String?
+  colorPrimario       String             @default("#C5A880")
+  direccion           String?
+  whatsapp            String?
+  instagram           String?
+  plan                Plan               @default(basico)
+  estadoSuscripcion   EstadoSuscripcion  @default(activa)
+  fechaVencimiento    DateTime?
+  usuarios            Usuario[]
+  barberos            Barbero[]
+  servicios           Servicio[]
+  clientes            Cliente[]
+  citas               Cita[]
+  createdAt           DateTime           @default(now())
+}
+
+model Usuario {
+  id         String    @id @default(uuid())
+  barberiaId String?
+  email      String    @unique
+  password   String
+  rol        Rol
+  nombre     String
+  barberia   Barberia? @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+
+  @@index([barberiaId])
+}
+
+model Barbero {
+  id         String     @id @default(uuid())
+  barberiaId String
+  nombre     String
+  fotoUrl    String?
+  comision   Int        @default(50)
+  activo     Boolean    @default(true)
+  barberia   Barberia   @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  servicios  Servicio[]
+  citas      Cita[]
+
+  @@index([barberiaId])
+}
+
+model Servicio {
+  id         String    @id @default(uuid())
+  barberiaId String
+  nombre     String
+  duracion   Int
+  precio     Decimal   @db.Decimal(10, 2)
+  activo     Boolean   @default(true)
+  barberia   Barberia  @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  barberos   Barbero[]
+  citas      Cita[]
+
+  @@index([barberiaId])
+}
+
+model Cliente {
+  id           String    @id @default(uuid())
+  barberiaId   String
+  nombre       String
+  telefono     String
+  notas        String?   @db.Text
+  totalVisitas Int       @default(0)
+  ultimaVisita DateTime?
+  barberia     Barberia  @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  citas        Cita[]
+
+  @@unique([barberiaId, telefono])
+  @@index([barberiaId])
+}
+
+model Cita {
+  id           String      @id @default(uuid())
+  barberiaId   String
+  clienteId    String
+  barberoId    String
+  servicioId   String
+  fecha        DateTime    @db.Date
+  horaInicio   DateTime    @db.Time
+  horaFin      DateTime    @db.Time
+  estado       EstadoCita  @default(pendiente)
+  precioFinal  Decimal     @db.Decimal(10, 2)
+  abonoPagado  Decimal     @default(0) @db.Decimal(10, 2)
+  metodoPago   MetodoPago  @default(efectivo)
+  barberia     Barberia    @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  cliente      Cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  barbero      Barbero     @relation(fields: [barberoId], references: [id], onDelete: Restrict)
+  servicio     Servicio    @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  createdAt    DateTime    @default(now())
+
+  @@index([barberiaId, fecha, barberoId])
+  @@index([clienteId])
+  @@index([barberoId])
+  @@index([servicioId])
+}

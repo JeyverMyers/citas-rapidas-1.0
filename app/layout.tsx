@@ -1,0 +1,39 @@
+import type { Metadata, Viewport } from "next";
+import { Inter, Oswald } from "next/font/google";
+import { Providers } from "@/components/providers";
+import { PwaRegister } from "@/components/pwa-register";
+import "./globals.css";
+
+const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
+const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
+
+export const metadata: Metadata = {
+  title: "BarberFlow — Citas para barberías",
+  description: "SaaS multi-tenant white-label de reservas para barberías.",
+  manifest: "/manifest.webmanifest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "black-translucent",
+    title: "BarberFlow",
+  },
+};
+
+export const viewport: Viewport = {
+  themeColor: "#0F0F0F",
+  width: "device-width",
+  initialScale: 1,
+  maximumScale: 1,
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="es" className="dark">
+      <body className={`${inter.variable} ${oswald.variable} min-h-screen`}>
+        <Providers>
+          <PwaRegister />
+          {children}
+        </Providers>
+      </body>
+    </html>
+  );
+}

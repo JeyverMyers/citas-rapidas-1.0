@@ -1,0 +1,78 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 6%;
+    --foreground: 36 28% 92%;
+    --card: 0 0% 9%;
+    --card-foreground: 36 28% 92%;
+    --popover: 0 0% 8%;
+    --popover-foreground: 36 28% 92%;
+    --primary: 36 37% 64%;
+    --primary-foreground: 0 0% 6%;
+    --secondary: 0 0% 14%;
+    --secondary-foreground: 36 28% 92%;
+    --muted: 0 0% 14%;
+    --muted-foreground: 0 0% 64%;
+    --accent: 36 20% 18%;
+    --accent-foreground: 36 37% 64%;
+    --destructive: 0 62% 40%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 0 0% 18%;
+    --input: 0 0% 18%;
+    --ring: 36 37% 64%;
+    --radius: 0.75rem;
+    --sidebar-background: 0 0% 7%;
+    --sidebar-foreground: 36 28% 92%;
+    --sidebar-border: 0 0% 16%;
+    --sidebar-accent: 0 0% 12%;
+    --brand: #c5a880;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-ink text-foreground antialiased font-sans;
+    background: #0f0f0f;
+  }
+
+  h1,
+  h2,
+  h3,
+  .font-display {
+    font-family: var(--font-oswald), Oswald, sans-serif;
+    letter-spacing: 0.02em;
+  }
+}
+
+.rbc-calendar {
+  color: #ece6da;
+  font-family: inherit;
+}
+.rbc-toolbar button {
+  color: #c5a880 !important;
+  border-color: #2a2a2a !important;
+}
+.rbc-today {
+  background: rgba(197, 168, 128, 0.08) !important;
+}
+.rbc-off-range-bg {
+  background: #141414 !important;
+}
+.rbc-header {
+  border-color: #222 !important;
+  padding: 8px 0;
+}
+.rbc-time-view,
+.rbc-month-view,
+.rbc-time-content,
+.rbc-timeslot-group,
+.rbc-day-slot .rbc-time-slot,
+.rbc-month-row + .rbc-month-row,
+.rbc-day-bg + .rbc-day-bg {
+  border-color: #222 !important;
+}

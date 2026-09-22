@@ -1,0 +1,84 @@
+import { z } from "zod";
+
+export const loginSchema = z.object({
+  email: z.string().email("Email inválido"),
+  password: z.string().min(4, "Contraseña requerida"),
+});
+
+export const disponibilidadQuerySchema = z.object({
+  barberiaId: z.string().min(1),
+  barberoId: z.string().min(1).optional(),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha YYYY-MM-DD"),
+  duracion: z.coerce.number().int().min(10).max(240).optional(),
+  hold: z.enum(["true", "false"]).optional(),
+  slot: z.string().optional(),
+  servicioId: z.string().optional(),
+});
+
+export const crearCitaSchema = z.object({
+  barberiaId: z.string().min(1),
+  barberoId: z.string().min(1).optional(),
+  servicioId: z.string().min(1),
+  fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
+  horaInicio: z
+  .string()
+  .regex(/^\d{2}:\d{2}$/, "Formato HH:MM")
+  .refine((v) => {
+    const [h, m] = v.split(":").map(Number);
+    const total = h * 60 + m;
+    return total >= 9 * 60 && total <= 19 * 60;
+  }, "Hora fuera del horario laboral (9:00 - 19:00)"),
+  nombre: z.string().min(2),
+  telefono: z.string().min(7),
+  metodoPago: z.enum(["wompi", "nequi", "efectivo"]).default("efectivo"),
+  abonoPagado: z.coerce.number().min(0).default(0),
+  cualquierBarbero: z.boolean().optional(),
+});
+
+export const barberoSchema = z.object({
+  barberiaId: z.string().min(1),
+  nombre: z.string().min(2),
+  fotoUrl: z.string().url().optional().or(z.literal("")),
+  comision: z.coerce.number().int().min(0).max(100).default(50),
+  activo: z.boolean().default(true),
+  servicioIds: z.array(z.string()).optional(),
+});
+
+export const servicioSchema = z.object({
+  barberiaId: z.string().min(1),
+  nombre: z.string().min(2),
+  duracion: z.coerce.number().int().positive(),
+  precio: z.coerce.number().positive(),
+  activo: z.boolean().default(true),
+});
+
+export const clienteSchema = z.object({
+  barberiaId: z.string().min(1),
+  nombre: z.string().min(2),
+  telefono: z.string().min(7),
+  notas: z.string().optional(),
+});
+
+export const configBarberiaSchema = z.object({
+  nombre: z.string().min(2).optional(),
+  logoUrl: z.string().optional(),
+  colorPrimario: z.string().regex(/^#([0-9A-Fa-f]{6})$/).optional(),
+  direccion: z.string().optional(),
+  whatsapp: z.string().optional(),
+  instagram: z.string().optional(),
+});
+
+export const estadoCitaSchema = z.object({
+  estado: z.enum(["pendiente", "confirmada", "en_silla", "completada", "cancelada", "no_show"]),
+});
+
+export const superAdminBarberiaSchema = z.object({
+  nombre: z.string().min(2),
+  slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
+  plan: z.enum(["basico", "pro", "premium"]),
+  estadoSuscripcion: z.enum(["activa", "vencida", "pausada"]),
+  fechaVencimiento: z.string().optional(),
+  adminEmail: z.string().email(),
+  adminNombre: z.string().min(2),
+  adminPassword: z.string().min(6),
+});

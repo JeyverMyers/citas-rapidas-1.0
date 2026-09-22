@@ -1,0 +1,124 @@
+import { NextRequest, NextResponse } from "next/server";
+import { EstadoCita } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
+import { getBusyIntervals, pickAnyBarbero } from "@/lib/availability";
+import { releaseHold } from "@/lib/holds";
+import { requireBarberiaId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
+import { crearCitaSchema } from "@/lib/validations";
+import { parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
+
+export async function GET(req: NextRequest) {
+  try {
+    const barberiaId = requireBarberiaId(req.nextUrl.searchParams);
+    await requireTenantAccess(barberiaId);
+    const fecha = req.nextUrl.searchParams.get("fecha");
+    const barberoId = req.nextUrl.searchParams.get("barberoId");
+
+    const citas = await prisma.cita.findMany({
+      where: {
+        barberiaId,
+        ...(fecha ? { fecha: new Date(`${fecha}T00:00:00.000Z`) } : {}),
+        ...(barberoId ? { barberoId } : {}),
+      },
+      include: {
+        cliente: true,
+        barbero: true,
+        servicio: true,
+      },
+      orderBy: [{ fecha: "asc" }, { horaInicio: "asc" }],
+    });
+
+    return NextResponse.json(
+      citas.map((c) => ({
+        ...c,
+        precioFinal: Number(c.precioFinal),
+        abonoPagado: Number(c.abonoPagado),
+      })),
+    );
+  } catch (error) {
+    return tenantErrorResponse(error);
+  }
+}
+
+export async function POST(req: NextRequest) {
+  try {
+    const json: unknown = await req.json();
+    const parsed = crearCitaSchema.safeParse(json);
+    if (!parsed.success) {
+      return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    }
+
+    const data = parsed.data;
+    const servicio = await prisma.servicio.findFirst({
+      where: { id: data.servicioId, barberiaId: data.barberiaId, activo: true },
+    });
+    if (!servicio) {
+      return NextResponse.json({ error: "Servicio no encontrado" }, { status: 404 });
+    }
+
+    let barberoId = data.barberoId;
+    if (!barberoId || data.cualquierBarbero) {
+      const picked = await pickAnyBarbero({
+        barberiaId: data.barberiaId,
+        servicioId: data.servicioId,
+        fecha: data.fecha,
+        duracion: servicio.duracion,
+        horaInicio: data.horaInicio,
+      });
+      if (!picked) {
+        return NextResponse.json({ error: "No hay barberos disponibles" }, { status: 409 });
+      }
+      barberoId = picked.barbero.id;
+    }
+
+    const startMin = toMinutes(parseTimeToDate(data.horaInicio));
+    const endMin = startMin + servicio.duracion;
+    const busy = await getBusyIntervals(barberoId, data.fecha);
+    const collision = busy.some((b) => startMin < b.end && endMin > b.start);
+    if (collision) {
+      return NextResponse.json({ error: "El horario choca con otra cita" }, { status: 409 });
+    }
+
+    const cliente = await prisma.cliente.upsert({
+      where: {
+        barberiaId_telefono: {
+          barberiaId: data.barberiaId,
+          telefono: data.telefono,
+        },
+      },
+      update: { nombre: data.nombre },
+      create: {
+        barberiaId: data.barberiaId,
+        nombre: data.nombre,
+        telefono: data.telefono,
+      },
+    });
+
+    const cita = await prisma.cita.create({
+      data: {
+        barberiaId: data.barberiaId,
+        clienteId: cliente.id,
+        barberoId,
+        servicioId: servicio.id,
+        fecha: new Date(`${data.fecha}T00:00:00.000Z`),
+        horaInicio: parseTimeToDate(data.horaInicio),
+        horaFin: minutesToTimeDate(endMin),
+        estado: EstadoCita.pendiente,
+        precioFinal: servicio.precio,
+        abonoPagado: data.abonoPagado,
+        metodoPago: data.metodoPago,
+      },
+      include: { barbero: true, servicio: true, cliente: true, barberia: true },
+    });
+
+    releaseHold(barberoId, data.fecha, startMin);
+
+    return NextResponse.json({
+      ...cita,
+      precioFinal: Number(cita.precioFinal),
+      abonoPagado: Number(cita.abonoPagado),
+    });
+  } catch (error) {
+    return tenantErrorResponse(error);
+  }
+}

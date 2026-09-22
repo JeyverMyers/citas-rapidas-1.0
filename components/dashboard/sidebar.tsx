@@ -1,0 +1,64 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { signOut } from "next-auth/react";
+import {
+  CalendarDays,
+  LayoutDashboard,
+  Scissors,
+  Users,
+  Wallet,
+  Settings,
+  LogOut,
+  UserRound,
+} from "lucide-react";
+import { cn } from "@/lib/utils";
+
+const items = [
+  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+  { href: "/agenda", label: "Agenda", icon: CalendarDays },
+  { href: "/barberos", label: "Barberos", icon: UserRound },
+  { href: "/servicios", label: "Servicios", icon: Scissors },
+  { href: "/clientes", label: "Clientes", icon: Users },
+  { href: "/finanzas", label: "Finanzas", icon: Wallet },
+  { href: "/configuracion", label: "Configuración", icon: Settings },
+];
+
+export function Sidebar({ nombre }: { nombre: string }) {
+  const pathname = usePathname();
+  return (
+    <aside className="flex h-full w-64 flex-col border-r border-white/10 bg-[#121212] p-4">
+      <div className="mb-8">
+        <p className="text-xs uppercase tracking-[0.3em] text-gold">BarberFlow</p>
+        <h2 className="font-display text-2xl">{nombre}</h2>
+      </div>
+      <nav className="flex flex-1 flex-col gap-1">
+        {items.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={cn(
+                "flex items-center gap-3 rounded-lg px-3 py-2 text-sm",
+                active ? "bg-gold text-ink" : "text-white/70 hover:bg-white/5",
+              )}
+            >
+              <Icon className="h-4 w-4" />
+              {item.label}
+            </Link>
+          );
+        })}
+      </nav>
+      <button
+        onClick={() => void signOut({ callbackUrl: "/login" })}
+        className="mt-4 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5"
+      >
+        <LogOut className="h-4 w-4" />
+        Salir
+      </button>
+    </aside>
+  );
+}

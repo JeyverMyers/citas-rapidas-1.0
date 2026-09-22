@@ -1,0 +1,108 @@
+"use client";
+
+import { FormEvent, useState } from "react";
+import { toast } from "sonner";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { Badge } from "@/components/ui/badge";
+
+type BarberiaRow = {
+  id: string;
+  nombre: string;
+  slug: string;
+  plan: string;
+  estadoSuscripcion: string;
+  _count: { citas: number; clientes: number; usuarios: number };
+};
+
+export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
+  const [rows, setRows] = useState(initial);
+  const [nombre, setNombre] = useState("");
+  const [slug, setSlug] = useState("");
+  const [adminEmail, setAdminEmail] = useState("");
+  const [adminNombre, setAdminNombre] = useState("");
+  const [adminPassword, setAdminPassword] = useState("123456");
+
+  async function createShop(e: FormEvent) {
+    e.preventDefault();
+    const res = await fetch("/api/super-admin/barberias", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        nombre,
+        slug,
+        plan: "basico",
+        estadoSuscripcion: "activa",
+        adminEmail,
+        adminNombre,
+        adminPassword,
+      }),
+    });
+    if (!res.ok) {
+      toast.error("No se pudo crear");
+      return;
+    }
+    toast.success("Barbería creada");
+    window.location.reload();
+  }
+
+  async function toggleEstado(row: BarberiaRow) {
+    const next = row.estadoSuscripcion === "activa" ? "pausada" : "activa";
+    const res = await fetch("/api/super-admin/barberias", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ id: row.id, estadoSuscripcion: next }),
+    });
+    if (!res.ok) return;
+    setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, estadoSuscripcion: next } : r)));
+  }
+
+  return (
+    <div className="space-y-8 p-8">
+      <div>
+        <p className="text-xs uppercase tracking-[0.3em] text-gold">BarberFlow</p>
+        <h1 className="font-display text-4xl">Super Admin</h1>
+      </div>
+      <form className="grid max-w-3xl gap-3 rounded-xl border border-white/10 bg-[#161616] p-4 md:grid-cols-2" onSubmit={createShop}>
+        <Input placeholder="Nombre barbería" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+        <Input placeholder="slug" value={slug} onChange={(e) => setSlug(e.target.value)} required />
+        <Input placeholder="Admin nombre" value={adminNombre} onChange={(e) => setAdminNombre(e.target.value)} required />
+        <Input placeholder="Admin email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
+        <Input placeholder="Password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} required />
+        <Button variant="gold" type="submit">Crear tenant</Button>
+      </form>
+      <Table>
+        <TableHeader>
+          <TableRow>
+            <TableHead>Barbería</TableHead>
+            <TableHead>Plan</TableHead>
+            <TableHead>Estado</TableHead>
+            <TableHead>Citas</TableHead>
+            <TableHead></TableHead>
+          </TableRow>
+        </TableHeader>
+        <TableBody>
+          {rows.map((row) => (
+            <TableRow key={row.id}>
+              <TableCell>
+                {row.nombre}
+                <div className="text-xs text-white/40">/c/{row.slug}</div>
+              </TableCell>
+              <TableCell>{row.plan}</TableCell>
+              <TableCell>
+                <Badge variant={row.estadoSuscripcion === "activa" ? "gold" : "outline"}>{row.estadoSuscripcion}</Badge>
+              </TableCell>
+              <TableCell>{row._count.citas}</TableCell>
+              <TableCell>
+                <Button size="sm" variant="outline" onClick={() => void toggleEstado(row)}>
+                  Pausar/Activar
+                </Button>
+              </TableCell>
+            </TableRow>
+          ))}
+        </TableBody>
+      </Table>
+    </div>
+  );
+}
