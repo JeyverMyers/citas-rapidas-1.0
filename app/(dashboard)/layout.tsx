@@ -1,4 +1,5 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
+import { UserMenu } from "./_components/user-menu";
 import { getDashboardContext } from "@/lib/dashboard";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
@@ -12,6 +13,10 @@ export default async function DashboardLayout({ children }: { children: React.Re
         <div className="border-b border-white/10 p-3 md:hidden">
           <Sidebar nombre={barberia.nombre} />
         </div>
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-white/10 bg-[#0F0F0F]/95 px-4 backdrop-blur md:px-8">
+          <p className="text-xs uppercase tracking-[0.3em] text-gold">BarberFlow</p>
+          <UserMenu barberiaNombre={barberia.nombre} />
+        </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
       </div>
     </div>
