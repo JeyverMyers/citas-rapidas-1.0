@@ -80,5 +80,5 @@ export const superAdminBarberiaSchema = z.object({
   fechaVencimiento: z.string().optional(),
   adminEmail: z.string().email(),
   adminNombre: z.string().min(2),
-  adminPassword: z.string().min(6),
+  adminPassword: z.string().min(8, "Mínimo 8 caracteres"),
 });
