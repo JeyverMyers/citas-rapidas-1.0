@@ -3,6 +3,84 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato: una entrada por fase, más reciente primero.
 
+## [Fase 2] — 2026-09-22 — Modelo de datos completo (Prisma)
+
+### Nuevos modelos
+- **Hold:** reservas temporales con TTL (espejo persistente que reemplazará el Map in-memory de `lib/holds.ts`; ese archivo NO se tocó en Fase 2).
+- **Horario:** horario laboral por barbero y día de semana (`@@unique([barberoId, diaSemana])`).
+- **Bloqueo:** ausencias/vacaciones (día completo si `horaInicio`/`horaFin` son NULL, o rango horario).
+- **Suscripcion:** histórico de suscripciones por barbería.
+- **Pago:** registro de pagos (de cita y/o suscripción).
+
+### Modelos modificados
+- **Barberia:** +`activo` (Boolean, default true) — suspensión manual separada de `estadoSuscripcion`.
+- **Usuario:** +`activo`, +`ultimoLogin`; Cascade→Restrict en relación con Barberia; nueva relación inversa `citasCreadas`.
+- **Barbero:** +`usuarioId` (String?, unique, FK SetNull) — permite conectar barbero con login.
+- **Cita:** +`slotKey` (Int?, nullable para anti-doble-booking), +`notas` (Text?), +`createdById` (FK SetNull); nuevo `@@unique([barberoId, fecha, slotKey])`.
+
+### Migración aplicada
+- Nombre: `20260922172712_fase2_modelo_completo`.
+- Bloque idempotente antepuesto para slotKey (Opción C):
+  - `ADD COLUMN IF NOT EXISTS slotKey INTEGER NULL`
+  - `UPDATE` backfill: `estado NOT IN ('cancelada','no_show') AND slotKey IS NULL`
+  - `CREATE UNIQUE INDEX IF NOT EXISTS Cita_barberoId_fecha_slotKey_key`
+- Backfill ya presente en DB: 6/6 citas activas con slotKey, 0 NULLs, 0 conflictos (aplicado manualmente en phpMyAdmin antes de crear la migración; en esta DB el bloque idempotente fue no-op).
+- Flujo real de aplicación:
+  - Intento inicial: `npx prisma migrate deploy` → falla con **P3005** "The database schema is not empty" (el proyecto venía de `db push`, sin historial formal).
+  - Solución (baseline): `npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.pre-fase2.prisma.bak --script` → `prisma/migrations/0_init/migration.sql` (136 líneas: schema pre-Fase 2 completo, sin slotKey).
+  - Marcado: `npx prisma migrate resolve --applied "0_init"` (no ejecuta SQL, solo registra la migración).
+  - Aplicación: `npx prisma migrate deploy` → aplica solo `20260922172712_fase2_modelo_completo`.
+  - Estado final `_prisma_migrations`: `0_init` (applied, 0 steps) + `20260922172712_fase2_modelo_completo` (applied, 1 step).
+
+### Reglas de negocio nuevas (Fase 3 las implementará)
+- Cita activa (pendiente/confirmada/en_silla/completada) → `slotKey = toMinutes(horaInicio)`.
+- Cita cancelada/no_show → `slotKey = null` (NULL != NULL en unique de MariaDB → libera el slot).
+- `Barberia.activo = false` → bloquea operaciones (excepto super_admin).
+- `Usuario.activo = false` → login rechazado.
+
+### Decisiones de diseño tomadas
+- `slotKey`: Int (minutos desde 00:00) en vez de String "HH:MM" — coincide con `holdKey()` y `lib/availability.ts`.
+- onDelete: Hold/Horario/Bloqueo → Cascade (datos operativos).
+- onDelete: Suscripcion/Pago → Restrict (histórico).
+- onDelete: Pago.cita → SetNull (el pago sobrevive si la cita se borra).
+- `Pago.suscripcionId`: añadido nullable para histórico por suscripción (prep Wompi Fase 6).
+- Enums reutilizados: `Plan`, `EstadoSuscripcion`, `MetodoPago` — sin enums nuevos.
+
+### Deuda técnica documentada
+1. **Horario:** solo 1 turno por barbero por día (`@@unique([barberoId, diaSemana])`). Múltiples turnos (ej: pausa de almuerzo) requieren refactor del unique + `computeFreeSlots`.
+2. **Usuario.email:** `@unique` global. Un usuario no puede reutilizar el mismo email en dos barberías. Migrar a `@@unique([barberiaId, email])` con excepción super_admin cuando sea necesario.
+3. **Case sensitivity de tablas:** las tablas actuales están en minúsculas (`lower_case_table_names=1` en XAMPP/Windows); las nuevas se crean con PascalCase (`Hold`, `Horario`...). Funciona en Windows; puede romper en Linux (case-sensitive). Normalizar antes de Fase 7 (deploy).
+4. **Bloque idempotente slotKey** usa `ADD COLUMN IF NOT EXISTS` y `CREATE INDEX IF NOT EXISTS`, válidos en MariaDB 10.4 pero NO en MySQL 8 puro. Reescribir si se migra de motor.
+5. ~~Migración no 100% reproducible en DB fresca~~ **CERRADA** (2026-09-22): se creó el baseline `0_init` durante la aplicación (ver "Migración aplicada" y "Lecciones aprendidas").
+
+### Backlog priorizado (nuevas features)
+- **Fase 6 — Notificaciones WhatsApp:**
+  - Decisión: `Barberia.whatsapp` es PÚBLICO (contacto para clientes). No cambiar.
+  - Recordatorios solo al CLIENTE (usa `Cliente.telefono` existente).
+  - Método: click-to-chat (`wa.me/...?text=...`), sin API paga.
+  - No requiere cambios de schema.
+  - Implementación estimada:
+    - Botón "Recordar por WhatsApp" en panel de citas del admin
+    - Template de mensaje (nombre cliente, hora, dirección)
+    - Reutilizar `whatsappLink()` de `lib/utils.ts`
+    - (Opcional) Cron para lista de recordatorios del día siguiente
+
+### Lecciones aprendidas
+- **Error P3005 documentado:** `migrate deploy` rechaza una DB con tablas pero sin `_prisma_migrations` ("The database schema is not empty"). Se resuelve con baseline: `migrate diff --from-empty --to-schema-datamodel <schema>` → `migrate resolve --applied "0_init"` → `migrate deploy`. Que el baseline quede con `applied_steps_count=0` es correcto (no ejecuta steps, solo se registra).
+- Este flujo (baseline + deploy) será el estándar para futuras DB frescas y para el deploy de Fase 7.
+- **Deuda #5 (reproducibilidad) CERRADA:** cualquier DB vacía se reconstruye con `npx prisma migrate deploy` (`0_init` crea el schema pre-Fase 2; `fase2` aplica el delta; su bloque idempotente crea slotKey + backfill + unique).
+- El backup `prisma/schema.pre-fase2.prisma.bak` fue la fuente del baseline; conservarlo hasta el deploy de Fase 7.
+
+### Verificación
+- `schema.prisma`: `npx prisma format` → exit 0.
+- `git diff --stat`: 1 archivo modificado (`prisma/schema.prisma`, +135/-42).
+- Estructura de migración: `prisma/migrations/migration_lock.toml` (provider = "mysql") + `20260922172712_fase2_modelo_completo/migration.sql`.
+- Diff SQL revisado línea por línea: sin DROP TABLE / DROP COLUMN / cambios de tipo; el único DROP es la constraint FK `Usuario_barberiaId_fkey` (re-creada con RESTRICT; nombre verificado contra `information_schema`).
+- Estado DB: slotKey + unique + backfill ya presentes (verificado con queries directas a `information_schema` y `SHOW INDEX`).
+- Post-deploy: `_prisma_migrations` con 2 filas applied; 5 tablas nuevas creadas; 6 columnas nuevas presentes; FK `Usuario_barberiaId_fkey` en RESTRICT.
+- `npx prisma generate` → cliente v5.22.0 regenerado con los 5 modelos nuevos.
+- `npm run build` → exit 0 (compilación + typecheck + lint; 22 rutas).
+
 ## [Fase 1] — 2026-09-22 — Fixes de seguridad de bajo riesgo
 
 ### Fix 7 — Eliminar `dateOnlyUtc` (código muerto)
