@@ -31,6 +31,13 @@ export async function POST(req: NextRequest) {
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
+  const slugEnUso = await prisma.barberia.findUnique({
+    where: { slug: parsed.data.slug },
+    select: { id: true },
+  });
+  if (slugEnUso) {
+    return NextResponse.json({ error: "Slug ya en uso" }, { status: 409 });
+  }
   const password = await bcrypt.hash(parsed.data.adminPassword, 10);
   try {
     const barberia = await prisma.barberia.create({
