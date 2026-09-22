@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import bcrypt from "bcryptjs";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { superAdminBarberiaSchema } from "@/lib/validations";
@@ -31,24 +32,39 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
   const password = await bcrypt.hash(parsed.data.adminPassword, 10);
-  const barberia = await prisma.barberia.create({
-    data: {
-      nombre: parsed.data.nombre,
-      slug: parsed.data.slug,
-      plan: parsed.data.plan,
-      estadoSuscripcion: parsed.data.estadoSuscripcion,
-      fechaVencimiento: parsed.data.fechaVencimiento ? new Date(parsed.data.fechaVencimiento) : null,
-      usuarios: {
-        create: {
-          email: parsed.data.adminEmail.toLowerCase(),
-          nombre: parsed.data.adminNombre,
-          password,
-          rol: "admin_barberia",
+  try {
+    const barberia = await prisma.barberia.create({
+      data: {
+        nombre: parsed.data.nombre,
+        slug: parsed.data.slug,
+        plan: parsed.data.plan,
+        estadoSuscripcion: parsed.data.estadoSuscripcion,
+        fechaVencimiento: parsed.data.fechaVencimiento ? new Date(parsed.data.fechaVencimiento) : null,
+        usuarios: {
+          create: {
+            email: parsed.data.adminEmail.toLowerCase(),
+            nombre: parsed.data.adminNombre,
+            password,
+            rol: "admin_barberia",
+          },
         },
       },
-    },
-  });
-  return NextResponse.json(barberia);
+    });
+    return NextResponse.json(barberia);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
+      const target = Array.isArray(error.meta?.target)
+        ? error.meta.target.join(",")
+        : String(error.meta?.target ?? "");
+      const message = target.includes("email")
+        ? "Email ya registrado"
+        : target.includes("slug")
+          ? "Slug ya en uso"
+          : "Registro duplicado";
+      return NextResponse.json({ error: message }, { status: 409 });
+    }
+    throw error;
+  }
 }
 
 export async function PATCH(req: NextRequest) {
