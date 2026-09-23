@@ -79,6 +79,14 @@ export async function DELETE(req: NextRequest) {
     if (!id) return NextResponse.json({ error: "id requerido" }, { status: 400 });
     const barbero = await prisma.barbero.findFirst({ where: { id, barberiaId } });
     if (!barbero) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+    // Fase 3.5: FK Restrict con Cita -> guard explicito con mensaje accionable
+    const citas = await prisma.cita.count({ where: { barberoId: id } });
+    if (citas > 0) {
+      return NextResponse.json(
+        { error: `No se puede eliminar: tiene ${citas} citas asociadas. Desactívalo en su lugar.` },
+        { status: 409 }
+      );
+    }
     await prisma.barbero.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (error) {
