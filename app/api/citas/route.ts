@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
       include: { barbero: true, servicio: true, cliente: true, barberia: true },
     });
 
-    releaseHold(barberoId, data.fecha, startMin);
+    await releaseHold(barberoId, data.fecha, startMin);
 
     return NextResponse.json({
       ...cita,

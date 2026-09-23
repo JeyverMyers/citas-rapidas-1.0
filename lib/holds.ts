@@ -1,59 +1,77 @@
-type Hold = {
-  barberoId: string;
-  fecha: string;
-  startMin: number;
-  endMin: number;
-  expiresAt: number;
-};
+// Fase 3.2: holds persistentes en DB (el Map in-memory se perdia por worker/hot reload).
+import type { Hold } from "@prisma/client";
+import { prisma } from "@/lib/prisma";
 
-const holds = new Map<string, Hold>();
+const DEFAULT_TTL_MS = 5 * 60 * 1000; // 5 min
 
-function holdKey(barberoId: string, fecha: string, startMin: number) {
-  return `${barberoId}|${fecha}|${startMin}`;
+function fechaToDate(fecha: string): Date {
+  // "YYYY-MM-DD" -> UTC midnight, consistente con Cita.fecha (@db.Date)
+  return new Date(`${fecha}T00:00:00.000Z`);
 }
 
-export function purgeExpiredHolds(now = Date.now()) {
-  for (const [key, hold] of holds) {
-    if (hold.expiresAt <= now) {
-      holds.delete(key);
-    }
-  }
+/** Borra holds vencidos (limpieza oportunista; sin cron para MVP). */
+export async function purgeExpiredHolds(): Promise<number> {
+  const res = await prisma.hold.deleteMany({ where: { expiresAt: { lt: new Date() } } });
+  return res.count;
 }
 
-export function createHold(params: {
+export async function createHold(params: {
   barberoId: string;
   fecha: string;
   startMin: number;
   endMin: number;
   ttlMs?: number;
-}) {
-  purgeExpiredHolds();
-  const key = holdKey(params.barberoId, params.fecha, params.startMin);
-  holds.set(key, {
-    barberoId: params.barberoId,
-    fecha: params.fecha,
-    startMin: params.startMin,
-    endMin: params.endMin,
-    expiresAt: Date.now() + (params.ttlMs ?? 5 * 60 * 1000),
+}): Promise<Hold> {
+  await purgeExpiredHolds();
+  const fechaDate = fechaToDate(params.fecha);
+  // DEUDA: upsert pisa hold de otro usuario (mismo barbero+fecha+startMin).
+  // No es regresion vs Map (misma semantica). Mejorable con `creadoPor`
+  // + lock optimista en Fase 3.3+.
+  return prisma.hold.upsert({
+    where: {
+      barberoId_fecha_startMin: {
+        barberoId: params.barberoId,
+        fecha: fechaDate,
+        startMin: params.startMin,
+      },
+    },
+    update: { expiresAt: new Date(Date.now() + (params.ttlMs ?? DEFAULT_TTL_MS)) },
+    create: {
+      barberoId: params.barberoId,
+      fecha: fechaDate,
+      startMin: params.startMin,
+      endMin: params.endMin,
+      expiresAt: new Date(Date.now() + (params.ttlMs ?? DEFAULT_TTL_MS)),
+    },
   });
-  return key;
 }
 
-export function releaseHold(barberoId: string, fecha: string, startMin: number) {
-  holds.delete(holdKey(barberoId, fecha, startMin));
+export async function releaseHold(barberoId: string, fecha: string, startMin: number): Promise<number> {
+  const res = await prisma.hold.deleteMany({
+    where: { barberoId, fecha: fechaToDate(fecha), startMin },
+  });
+  return res.count;
 }
 
-export function hasHoldConflict(barberoId: string, fecha: string, startMin: number, endMin: number) {
-  purgeExpiredHolds();
-  for (const hold of holds.values()) {
-    if (hold.barberoId !== barberoId || hold.fecha !== fecha) continue;
-    const overlaps = startMin < hold.endMin && endMin > hold.startMin;
-    if (overlaps) return true;
-  }
-  return false;
+/** Holds activos de un barbero en una fecha. Usar UNA vez y chequear en memoria (no en loops). */
+export async function getActiveHolds(barberoId: string, fecha: string): Promise<Hold[]> {
+  await purgeExpiredHolds();
+  return prisma.hold.findMany({ where: { barberoId, fecha: fechaToDate(fecha) } });
 }
 
-export function listActiveHolds() {
-  purgeExpiredHolds();
-  return [...holds.values()];
+/** API publica puntual (NO usar dentro de loops: hace query). */
+export async function hasHoldConflict(
+  barberoId: string,
+  fecha: string,
+  startMin: number,
+  endMin: number
+): Promise<boolean> {
+  const holds = await getActiveHolds(barberoId, fecha);
+  return holds.some((h) => startMin < h.endMin && endMin > h.startMin);
+}
+
+/** Debug/admin: todos los holds activos de la DB. */
+export async function listActiveHolds(): Promise<Hold[]> {
+  await purgeExpiredHolds();
+  return prisma.hold.findMany();
 }

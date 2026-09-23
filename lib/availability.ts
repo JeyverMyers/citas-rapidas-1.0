@@ -1,6 +1,6 @@
 import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { createHold, hasHoldConflict } from "@/lib/holds";
+import { createHold, getActiveHolds } from "@/lib/holds";
 import { formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
 
 const OPEN_MIN = 9 * 60; // (Fase 3.1) ahora es FALLBACK, no horario fijo
@@ -79,12 +79,14 @@ export async function computeFreeSlots(params: {
   const diaSemana = new Date(`${params.fecha}T00:00:00.000Z`).getUTCDay();
   const horario = await getHorarioEfectivo(barbero.barberiaId, params.barberoId, diaSemana);
   const busy = await getBusyIntervals(params.barberoId, params.fecha);
+  // Fase 3.2: 1 query de holds al inicio; el bucle chequea en memoria (no N queries)
+  const holds = await getActiveHolds(params.barberoId, params.fecha);
   const slots: { horaInicio: string; horaFin: string; startMin: number; endMin: number }[] = [];
 
   for (let start = horario.openMin; start + params.duracion <= horario.closeMin; start += params.duracion) {
     const end = start + params.duracion;
     const collision = busy.some((b) => overlaps(start, end, b.start, b.end));
-    const held = hasHoldConflict(params.barberoId, params.fecha, start, end);
+    const held = holds.some((h) => overlaps(start, end, h.startMin, h.endMin));
     if (!collision && !held) {
       slots.push({
         horaInicio: formatTimeLabel(minutesToTimeDate(start)),
@@ -133,6 +135,6 @@ export async function pickAnyBarbero(params: {
   return null;
 }
 
-export function holdSlot(barberoId: string, fecha: string, startMin: number, endMin: number) {
+export async function holdSlot(barberoId: string, fecha: string, startMin: number, endMin: number) {
   return createHold({ barberoId, fecha, startMin, endMin });
 }

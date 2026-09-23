@@ -52,7 +52,7 @@ export async function GET(req: NextRequest) {
     if (!match) {
       return NextResponse.json({ error: "El horario ya no está disponible" }, { status: 409 });
     }
-    holdSlot(barberoId, fecha, match.startMin, match.endMin);
+    await holdSlot(barberoId, fecha, match.startMin, match.endMin);
   }
 
   return NextResponse.json({
