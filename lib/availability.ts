@@ -3,7 +3,7 @@ import { prisma } from "@/lib/prisma";
 import { createHold, hasHoldConflict } from "@/lib/holds";
 import { formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
 
-const OPEN_MIN = 9 * 60;
+const OPEN_MIN = 9 * 60; // (Fase 3.1) ahora es FALLBACK, no horario fijo
 const CLOSE_MIN = 19 * 60;
 const BLOCKING: EstadoCita[] = [
   EstadoCita.pendiente,
@@ -32,15 +32,56 @@ export async function getBusyIntervals(barberoId: string, fechaIso: string) {
   }));
 }
 
+// Horario efectivo de un barbero para un dia de semana (0=domingo..6=sabado):
+//   1) override del barbero: Horario(barberiaId, barberoId=X, diaSemana, activo)
+//   2) default barberia:     Horario(barberiaId, barberoId=null, diaSemana, activo)
+//   3) fallback constante 09:00-19:00 (comportamiento pre-Fase 3.1)
+// NOTA: findFirst (NO findUnique) + orderBy id asc. La DB no enforza unicidad
+// cuando barberoId=null (NULL != NULL en MySQL); la app enforza via upsert.
+// El orderBy es solo tie-breaker determinista (Horario no tiene createdAt - deuda).
+// Semantica activo=false: la fila se ignora y cae al siguiente nivel (NO expresa
+// "no trabaja este dia"; para eso esta Bloqueo - Fase 3.3).
+export async function getHorarioEfectivo(
+  barberiaId: string,
+  barberoId: string,
+  diaSemana: number
+): Promise<{ openMin: number; closeMin: number; source: "barbero" | "barberia" | "fallback" }> {
+  const override = await prisma.horario.findFirst({
+    where: { barberiaId, barberoId, diaSemana, activo: true },
+    orderBy: { id: "asc" },
+  });
+  if (override) {
+    return { openMin: toMinutes(override.horaInicio), closeMin: toMinutes(override.horaFin), source: "barbero" };
+  }
+  const horarioBarberia = await prisma.horario.findFirst({
+    where: { barberiaId, barberoId: null, diaSemana, activo: true },
+    orderBy: { id: "asc" },
+  });
+  if (horarioBarberia) {
+    return { openMin: toMinutes(horarioBarberia.horaInicio), closeMin: toMinutes(horarioBarberia.horaFin), source: "barberia" };
+  }
+  return { openMin: OPEN_MIN, closeMin: CLOSE_MIN, source: "fallback" };
+}
+
 export async function computeFreeSlots(params: {
   barberoId: string;
   fecha: string;
   duracion: number;
 }) {
+  // Firma intacta: callers (api/disponibilidad, pickAnyBarbero) no pasan barberiaId.
+  // Deuda: 1 query extra por el lookup; refactor futuro -> pasar barberiaId como param.
+  // Deuda: no valida barbero.activo (pickAnyBarbero ya filtra; otros callers deberian).
+  const barbero = await prisma.barbero.findUnique({
+    where: { id: params.barberoId },
+    select: { barberiaId: true },
+  });
+  if (!barbero) return [];
+  const diaSemana = new Date(`${params.fecha}T00:00:00.000Z`).getUTCDay();
+  const horario = await getHorarioEfectivo(barbero.barberiaId, params.barberoId, diaSemana);
   const busy = await getBusyIntervals(params.barberoId, params.fecha);
   const slots: { horaInicio: string; horaFin: string; startMin: number; endMin: number }[] = [];
 
-  for (let start = OPEN_MIN; start + params.duracion <= CLOSE_MIN; start += params.duracion) {
+  for (let start = horario.openMin; start + params.duracion <= horario.closeMin; start += params.duracion) {
     const end = start + params.duracion;
     const collision = busy.some((b) => overlaps(start, end, b.start, b.end));
     const held = hasHoldConflict(params.barberoId, params.fecha, start, end);

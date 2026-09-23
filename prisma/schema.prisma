@@ -60,6 +60,7 @@ model Barberia {
   citas             Cita[]
   suscripciones     Suscripcion[] // back-ref requerida por (4)
   pagos             Pago[] // back-ref requerida por (5)
+  horarios          Horario[] // back-ref requerida por (2) Fase 3.1
   createdAt         DateTime          @default(now())
 }
 
@@ -173,17 +174,23 @@ model Hold {
   @@index([expiresAt]) // para el purge de expirados (deleteMany)
 }
 
-// (2) NUEVO Fase 2 - horario laboral por barbero y dia de semana
+// (2) Fase 2 - horario laboral por dia de semana. Semantica (Fase 3.1):
+//   barberoId = null   -> horario default de la barberia
+//   barberoId = valor  -> override del barbero para ese dia
 model Horario {
   id         String   @id @default(uuid())
-  barberoId  String
+  barberiaId String
+  barberoId  String?
   diaSemana  Int // 0=domingo ... 6=sabado
   horaInicio DateTime @db.Time
   horaFin    DateTime @db.Time
   activo     Boolean  @default(true)
-  barbero    Barbero  @relation(fields: [barberoId], references: [id], onDelete: Cascade)
+  barberia   Barberia @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  barbero    Barbero? @relation(fields: [barberoId], references: [id], onDelete: Cascade)
 
-  @@unique([barberoId, diaSemana]) // deuda (3): solo 1 turno/dia; multiples turnos requieren refactor
+  @@unique([barberiaId, barberoId, diaSemana])
+  @@index([barberiaId])
+  @@index([barberoId]) // soporte FK (MySQL 1553): sin el, dropear el unique viejo rompe la FK
 }
 
 // (3) NUEVO Fase 2 - bloqueos/ausencias por barbero
