@@ -73,12 +73,12 @@ export async function computeFreeSlots(params: {
 }) {
   // Firma intacta: callers (api/disponibilidad, pickAnyBarbero) no pasan barberiaId.
   // Deuda: 1 query extra por el lookup; refactor futuro -> pasar barberiaId como param.
-  // Deuda: no valida barbero.activo (pickAnyBarbero ya filtra; otros callers deberian).
+  // Fase 4: valida barbero.activo (resuelve la deuda anotada en Fase 3.1).
   const barbero = await prisma.barbero.findUnique({
     where: { id: params.barberoId },
-    select: { barberiaId: true },
+    select: { barberiaId: true, activo: true },
   });
-  if (!barbero) return [];
+  if (!barbero || !barbero.activo) return [];
   const diaSemana = new Date(`${params.fecha}T00:00:00.000Z`).getUTCDay();
   const horario = await getHorarioEfectivo(barbero.barberiaId, params.barberoId, diaSemana);
   const busy = await getBusyIntervals(params.barberoId, params.fecha);
