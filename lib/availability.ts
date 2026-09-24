@@ -5,6 +5,9 @@ import { formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
 
 const OPEN_MIN = 9 * 60; // (Fase 3.1) ahora es FALLBACK, no horario fijo
 const CLOSE_MIN = 19 * 60;
+// Fase 3.3a: paso del grid de slots (min). Fijo por ahora;
+// configurable por barbería en Fase 6+ si se necesita.
+const STEP_MIN = 15;
 const BLOCKING: EstadoCita[] = [
   EstadoCita.pendiente,
   EstadoCita.confirmada,
@@ -83,7 +86,7 @@ export async function computeFreeSlots(params: {
   const holds = await getActiveHolds(params.barberoId, params.fecha);
   const slots: { horaInicio: string; horaFin: string; startMin: number; endMin: number }[] = [];
 
-  for (let start = horario.openMin; start + params.duracion <= horario.closeMin; start += params.duracion) {
+  for (let start = horario.openMin; start + params.duracion <= horario.closeMin; start += STEP_MIN) {
     const end = start + params.duracion;
     const collision = busy.some((b) => overlaps(start, end, b.start, b.end));
     const held = holds.some((h) => overlaps(start, end, h.startMin, h.endMin));
