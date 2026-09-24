@@ -3,6 +3,19 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato: una entrada por fase, más reciente primero.
 
+## [Fase 3] — En curso (2026-09-24) — Multi-tenant, holds persistentes y UX
+
+### Backlog anotado (pendiente de decisión / ejecución)
+
+- **Tarea 2b — Agenda en formato 12h (opcional, fuera de alcance de Fase 3.6):**
+  - `components/dashboard/agenda-calendar.tsx` usa `react-big-calendar` con `culture="es"`; sus etiquetas de hora (gutter y rango de evento) las genera la librería y no aplican `formatHora12`. Cambiarlas requiere la prop `formats` (`timeGutterFormat`, `eventTimeRangeFormat`), y con locale `es` el sufijo sale "p. m." en vez de "PM" → si se implementa, usar formato manual explícito.
+  - El wizard público (`components/booking/booking-wizard.tsx`) ya quedó en 12h en Fase 3.6 (solo display; el wire sigue en 24h).
+
+### Deuda técnica (Fase 3)
+
+- **Slug con mayúsculas (anotado 2026-09-24):** el slug del tenant real es `Zebulum-Barber`, que **no cumple** el regex Zod `^[a-z0-9-]+$` usado en alta/normalización de slug. Inconsistencia histórica (el tenant es anterior a esa validación). Acción: normalizar a lowercase (`zebulum-barber`) cuando se pueda, revisando antes si algún enlace externo/QR apunta al slug capitalizado.
+
+
 ## [Fase 2] — 2026-09-22 — Modelo de datos completo (Prisma)
 
 ### Nuevos modelos
