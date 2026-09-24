@@ -71,6 +71,19 @@ export async function POST(req: NextRequest) {
       barberoId = picked.barbero.id;
     }
 
+    // Fase 3.4b: defensa contra barbero inactivo + cross-tenant injection
+    // (barberoId de otra barbería). El id llega del cliente, no es confiable.
+    const barbero = await prisma.barbero.findFirst({
+      where: { id: barberoId, barberiaId: data.barberiaId, activo: true },
+      select: { id: true },
+    });
+    if (!barbero) {
+      return NextResponse.json(
+        { error: "Barbero no encontrado o inactivo en esta barbería" },
+        { status: 404 }
+      );
+    }
+
     const startMin = toMinutes(parseTimeToDate(data.horaInicio));
     const endMin = startMin + servicio.duracion;
     const busy = await getBusyIntervals(barberoId, data.fecha);
