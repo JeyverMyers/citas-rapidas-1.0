@@ -21,13 +21,8 @@ export const crearCitaSchema = z.object({
   servicioId: z.string().min(1),
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   horaInicio: z
-  .string()
-  .regex(/^\d{2}:\d{2}$/, "Formato HH:MM")
-  .refine((v) => {
-    const [h, m] = v.split(":").map(Number);
-    const total = h * 60 + m;
-    return total >= 9 * 60 && total <= 19 * 60;
-  }, "Hora fuera del horario laboral (9:00 - 19:00)"),
+    .string()
+    .regex(/^\d{2}:\d{2}$/, "Formato HH:MM"),
   nombre: z.string().min(2),
   telefono: z.string().min(7),
   metodoPago: z.enum(["wompi", "nequi", "efectivo"]).default("efectivo"),
