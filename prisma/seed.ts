@@ -34,14 +34,14 @@ async function main() {
     },
   });
 
-  const password = await bcrypt.hash("123456", 10);
+  const password = await bcrypt.hash("123456789", 10);
 
   await prisma.usuario.create({
     data: {
-      email: "admin@vikingo.com",
+      email: "admin@zebulum.com",
       password,
       rol: Rol.admin_barberia,
-      nombre: "Admin Vikingo",
+      nombre: "Admin Barbería",
       barberiaId: barberia.id,
     },
   });
@@ -166,8 +166,8 @@ async function main() {
     },
   });
 
-  console.log("Seed OK: barbería el-vikingo, admin@vikingo.com / 123456");
-  console.log("Super admin: super@barberflow.com / 123456");
+  console.log("Seed OK: barbería el-vikingo, admin@zebulum.com / 123456789");
+  console.log("Super admin: super@barberflow.com / 123456789");
 }
 
 main()
