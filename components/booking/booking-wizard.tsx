@@ -8,7 +8,7 @@ import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { formatCOP, whatsappLink } from "@/lib/utils";
+import { formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
 
 type Servicio = { id: string; nombre: string; duracion: number; precio: number };
 type Barbero = { id: string; nombre: string; fotoUrl: string | null };
@@ -91,7 +91,7 @@ export function BookingWizard({
       return;
     }
     setSubmitted(true);
-    const msg = `Hola! Soy *${nombre}*. Acabo de reservar en *${barberia.nombre}*:\n📅 ${fecha} a las ${hora}\n✂️ ${servicio.nombre}\nRef: ${(cita as { id?: string }).id?.slice(0, 8) ?? ""}`;
+    const msg = `Hola! Soy *${nombre}*. Acabo de reservar en *${barberia.nombre}*:\n📅 ${fecha} a las ${formatHora12(hora)}\n✂️ ${servicio.nombre}\nRef: ${(cita as { id?: string }).id?.slice(0, 8) ?? ""}`;
     if (mode === "whatsapp") {
       const phone = barberia.whatsapp || telefono;
       window.open(whatsappLink(phone, msg), "_blank");
@@ -115,7 +115,7 @@ export function BookingWizard({
         </div>
         <h1 className="font-display text-4xl uppercase">¡Listo!</h1>
         <p className="max-w-xs text-white/60">
-          Tu cita fue registrada. Te esperamos el <strong>{fecha}</strong> a las <strong>{hora}</strong>.
+          Tu cita fue registrada. Te esperamos el <strong>{fecha}</strong> a las <strong>{formatHora12(hora)}</strong>.
         </p>
         <a
           href={`/c/${barberia.slug}`}
@@ -369,7 +369,7 @@ export function BookingWizard({
                           color: active ? "#0F0F0F" : undefined,
                         }}
                       >
-                        {s.horaInicio}
+                        {formatHora12(s.horaInicio)}
                       </button>
                     );
                   })}
@@ -411,7 +411,7 @@ export function BookingWizard({
                 <span>Fecha</span>
                 <span className="text-right text-white">{fecha}</span>
                 <span>Hora</span>
-                <span className="text-right text-white">{hora}</span>
+                <span className="text-right text-white">{formatHora12(hora)}</span>
                 <span className="pt-2 font-semibold text-white">Total</span>
                 <span className="pt-2 text-right font-semibold" style={{ color }}>
                   {formatCOP(servicio.precio)}

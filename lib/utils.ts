@@ -30,6 +30,14 @@ export function formatTimeLabel(date: Date): string {
   return `${h}:${m}`;
 }
 
+// "HH:MM" (24h, formato wire) -> "h:MM AM/PM" (SOLO display; el wire sigue en 24h)
+export function formatHora12(hhmm: string): string {
+  const [h, m] = hhmm.split(":").map(Number);
+  const period = h >= 12 ? "PM" : "AM";
+  const h12 = h % 12 || 12;
+  return `${h12}:${String(m).padStart(2, "0")} ${period}`;
+}
+
 export function parseTimeToDate(hhmm: string): Date {
   const [h, m] = hhmm.split(":").map(Number);
   return minutesToTimeDate(h * 60 + m);
