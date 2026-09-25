@@ -54,7 +54,7 @@ export async function POST(req: NextRequest) {
             email: parsed.data.adminEmail.toLowerCase(),
             nombre: parsed.data.adminNombre,
             password,
-            rol: "admin_barberia",
+            rol: "admin_negocio",
           },
         },
         horarios: {

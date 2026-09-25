@@ -21,8 +21,8 @@ enum EstadoSuscripcion {
 
 enum Rol {
   super_admin
-  admin_barberia
-  barbero
+  admin_negocio
+  profesional
 }
 
 enum EstadoCita {

@@ -40,7 +40,7 @@ async function main() {
     data: {
       email: "admin@zebulum.com",
       password,
-      rol: Rol.admin_barberia,
+      rol: Rol.admin_negocio,
       nombre: "Admin Barbería",
       negocioId: negocio.id,
     },
