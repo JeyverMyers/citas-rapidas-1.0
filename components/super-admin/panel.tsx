@@ -35,6 +35,7 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
   const [adminNombre, setAdminNombre] = useState("");
   const [adminPassword, setAdminPassword] = useState("barberflow2026");
   const [horarios, setHorarios] = useState<HorarioDia[]>(defaultHorarios);
+  const [showHorarios, setShowHorarios] = useState(false);
 
   async function createShop(e: FormEvent) {
     e.preventDefault();
@@ -100,7 +101,20 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
         <Input placeholder="Admin email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
         <Input placeholder="Password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} required />
         <div className="md:col-span-2">
-          <HorariosFields value={horarios} onChange={setHorarios} />
+          <Button
+            type="button"
+            variant="outline"
+            onClick={() => setShowHorarios(!showHorarios)}
+            className="w-full justify-between"
+          >
+            <span>Configurar horarios {showHorarios ? "" : "(opcional — default 9-19, Dom cerrado)"}</span>
+            <span>{showHorarios ? "▲" : "▼"}</span>
+          </Button>
+          {showHorarios && (
+            <div className="mt-4">
+              <HorariosFields value={horarios} onChange={setHorarios} />
+            </div>
+          )}
         </div>
         <Button variant="gold" type="submit">Crear tenant</Button>
       </form>
