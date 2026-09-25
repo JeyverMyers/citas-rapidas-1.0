@@ -9,6 +9,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
+import Image from "next/image";
 
 type Servicio = { id: string; nombre: string; duracion: number; precio: number };
 type Barbero = { id: string; nombre: string; fotoUrl: string | null };
@@ -284,12 +285,14 @@ export function BookingWizard({
                         <Check className="h-3 w-3 text-[#0F0F0F]" strokeWidth={3} />
                       </div>
                     )}
-                    <img
+                    <Image
                       src={
                         b.fotoUrl ||
                         `https://ui-avatars.com/api/?name=${encodeURIComponent(b.nombre)}&background=${color.replace("#", "")}&color=0F0F0F&size=128`
                       }
                       alt={b.nombre}
+                      width={64}
+                      height={64}
                       className="h-16 w-16 rounded-full object-cover"
                     />
                     <span className="text-xs">{b.nombre.split(" ")[0]}</span>

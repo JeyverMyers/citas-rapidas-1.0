@@ -3,6 +3,7 @@ import Link from "next/link";
 import { MapPin, Star, Instagram, Clock, ChevronRight, Phone } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 import { formatCOP } from "@/lib/utils";
+import Image from "next/image";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
   const barberia = await prisma.barberia.findUnique({ where: { slug: params.slug } });
@@ -44,9 +45,11 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
         <div className="relative mx-auto max-w-2xl px-5 pb-20 pt-14">
           {/* Logo / Badge */}
           {barberia.logoUrl ? (
-            <img
+            <Image
               src={barberia.logoUrl}
               alt={barberia.nombre}
+              width={64}
+              height={64}
               className="mb-6 h-16 w-16 rounded-2xl object-cover"
             />
           ) : (
@@ -164,12 +167,14 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
           <div className="flex flex-wrap gap-4">
             {barberia.barberos.map((b) => (
               <div key={b.id} className="flex flex-col items-center gap-2">
-                <img
+                <Image
                   src={
                     b.fotoUrl ||
                     `https://ui-avatars.com/api/?name=${encodeURIComponent(b.nombre)}&background=${color.replace("#", "")}&color=0F0F0F&size=128`
                   }
                   alt={b.nombre}
+                  width={80}
+                  height={80}
                   className="h-20 w-20 rounded-full object-cover ring-2 ring-white/10"
                 />
                 <p className="text-sm">{b.nombre.split(" ")[0]}</p>
