@@ -37,6 +37,8 @@ Formato: una entrada por fase, más reciente primero.
 12. **Landing `/c/[slug]` muestra horarios hardcoded (09:00-19:00)** en el bloque de info. Debe usar `getHorarioEfectivo(barberia.id)` para mostrar el rango real. Detectado en sesión 3.7a.
 13. **Minutos no múltiplos de 30 en horarios** (ej. 22:15) insertados por SQL muestran `SelectValue` vacío hasta re-selección. Aceptable MVP. Si surge, migrar a input libre o rango de 15 min.
 14. **Rango del Select de horarios limitado a múltiplos de 30 min.** Cobertura: 48 opciones (00:00 a 23:30). Si surge necesidad de `:15`/`:45`, expandir.
+15. **Upload local en Vercel:** `/public/uploads/` no persiste (filesystem efímero). Migrar a Cloudinary (o storage externo) en Fase 7 si se despliega a Vercel.
+16. **Cleanup de uploads:** archivos viejos no se borran al reemplazar (logo/foto). Job de limpieza o cleanup manual al reemplazar. Acumulable con el tiempo.
 
 ### Backlog priorizado (próximas sesiones)
 
