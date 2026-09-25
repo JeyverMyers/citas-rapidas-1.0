@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { getLabels } from "@/lib/nicho";
 import type { TipoNegocio } from "@prisma/client";
 
-export function Sidebar({ nombre, tipoNegocio }: { nombre: string; tipoNegocio: TipoNegocio }) {
+export function Sidebar({ nombre, tipoNegocio, className }: { nombre: string; tipoNegocio: TipoNegocio; className?: string }) {
   const pathname = usePathname();
   const L = getLabels(tipoNegocio);
   const items = [
@@ -30,7 +30,7 @@ export function Sidebar({ nombre, tipoNegocio }: { nombre: string; tipoNegocio: 
     { href: "/configuracion", label: "Configuración", icon: Settings },
   ];
   return (
-    <aside className="flex h-full w-64 flex-col border-r border-white/10 bg-[#121212] p-4">
+    <aside className={cn("flex h-full flex-col border-r border-white/10 bg-[#121212] p-4", className)}>
       <div className="mb-8">
         <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
         <h2 className="font-display text-2xl">{nombre}</h2>
