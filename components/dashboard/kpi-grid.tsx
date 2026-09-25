@@ -9,13 +9,13 @@ export function KpiGrid({
   ingresosHoy,
   ocupacion,
   noShows,
-  ingresosPorBarbero,
+  ingresosPorProfesional,
 }: {
   citasHoy: number;
   ingresosHoy: number;
   ocupacion: number;
   noShows: number;
-  ingresosPorBarbero: { nombre: string; total: number }[];
+  ingresosPorProfesional: { nombre: string; total: number }[];
 }) {
   const kpis = [
     { label: "Citas Hoy", value: String(citasHoy) },
@@ -44,7 +44,7 @@ export function KpiGrid({
         </CardHeader>
         <CardContent className="h-72">
           <ResponsiveContainer width="100%" height="100%">
-            <BarChart data={ingresosPorBarbero}>
+            <BarChart data={ingresosPorProfesional}>
               <XAxis dataKey="nombre" stroke="#888" />
               <YAxis stroke="#888" />
               <Tooltip />

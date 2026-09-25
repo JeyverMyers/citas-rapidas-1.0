@@ -2,7 +2,7 @@ import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
 import { getToken } from "next-auth/jwt";
 
-const DASHBOARD_PREFIXES = ["/dashboard", "/agenda", "/barberos", "/servicios", "/clientes", "/finanzas", "/configuracion"];
+const DASHBOARD_PREFIXES = ["/dashboard", "/agenda", "/profesionales", "/servicios", "/clientes", "/finanzas", "/configuracion"];
 
 export async function middleware(req: NextRequest) {
   const { pathname, searchParams } = req.nextUrl;

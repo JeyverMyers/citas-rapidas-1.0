@@ -14,7 +14,7 @@ export default async function ReservarPage({ params }: { params: { slug: string 
 
   return (
     <BookingWizard
-      barberia={{
+      negocio={{
         id: negocio.id,
         slug: negocio.slug,
         nombre: negocio.nombre,
@@ -27,7 +27,7 @@ export default async function ReservarPage({ params }: { params: { slug: string 
         duracion: s.duracion,
         precio: Number(s.precio),
       }))}
-      barberos={negocio.profesionales.map((b) => ({
+      profesionales={negocio.profesionales.map((b) => ({
         id: b.id,
         nombre: b.nombre,
         fotoUrl: b.fotoUrl,

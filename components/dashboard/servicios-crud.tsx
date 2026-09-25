@@ -11,7 +11,7 @@ import { formatCOP } from "@/lib/utils";
 
 type Servicio = { id: string; nombre: string; duracion: number; precio: number; activo: boolean };
 
-export function ServiciosCrud({ barberiaId, initial }: { barberiaId: string; initial: Servicio[] }) {
+export function ServiciosCrud({ negocioId, initial }: { negocioId: string; initial: Servicio[] }) {
   const [rows, setRows] = useState(initial);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Servicio | null>(null);
@@ -39,7 +39,7 @@ export function ServiciosCrud({ barberiaId, initial }: { barberiaId: string; ini
     const res = await fetch("/api/servicios", {
       method: editing ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: editing?.id, barberiaId, nombre, duracion, precio, activo: true }),
+      body: JSON.stringify({ id: editing?.id, negocioId, nombre, duracion, precio, activo: true }),
     });
     if (!res.ok) {
       toast.error("No se pudo guardar");
@@ -50,7 +50,7 @@ export function ServiciosCrud({ barberiaId, initial }: { barberiaId: string; ini
   }
 
   async function remove(id: string) {
-    const res = await fetch(`/api/servicios?barberiaId=${barberiaId}&id=${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/servicios?negocioId=${negocioId}&id=${id}`, { method: "DELETE" });
     if (!res.ok) {
       toast.error("No se pudo eliminar");
       return;

@@ -12,7 +12,7 @@ import { formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
 import Image from "next/image";
 
 type Servicio = { id: string; nombre: string; duracion: number; precio: number };
-type Barbero = { id: string; nombre: string; fotoUrl: string | null };
+type Profesional = { id: string; nombre: string; fotoUrl: string | null };
 type Slot = { horaInicio: string; horaFin: string };
 
 // Fase 3.4c: el backend puede devolver error string o el objeto de Zod
@@ -36,18 +36,18 @@ const ANY = "any";
 const STEPS = ["Servicio", "Barbero", "Hora", "Confirmar"];
 
 export function BookingWizard({
-  barberia,
+  negocio,
   servicios,
-  barberos,
+  profesionales,
 }: {
-  barberia: { id: string; slug: string; nombre: string; colorPrimario: string; whatsapp: string | null };
+  negocio: { id: string; slug: string; nombre: string; colorPrimario: string; whatsapp: string | null };
   servicios: Servicio[];
-  barberos: Barbero[];
+  profesionales: Profesional[];
 }) {
-  const color = barberia.colorPrimario || "#C5A880";
+  const color = negocio.colorPrimario || "#C5A880";
   const [step, setStep] = useState(1);
   const [servicioId, setServicioId] = useState<string>(servicios[0]?.id ?? "");
-  const [barberoId, setBarberoId] = useState<string>(ANY);
+  const [profesionalId, setProfesionalId] = useState<string>(ANY);
   const [fecha, setFecha] = useState(format(new Date(), "yyyy-MM-dd"));
   const [slots, setSlots] = useState<Slot[]>([]);
   const [hora, setHora] = useState("");
@@ -57,18 +57,18 @@ export function BookingWizard({
   const [submitted, setSubmitted] = useState(false);
 
   const servicio = servicios.find((s) => s.id === servicioId);
-  const barberoSeleccionado = barberos.find((b) => b.id === barberoId);
+  const profesionalSeleccionado = profesionales.find((p) => p.id === profesionalId);
   const days = useMemo(() => Array.from({ length: 14 }, (_, i) => addDays(new Date(), i)), []);
 
-  async function loadSlots(nextFecha = fecha, nextBarbero = barberoId) {
+  async function loadSlots(nextFecha = fecha, nextProfesional = profesionalId) {
     if (!servicio) return;
     setLoading(true);
     setSlots([]);
     const qs = new URLSearchParams({
-      barberiaId: barberia.id,
+      negocioId: negocio.id,
       fecha: nextFecha,
       duracion: String(servicio.duracion),
-      barberoId: nextBarbero,
+      profesionalId: nextProfesional,
       servicioId: servicio.id,
     });
     const res = await fetch(`/api/disponibilidad?${qs.toString()}`);
@@ -90,10 +90,10 @@ export function BookingWizard({
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         servicioId: servicio.id,
-        barberoId: barberoId === ANY ? undefined : barberoId,
-        cualquierBarbero: barberoId === ANY,
+        profesionalId: profesionalId === ANY ? undefined : profesionalId,
+        cualquierProfesional: profesionalId === ANY,
         fecha,
         horaInicio: hora,
         nombre,
@@ -109,9 +109,9 @@ export function BookingWizard({
       return;
     }
     setSubmitted(true);
-    const msg = `Hola! Soy *${nombre}*. Acabo de reservar en *${barberia.nombre}*:\n📅 ${fecha} a las ${formatHora12(hora)}\n✂️ ${servicio.nombre}\nRef: ${(cita as { id?: string }).id?.slice(0, 8) ?? ""}`;
+    const msg = `Hola! Soy *${nombre}*. Acabo de reservar en *${negocio.nombre}*:\n📅 ${fecha} a las ${formatHora12(hora)}\n✂️ ${servicio.nombre}\nRef: ${(cita as { id?: string }).id?.slice(0, 8) ?? ""}`;
     if (mode === "whatsapp") {
-      const phone = barberia.whatsapp || telefono;
+      const phone = negocio.whatsapp || telefono;
       window.open(whatsappLink(phone, msg), "_blank");
     } else {
       const wompi = process.env.NEXT_PUBLIC_WOMPI_CHECKOUT_URL ?? "https://checkout.wompi.co/p/";
@@ -136,7 +136,7 @@ export function BookingWizard({
           Tu cita fue registrada. Te esperamos el <strong>{fecha}</strong> a las <strong>{formatHora12(hora)}</strong>.
         </p>
         <a
-          href={`/c/${barberia.slug}`}
+          href={`/c/${negocio.slug}`}
           className="rounded-xl px-6 py-3 text-sm font-semibold text-[#0F0F0F]"
           style={{ backgroundColor: color }}
         >
@@ -152,7 +152,7 @@ export function BookingWizard({
         {/* Header */}
         <div>
           <p className="text-xs uppercase tracking-[0.3em]" style={{ color }}>
-            {barberia.nombre}
+            {negocio.nombre}
           </p>
           <h1 className="font-display text-4xl uppercase">Reservar</h1>
         </div>
@@ -239,11 +239,11 @@ export function BookingWizard({
         {step === 2 && (
           <div className="space-y-4">
             <button
-              onClick={() => setBarberoId(ANY)}
+              onClick={() => setProfesionalId(ANY)}
               className="w-full rounded-2xl border p-4 text-left transition-all"
               style={{
-                borderColor: barberoId === ANY ? color : "rgba(255,255,255,0.08)",
-                backgroundColor: barberoId === ANY ? `${color}12` : "#161616",
+                borderColor: profesionalId === ANY ? color : "rgba(255,255,255,0.08)",
+                backgroundColor: profesionalId === ANY ? `${color}12` : "#161616",
               }}
             >
               <div className="flex items-center justify-between">
@@ -256,7 +256,7 @@ export function BookingWizard({
                     <p className="text-sm text-white/40">Se asigna automáticamente</p>
                   </div>
                 </div>
-                {barberoId === ANY && (
+                {profesionalId === ANY && (
                   <div className="flex h-5 w-5 items-center justify-center rounded-full" style={{ backgroundColor: color }}>
                     <Check className="h-3 w-3 text-[#0F0F0F]" strokeWidth={3} />
                   </div>
@@ -265,12 +265,12 @@ export function BookingWizard({
             </button>
 
             <div className="grid grid-cols-3 gap-3">
-              {barberos.map((b) => {
-                const selected = barberoId === b.id;
+              {profesionales.map((b) => {
+                const selected = profesionalId === b.id;
                 return (
                   <button
                     key={b.id}
-                    onClick={() => setBarberoId(b.id)}
+                    onClick={() => setProfesionalId(b.id)}
                     className="relative flex flex-col items-center gap-2 rounded-2xl border p-3 transition-all"
                     style={{
                       borderColor: selected ? color : "rgba(255,255,255,0.08)",
@@ -370,10 +370,10 @@ export function BookingWizard({
                         key={s.horaInicio}
                         onClick={() => {
                           setHora(s.horaInicio);
-                          if (barberoId !== ANY) {
+                          if (profesionalId !== ANY) {
                             const qs = new URLSearchParams({
-                              barberiaId: barberia.id,
-                              barberoId,
+                              negocioId: negocio.id,
+                              profesionalId,
                               fecha,
                               duracion: String(servicio?.duracion ?? 40),
                               hold: "true",
@@ -426,7 +426,7 @@ export function BookingWizard({
                 <span className="text-right text-white">{servicio.duracion} min</span>
                 <span>Barbero</span>
                 <span className="text-right text-white">
-                  {barberoSeleccionado?.nombre ?? "Cualquiera disponible"}
+                  {profesionalSeleccionado?.nombre ?? "Cualquiera disponible"}
                 </span>
                 <span>Fecha</span>
                 <span className="text-right text-white">{fecha}</span>

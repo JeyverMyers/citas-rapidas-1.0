@@ -8,7 +8,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { Badge } from "@/components/ui/badge";
 import { HorariosFields, HorarioDia } from "@/components/horarios-fields";
 
-type BarberiaRow = {
+type NegocioRow = {
   id: string;
   nombre: string;
   slug: string;
@@ -27,7 +27,7 @@ function defaultHorarios(): HorarioDia[] {
   }));
 }
 
-export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
+export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
   const [rows, setRows] = useState(initial);
   const [nombre, setNombre] = useState("");
   const [slug, setSlug] = useState("");
@@ -39,7 +39,7 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
 
   async function createShop(e: FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/super-admin/barberias", {
+    const res = await fetch("/api/super-admin/negocios", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
@@ -68,9 +68,9 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
     window.location.reload();
   }
 
-  async function toggleEstado(row: BarberiaRow) {
+  async function toggleEstado(row: NegocioRow) {
     const next = row.estadoSuscripcion === "activa" ? "pausada" : "activa";
-    const res = await fetch("/api/super-admin/barberias", {
+    const res = await fetch("/api/super-admin/negocios", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: row.id, estadoSuscripcion: next }),

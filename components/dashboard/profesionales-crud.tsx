@@ -10,7 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ImageUploader } from "@/components/image-uploader";
 
-type Barbero = {
+type Profesional = {
   id: string;
   nombre: string;
   fotoUrl: string | null;
@@ -18,11 +18,11 @@ type Barbero = {
   activo: boolean;
 };
 
-export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; initial: Barbero[] }) {
+export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; initial: Profesional[] }) {
   const [rows, setRows] = useState(initial);
   const [open, setOpen] = useState(false);
-  const [editing, setEditing] = useState<Barbero | null>(null);
-  const [confirming, setConfirming] = useState<Barbero | null>(null);
+  const [editing, setEditing] = useState<Profesional | null>(null);
+  const [confirming, setConfirming] = useState<Profesional | null>(null);
   const [nombre, setNombre] = useState("");
   const [fotoUrl, setFotoUrl] = useState("");
   const [comision, setComision] = useState(50);
@@ -35,7 +35,7 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
     setOpen(true);
   }
 
-  function openEdit(row: Barbero) {
+  function openEdit(row: Profesional) {
     setEditing(row);
     setNombre(row.nombre);
     setFotoUrl(row.fotoUrl ?? "");
@@ -45,8 +45,8 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
 
   async function save() {
     // Fix Fase 3.5: preservar activo al editar (antes iba hardcoded true y reactivaba inactivos)
-    const payload = { barberiaId, nombre, fotoUrl, comision, activo: editing ? editing.activo : true, id: editing?.id };
-    const res = await fetch("/api/barberos", {
+    const payload = { negocioId, nombre, fotoUrl, comision, activo: editing ? editing.activo : true, id: editing?.id };
+    const res = await fetch("/api/profesionales", {
       method: editing ? "PATCH" : "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
@@ -60,7 +60,7 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
   }
 
   async function remove(id: string) {
-    const res = await fetch(`/api/barberos?barberiaId=${barberiaId}&id=${id}`, { method: "DELETE" });
+    const res = await fetch(`/api/profesionales?negocioId=${negocioId}&id=${id}`, { method: "DELETE" });
     if (!res.ok) {
       const data = (await res.json().catch(() => null)) as { error?: string } | null;
       toast.error(data?.error ?? "No se pudo eliminar"); // muestra el 409 del server
@@ -70,11 +70,11 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
     toast.success("Barbero eliminado");
   }
 
-  async function toggleActivo(row: Barbero) {
-    const res = await fetch("/api/barberos", {
+  async function toggleActivo(row: Profesional) {
+    const res = await fetch("/api/profesionales", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ id: row.id, barberiaId, activo: !row.activo }),
+      body: JSON.stringify({ id: row.id, negocioId, activo: !row.activo }),
     });
     if (!res.ok) {
       toast.error("No se pudo actualizar el estado");
@@ -108,7 +108,7 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
                 <Label>Foto</Label>
                 <ImageUploader
                   currentUrl={fotoUrl}
-                  type="barbero"
+                  type="profesional"
                   onUploaded={setFotoUrl}
                   aspect="circle"
                 />

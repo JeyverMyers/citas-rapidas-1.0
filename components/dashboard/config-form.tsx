@@ -22,10 +22,10 @@ export function ConfigForm({ initial }: { initial: Config }) {
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
-    const res = await fetch("/api/barberias/config", {
+    const res = await fetch("/api/negocios/config", {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ barberiaId: form.id, ...form }),
+      body: JSON.stringify({ negocioId: form.id, ...form }),
     });
     if (!res.ok) {
       toast.error("No se pudo guardar");

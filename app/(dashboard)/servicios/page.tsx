@@ -7,7 +7,7 @@ export default async function ServiciosPage() {
   const servicios = await prisma.servicio.findMany({ where: { negocioId: negocio.id }, orderBy: { nombre: "asc" } });
   return (
     <ServiciosCrud
-      barberiaId={negocio.id}
+      negocioId={negocio.id}
       initial={servicios.map((s) => ({ ...s, precio: Number(s.precio) }))}
     />
   );

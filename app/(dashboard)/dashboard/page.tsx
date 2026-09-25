@@ -38,7 +38,7 @@ export default async function DashboardPage() {
         ingresosHoy={ingresosHoy}
         ocupacion={ocupacion}
         noShows={noShows}
-        ingresosPorBarbero={[...byProfesional.values()]}
+        ingresosPorProfesional={[...byProfesional.values()]}
       />
     </div>
   );

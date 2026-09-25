@@ -19,7 +19,7 @@ const rolLabel: Record<string, string> = {
   barbero: "Barbero",
 };
 
-export function UserMenu({ barberiaNombre }: { barberiaNombre?: string }) {
+export function UserMenu({ negocioNombre }: { negocioNombre?: string }) {
   const { data: session } = useSession();
   const user = session?.user;
   const nombre = user?.name ?? "";
@@ -39,11 +39,11 @@ export function UserMenu({ barberiaNombre }: { barberiaNombre?: string }) {
           <p className="text-sm font-medium">{nombre || user?.email}</p>
           <p className="text-xs font-normal text-muted-foreground">
             {rol}
-            {barberiaNombre ? ` · ${barberiaNombre}` : ""}
+            {negocioNombre ? ` · ${negocioNombre}` : ""}
           </p>
         </DropdownMenuLabel>
         <DropdownMenuSeparator />
-        {barberiaNombre ? (
+        {negocioNombre ? (
           <>
             <DropdownMenuItem asChild>
               <Link href="/configuracion">
