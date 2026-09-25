@@ -1,11 +1,11 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getBusyIntervals, pickAnyBarbero } from "@/lib/availability";
+import { getBusyIntervals, getHorarioEfectivo, pickAnyBarbero } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
 import { requireBarberiaId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { crearCitaSchema } from "@/lib/validations";
-import { parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
+import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   try {
@@ -86,6 +86,23 @@ export async function POST(req: NextRequest) {
 
     const startMin = toMinutes(parseTimeToDate(data.horaInicio));
     const endMin = startMin + servicio.duracion;
+
+    // Fase 3.4d: rango horario dinámico desde el Horario efectivo real
+    // (reemplaza el refine hardcoded 9-19 que se quitó en 3.4c).
+    // Sin grid: STEP_MIN es UX del wizard, no regla de negocio.
+    const diaSemana = new Date(`${data.fecha}T00:00:00.000Z`).getUTCDay();
+    const horario = await getHorarioEfectivo(data.barberiaId, barberoId, diaSemana);
+    if (startMin < horario.openMin || endMin > horario.closeMin) {
+      return NextResponse.json(
+        {
+          error: `Hora fuera del horario de atención (${formatTimeLabel(
+            minutesToTimeDate(horario.openMin)
+          )} - ${formatTimeLabel(minutesToTimeDate(horario.closeMin))})`,
+        },
+        { status: 400 }
+      );
+    }
+
     const busy = await getBusyIntervals(barberoId, data.fecha);
     const collision = busy.some((b) => startMin < b.end && endMin > b.start);
     if (collision) {
