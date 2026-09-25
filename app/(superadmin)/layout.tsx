@@ -1,4 +1,4 @@
-import { UserMenu } from "@/app/(dashboard)/_components/user-menu";
+import { UserMenu } from "@/components/user-menu";
 
 export default function SuperAdminLayout({ children }: { children: React.ReactNode }) {
   // Guard de auth vive en super-admin/page.tsx (redirect a /login si no es super_admin).

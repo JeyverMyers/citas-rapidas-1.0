@@ -1,5 +1,5 @@
 import { Sidebar } from "@/components/dashboard/sidebar";
-import { UserMenu } from "./_components/user-menu";
+import { UserMenu } from "@/components/user-menu";
 import { getDashboardContext } from "@/lib/dashboard";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
