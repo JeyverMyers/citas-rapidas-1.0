@@ -10,11 +10,15 @@ const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
 export const metadata: Metadata = {
   title: "BarberFlow — Citas para barberías",
   description: "SaaS multi-tenant white-label de reservas para barberías.",
-  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: "/icon.svg",
+  },
   appleWebApp: {
-    capable: true,
     statusBarStyle: "black-translucent",
     title: "BarberFlow",
+  },
+  other: {
+    "mobile-web-app-capable": "yes",
   },
 };
 
