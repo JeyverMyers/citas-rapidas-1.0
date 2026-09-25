@@ -40,6 +40,12 @@ Formato: una entrada por fase, más reciente primero.
 15. **Upload local en Vercel:** `/public/uploads/` no persiste (filesystem efímero). Migrar a Cloudinary (o storage externo) en Fase 7 si se despliega a Vercel.
 16. **Cleanup de uploads:** archivos viejos no se borran al reemplazar (logo/foto). Job de limpieza o cleanup manual al reemplazar. Acumulable con el tiempo.
 
+### Deudas nuevas (Fase 5)
+
+17. **Service worker usa versión manual (`barberflow-v1`).** Al cambiar assets críticos, bump manual del `CACHE_NAME`. Alternativa: hash automático con `next-pwa` o similar. No urgente.
+18. **Offline fallback solo sirve `/` cacheada.** Si surge necesidad, crear página `/offline` dedicada con mejor UX.
+19. **SW rompe en dev tras cada build** (HTML viejo cacheado apunta a chunks que ya no existen). Fix propuesto: registrar SW solo en producción (`NODE_ENV === "production"`) o desregistrar automáticamente antes de cada build. Impacta DX, no producción.
+
 ### Backlog priorizado (próximas sesiones)
 
 #### Alto impacto (features)
