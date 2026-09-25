@@ -60,8 +60,8 @@ export function ServiciosCrud({ negocioId, initial }: { negocioId: string; initi
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-4xl">Servicios</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-3xl sm:text-4xl">Servicios</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="gold" onClick={openNew}>Nuevo</Button>
@@ -106,7 +106,8 @@ export function ServiciosCrud({ negocioId, initial }: { negocioId: string; initi
           </DialogContent>
         </Dialog>
       </div>
-      <Table>
+      <div className="overflow-x-auto">
+        <Table className="min-w-[480px] sm:min-w-0">
         <TableHeader>
           <TableRow>
             <TableHead>Nombre</TableHead>
@@ -129,6 +130,7 @@ export function ServiciosCrud({ negocioId, initial }: { negocioId: string; initi
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

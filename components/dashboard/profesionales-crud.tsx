@@ -92,8 +92,8 @@ export function ProfesionalesCrud({ negocioId, initial, tipoNegocio }: { negocio
 
   return (
     <div className="space-y-4">
-      <div className="flex items-center justify-between">
-        <h1 className="font-display text-4xl">{L.profesionalPlural}</h1>
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <h1 className="font-display text-3xl sm:text-4xl">{L.profesionalPlural}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="gold" onClick={openNew}>Nuevo</Button>
@@ -150,7 +150,8 @@ export function ProfesionalesCrud({ negocioId, initial, tipoNegocio }: { negocio
           </div>
         </DialogContent>
       </Dialog>
-      <Table>
+      <div className="overflow-x-auto">
+        <Table className="min-w-[520px] sm:min-w-0">
         <TableHeader>
           <TableRow>
             <TableHead>Nombre</TableHead>
@@ -178,6 +179,7 @@ export function ProfesionalesCrud({ negocioId, initial, tipoNegocio }: { negocio
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

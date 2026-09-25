@@ -27,9 +27,10 @@ export function ClientesTable({ initial }: { initial: Cliente[] }) {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-4xl">Clientes</h1>
+      <h1 className="font-display text-3xl sm:text-4xl">Clientes</h1>
       <Input placeholder="Buscar por nombre o WhatsApp" value={q} onChange={(e) => setQ(e.target.value)} />
-      <Table>
+      <div className="overflow-x-auto">
+        <Table className="min-w-[640px] sm:min-w-0">
         <TableHeader>
           <TableRow>
             <TableHead>Nombre</TableHead>
@@ -53,6 +54,7 @@ export function ClientesTable({ initial }: { initial: Cliente[] }) {
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }

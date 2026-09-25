@@ -91,10 +91,10 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
   }
 
   return (
-    <div className="space-y-8 p-8">
+    <div className="space-y-6 p-4 md:space-y-8 md:p-8">
       <div>
         <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
-        <h1 className="font-display text-4xl">Super Admin</h1>
+        <h1 className="font-display text-3xl md:text-4xl">Super Admin</h1>
       </div>
       <form className="grid max-w-3xl gap-3 rounded-xl border border-white/10 bg-[#161616] p-4 md:grid-cols-2" onSubmit={createShop}>
         <Input placeholder="Nombre del negocio" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
@@ -137,7 +137,8 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
         </div>
         <Button variant="gold" type="submit">Crear tenant</Button>
       </form>
-      <Table>
+      <div className="overflow-x-auto">
+        <Table className="min-w-[640px] md:min-w-0">
         <TableHeader>
           <TableRow>
             <TableHead>Negocio</TableHead>
@@ -168,6 +169,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
           ))}
         </TableBody>
       </Table>
+      </div>
     </div>
   );
 }
