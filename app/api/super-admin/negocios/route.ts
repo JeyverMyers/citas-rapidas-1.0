@@ -48,6 +48,7 @@ export async function POST(req: NextRequest) {
         slug: parsed.data.slug,
         plan: parsed.data.plan,
         estadoSuscripcion: parsed.data.estadoSuscripcion,
+        tipoNegocio: parsed.data.tipoNegocio,
         fechaVencimiento: parsed.data.fechaVencimiento ? new Date(parsed.data.fechaVencimiento) : null,
         usuarios: {
           create: {

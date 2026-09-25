@@ -40,6 +40,14 @@ enum MetodoPago {
   efectivo
 }
 
+enum TipoNegocio {
+  barberia
+  unas
+  spa
+  tatuajes
+  otro
+}
+
 model Negocio {
   id                String            @id @default(uuid())
   slug              String            @unique
@@ -51,6 +59,7 @@ model Negocio {
   instagram         String?
   plan              Plan              @default(basico)
   estadoSuscripcion EstadoSuscripcion @default(activa)
+  tipoNegocio       TipoNegocio       @default(barberia)
   fechaVencimiento  DateTime?
   activo            Boolean           @default(true) // (8) NUEVO Fase 2
   usuarios          Usuario[]

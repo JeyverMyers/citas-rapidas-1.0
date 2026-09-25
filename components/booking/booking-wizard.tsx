@@ -9,6 +9,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
+import { getLabels } from "@/lib/nicho";
+import type { TipoNegocio } from "@prisma/client";
 import Image from "next/image";
 
 type Servicio = { id: string; nombre: string; duracion: number; precio: number };
@@ -33,18 +35,21 @@ function extractErrorMessage(data: unknown, fallback: string): string {
 }
 
 const ANY = "any";
-const STEPS = ["Servicio", "Profesional", "Hora", "Confirmar"];
 
 export function BookingWizard({
   negocio,
+  tipoNegocio,
   servicios,
   profesionales,
 }: {
   negocio: { id: string; slug: string; nombre: string; colorPrimario: string; whatsapp: string | null };
+  tipoNegocio: TipoNegocio;
   servicios: Servicio[];
   profesionales: Profesional[];
 }) {
   const color = negocio.colorPrimario || "#C5A880";
+  const L = getLabels(tipoNegocio);
+  const STEPS = ["Servicio", L.profesionalSingular, "Hora", "Confirmar"];
   const [step, setStep] = useState(1);
   const [servicioId, setServicioId] = useState<string>(servicios[0]?.id ?? "");
   const [profesionalId, setProfesionalId] = useState<string>(ANY);
@@ -252,7 +257,9 @@ export function BookingWizard({
                     ✂️
                   </div>
                   <div>
-                    <p className="font-medium">Cualquier profesional disponible</p>
+                    <p className="font-medium">
+                      Cualquier {L.profesionalSingular.toLowerCase()} disponible
+                    </p>
                     <p className="text-sm text-white/40">Se asigna automáticamente</p>
                   </div>
                 </div>
@@ -424,7 +431,7 @@ export function BookingWizard({
                 <span className="text-right text-white">{servicio.nombre}</span>
                 <span>Duración</span>
                 <span className="text-right text-white">{servicio.duracion} min</span>
-                <span>Profesional</span>
+                <span>{L.profesionalSingular}</span>
                 <span className="text-right text-white">
                   {profesionalSeleccionado?.nombre ?? "Cualquiera disponible"}
                 </span>

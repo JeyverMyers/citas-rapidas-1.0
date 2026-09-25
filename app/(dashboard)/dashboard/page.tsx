@@ -39,6 +39,7 @@ export default async function DashboardPage() {
         ocupacion={ocupacion}
         noShows={noShows}
         ingresosPorProfesional={[...byProfesional.values()]}
+        tipoNegocio={negocio.tipoNegocio}
       />
     </div>
   );

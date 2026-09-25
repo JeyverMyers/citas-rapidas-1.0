@@ -7,11 +7,15 @@ import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
 import { HorariosFields, HorarioDia } from "@/components/horarios-fields";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { NICHO_LABELS, TIPO_NEGOCIO_OPCIONES } from "@/lib/nicho";
+import type { TipoNegocio } from "@prisma/client";
 
 type NegocioRow = {
   id: string;
   nombre: string;
   slug: string;
+  tipoNegocio: string;
   plan: string;
   estadoSuscripcion: string;
   _count: { citas: number; clientes: number; usuarios: number };
@@ -31,6 +35,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
   const [rows, setRows] = useState(initial);
   const [nombre, setNombre] = useState("");
   const [slug, setSlug] = useState("");
+  const [tipoNegocio, setTipoNegocio] = useState<TipoNegocio>("barberia");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminNombre, setAdminNombre] = useState("");
   const [adminPassword, setAdminPassword] = useState("barberflow2026");
@@ -45,6 +50,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
       body: JSON.stringify({
         nombre,
         slug,
+        tipoNegocio,
         plan: "basico",
         estadoSuscripcion: "activa",
         adminEmail,
@@ -61,6 +67,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
     toast.success("Negocio creado");
     setNombre("");
     setSlug("");
+    setTipoNegocio("barberia");
     setAdminEmail("");
     setAdminNombre("");
     setAdminPassword("barberflow2026");
@@ -97,6 +104,18 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
           onChange={(e) => setSlug(e.target.value.toLowerCase().replace(/[^a-z0-9-]/g, ""))}
           required
         />
+        <Select value={tipoNegocio} onValueChange={(v) => setTipoNegocio(v as TipoNegocio)}>
+          <SelectTrigger aria-label="Tipo de negocio">
+            <SelectValue placeholder="Tipo de negocio" />
+          </SelectTrigger>
+          <SelectContent>
+            {TIPO_NEGOCIO_OPCIONES.map((t) => (
+              <SelectItem key={t} value={t}>
+                {NICHO_LABELS[t].icono} {NICHO_LABELS[t].negocioPlural}
+              </SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
         <Input placeholder="Admin nombre" value={adminNombre} onChange={(e) => setAdminNombre(e.target.value)} required />
         <Input placeholder="Admin email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
         <Input placeholder="Password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} required />

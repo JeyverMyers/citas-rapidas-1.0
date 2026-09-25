@@ -86,6 +86,7 @@ export const superAdminNegocioSchema = z.object({
   slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
   plan: z.enum(["basico", "pro", "premium"]),
   estadoSuscripcion: z.enum(["activa", "vencida", "pausada"]),
+  tipoNegocio: z.enum(["barberia", "unas", "spa", "tatuajes", "otro"]).default("barberia"),
   fechaVencimiento: z.string().optional(),
   adminEmail: z.string().email(),
   adminNombre: z.string().min(2),

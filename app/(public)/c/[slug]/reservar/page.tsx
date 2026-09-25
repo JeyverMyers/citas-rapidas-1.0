@@ -21,6 +21,7 @@ export default async function ReservarPage({ params }: { params: { slug: string 
         colorPrimario: negocio.colorPrimario,
         whatsapp: negocio.whatsapp,
       }}
+      tipoNegocio={negocio.tipoNegocio}
       servicios={negocio.servicios.map((s) => ({
         id: s.id,
         nombre: s.nombre,

@@ -3,6 +3,8 @@
 import { Bar, BarChart, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCOP } from "@/lib/utils";
+import { getLabels } from "@/lib/nicho";
+import type { TipoNegocio } from "@prisma/client";
 
 export function KpiGrid({
   citasHoy,
@@ -10,13 +12,16 @@ export function KpiGrid({
   ocupacion,
   noShows,
   ingresosPorProfesional,
+  tipoNegocio,
 }: {
   citasHoy: number;
   ingresosHoy: number;
   ocupacion: number;
   noShows: number;
   ingresosPorProfesional: { nombre: string; total: number }[];
+  tipoNegocio: TipoNegocio;
 }) {
+  const L = getLabels(tipoNegocio);
   const kpis = [
     { label: "Citas Hoy", value: String(citasHoy) },
     { label: "Ingresos Hoy", value: formatCOP(ingresosHoy) },
@@ -40,7 +45,7 @@ export function KpiGrid({
       </div>
       <Card className="border-white/10 bg-[#161616]">
         <CardHeader>
-          <CardTitle>Ingresos por profesional</CardTitle>
+          <CardTitle>Ingresos por {L.profesionalSingular.toLowerCase()}</CardTitle>
         </CardHeader>
         <CardContent className="h-72">
           <ResponsiveContainer width="100%" height="100%">

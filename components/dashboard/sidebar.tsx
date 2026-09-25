@@ -14,19 +14,21 @@ import {
   UserRound,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
+import { getLabels } from "@/lib/nicho";
+import type { TipoNegocio } from "@prisma/client";
 
-const items = [
-  { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { href: "/agenda", label: "Agenda", icon: CalendarDays },
-  { href: "/profesionales", label: "Profesionales", icon: UserRound },
-  { href: "/servicios", label: "Servicios", icon: Scissors },
-  { href: "/clientes", label: "Clientes", icon: Users },
-  { href: "/finanzas", label: "Finanzas", icon: Wallet },
-  { href: "/configuracion", label: "Configuración", icon: Settings },
-];
-
-export function Sidebar({ nombre }: { nombre: string }) {
+export function Sidebar({ nombre, tipoNegocio }: { nombre: string; tipoNegocio: TipoNegocio }) {
   const pathname = usePathname();
+  const L = getLabels(tipoNegocio);
+  const items = [
+    { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
+    { href: "/agenda", label: "Agenda", icon: CalendarDays },
+    { href: "/profesionales", label: L.profesionalPlural, icon: UserRound },
+    { href: "/servicios", label: "Servicios", icon: Scissors },
+    { href: "/clientes", label: "Clientes", icon: Users },
+    { href: "/finanzas", label: "Finanzas", icon: Wallet },
+    { href: "/configuracion", label: "Configuración", icon: Settings },
+  ];
   return (
     <aside className="flex h-full w-64 flex-col border-r border-white/10 bg-[#121212] p-4">
       <div className="mb-8">

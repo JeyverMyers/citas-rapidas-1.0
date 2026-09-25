@@ -9,6 +9,8 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ImageUploader } from "@/components/image-uploader";
+import { getLabels } from "@/lib/nicho";
+import type { TipoNegocio } from "@prisma/client";
 
 type Profesional = {
   id: string;
@@ -18,7 +20,8 @@ type Profesional = {
   activo: boolean;
 };
 
-export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; initial: Profesional[] }) {
+export function ProfesionalesCrud({ negocioId, initial, tipoNegocio }: { negocioId: string; initial: Profesional[]; tipoNegocio: TipoNegocio }) {
+  const L = getLabels(tipoNegocio);
   const [rows, setRows] = useState(initial);
   const [open, setOpen] = useState(false);
   const [editing, setEditing] = useState<Profesional | null>(null);
@@ -55,7 +58,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       toast.error("No se pudo guardar");
       return;
     }
-    toast.success("Profesional guardado");
+    toast.success("Guardado correctamente");
     window.location.reload();
   }
 
@@ -67,7 +70,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       return;
     }
     setRows((prev) => prev.filter((r) => r.id !== id));
-    toast.success("Profesional eliminado");
+    toast.success("Eliminado correctamente");
   }
 
   async function toggleActivo(row: Profesional) {
@@ -81,7 +84,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       return;
     }
     setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, activo: !row.activo } : r)));
-    toast.success(row.activo ? "Profesional desactivado" : "Profesional activado");
+    toast.success(row.activo ? "Desactivado correctamente" : "Activado correctamente");
   }
 
   // Activos primero (sort estable: conserva orden por nombre del server dentro de cada grupo)
@@ -90,14 +93,14 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-4xl">Profesionales</h1>
+        <h1 className="font-display text-4xl">{L.profesionalPlural}</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="gold" onClick={openNew}>Nuevo</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editing ? "Editar profesional" : "Nuevo profesional"}</DialogTitle>
+              <DialogTitle>{editing ? `Editar ${L.profesionalSingular.toLowerCase()}` : `Nuevo ${L.profesionalSingular.toLowerCase()}`}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1">
@@ -134,7 +137,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       <Dialog open={!!confirming} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Eliminar profesional</DialogTitle>
+            <DialogTitle>Eliminar {L.profesionalSingular.toLowerCase()}</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
             ¿Eliminar a {confirming?.nombre}? Si tiene citas asociadas no se podrá — desactívalo en su lugar.
