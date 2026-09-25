@@ -31,6 +31,8 @@ Formato: una entrada por fase, más reciente primero.
 6. **`computeFreeSlots` no recibe `barberiaId` como param** → 1 query extra de lookup por llamada (refactor futuro).
 7. **Slug `Zebulum-Barber` con mayúsculas** (no cumple el Zod `^[a-z0-9-]+$` de alta/normalización). Inconsistencia histórica; normalizar a lowercase cuando se pueda (revisar enlaces externos/QR antes).
 8. **Seed crea "El Vikingo Barber Shop"** pero la DB real tiene "Zebulum Barber Shop" (también crea `super@barberflow.com` mientras el real es `owner@barberflow.com`). Decisión pendiente: generalizar el seed o alinearlo con Zebulum.
+9. **Migration to PostgreSQL (future):** replace deleteMany+createMany with functional unique index + upsert en `api/horarios` (MariaDB `NULL != NULL` obliga al workaround actual).
+10. **Dynamic server usage warning en `/api/clientes`:** el build marca que no puede prerenderizarse estáticamente por uso de `nextUrl.searchParams`. Fix pendiente: `export const dynamic = 'force-dynamic'` en ese route.js.
 
 ### Backlog priorizado (próximas sesiones)
 
