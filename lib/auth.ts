@@ -20,7 +20,7 @@ export const authOptions: NextAuthOptions = {
 
         const user = await prisma.usuario.findUnique({
           where: { email: parsed.data.email.toLowerCase() },
-          include: { barberia: true },
+          include: { negocio: true },
         });
         if (!user) return null;
 
@@ -32,8 +32,8 @@ export const authOptions: NextAuthOptions = {
           email: user.email,
           name: user.nombre,
           rol: user.rol,
-          barberiaId: user.barberiaId,
-          barberiaSlug: user.barberia?.slug ?? null,
+          negocioId: user.negocioId,
+          negocioSlug: user.negocio?.slug ?? null,
         };
       },
     }),
@@ -43,8 +43,8 @@ export const authOptions: NextAuthOptions = {
       if (user) {
         token.id = user.id;
         token.rol = user.rol;
-        token.barberiaId = user.barberiaId;
-        token.barberiaSlug = user.barberiaSlug ?? null;
+        token.negocioId = user.negocioId;
+        token.negocioSlug = user.negocioSlug ?? null;
       }
       return token;
     },
@@ -52,8 +52,8 @@ export const authOptions: NextAuthOptions = {
       if (session.user) {
         session.user.id = token.id;
         session.user.rol = token.rol;
-        session.user.barberiaId = token.barberiaId;
-        session.user.barberiaSlug = token.barberiaSlug;
+        session.user.negocioId = token.negocioId;
+        session.user.negocioSlug = token.negocioSlug;
       }
       return session;
     },

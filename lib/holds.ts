@@ -16,7 +16,7 @@ export async function purgeExpiredHolds(): Promise<number> {
 }
 
 export async function createHold(params: {
-  barberoId: string;
+  profesionalId: string;
   fecha: string;
   startMin: number;
   endMin: number;
@@ -24,20 +24,20 @@ export async function createHold(params: {
 }): Promise<Hold> {
   await purgeExpiredHolds();
   const fechaDate = fechaToDate(params.fecha);
-  // DEUDA: upsert pisa hold de otro usuario (mismo barbero+fecha+startMin).
+  // DEUDA: upsert pisa hold de otro usuario (mismo profesional+fecha+startMin).
   // No es regresion vs Map (misma semantica). Mejorable con `creadoPor`
   // + lock optimista en Fase 3.3+.
   return prisma.hold.upsert({
     where: {
-      barberoId_fecha_startMin: {
-        barberoId: params.barberoId,
+      profesionalId_fecha_startMin: {
+        profesionalId: params.profesionalId,
         fecha: fechaDate,
         startMin: params.startMin,
       },
     },
     update: { expiresAt: new Date(Date.now() + (params.ttlMs ?? DEFAULT_TTL_MS)) },
     create: {
-      barberoId: params.barberoId,
+      profesionalId: params.profesionalId,
       fecha: fechaDate,
       startMin: params.startMin,
       endMin: params.endMin,
@@ -46,27 +46,27 @@ export async function createHold(params: {
   });
 }
 
-export async function releaseHold(barberoId: string, fecha: string, startMin: number): Promise<number> {
+export async function releaseHold(profesionalId: string, fecha: string, startMin: number): Promise<number> {
   const res = await prisma.hold.deleteMany({
-    where: { barberoId, fecha: fechaToDate(fecha), startMin },
+    where: { profesionalId, fecha: fechaToDate(fecha), startMin },
   });
   return res.count;
 }
 
-/** Holds activos de un barbero en una fecha. Usar UNA vez y chequear en memoria (no en loops). */
-export async function getActiveHolds(barberoId: string, fecha: string): Promise<Hold[]> {
+/** Holds activos de un profesional en una fecha. Usar UNA vez y chequear en memoria (no en loops). */
+export async function getActiveHolds(profesionalId: string, fecha: string): Promise<Hold[]> {
   await purgeExpiredHolds();
-  return prisma.hold.findMany({ where: { barberoId, fecha: fechaToDate(fecha) } });
+  return prisma.hold.findMany({ where: { profesionalId, fecha: fechaToDate(fecha) } });
 }
 
 /** API publica puntual (NO usar dentro de loops: hace query). */
 export async function hasHoldConflict(
-  barberoId: string,
+  profesionalId: string,
   fecha: string,
   startMin: number,
   endMin: number
 ): Promise<boolean> {
-  const holds = await getActiveHolds(barberoId, fecha);
+  const holds = await getActiveHolds(profesionalId, fecha);
   return holds.some((h) => startMin < h.endMin && endMin > h.startMin);
 }
 

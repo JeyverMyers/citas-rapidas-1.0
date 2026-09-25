@@ -6,8 +6,8 @@ export const loginSchema = z.object({
 });
 
 export const disponibilidadQuerySchema = z.object({
-  barberiaId: z.string().min(1),
-  barberoId: z.string().min(1).optional(),
+  negocioId: z.string().min(1),
+  profesionalId: z.string().min(1).optional(),
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha YYYY-MM-DD"),
   duracion: z.coerce.number().int().min(10).max(240).optional(),
   hold: z.enum(["true", "false"]).optional(),
@@ -16,8 +16,8 @@ export const disponibilidadQuerySchema = z.object({
 });
 
 export const crearCitaSchema = z.object({
-  barberiaId: z.string().min(1),
-  barberoId: z.string().min(1).optional(),
+  negocioId: z.string().min(1),
+  profesionalId: z.string().min(1).optional(),
   servicioId: z.string().min(1),
   fecha: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   horaInicio: z
@@ -27,11 +27,11 @@ export const crearCitaSchema = z.object({
   telefono: z.string().min(7),
   metodoPago: z.enum(["wompi", "nequi", "efectivo"]).default("efectivo"),
   abonoPagado: z.coerce.number().min(0).default(0),
-  cualquierBarbero: z.boolean().optional(),
+  cualquierProfesional: z.boolean().optional(),
 });
 
-export const barberoSchema = z.object({
-  barberiaId: z.string().min(1),
+export const profesionalSchema = z.object({
+  negocioId: z.string().min(1),
   nombre: z.string().min(2),
   fotoUrl: z.string().url().optional().or(z.literal(""))
     .or(z.string().startsWith("/")),
@@ -41,7 +41,7 @@ export const barberoSchema = z.object({
 });
 
 export const servicioSchema = z.object({
-  barberiaId: z.string().min(1),
+  negocioId: z.string().min(1),
   nombre: z.string().min(2),
   duracion: z.coerce.number().int().positive(),
   precio: z.coerce.number().positive(),
@@ -49,13 +49,13 @@ export const servicioSchema = z.object({
 });
 
 export const clienteSchema = z.object({
-  barberiaId: z.string().min(1),
+  negocioId: z.string().min(1),
   nombre: z.string().min(2),
   telefono: z.string().min(7),
   notas: z.string().optional(),
 });
 
-export const configBarberiaSchema = z.object({
+export const configNegocioSchema = z.object({
   nombre: z.string().min(2).optional(),
   logoUrl: z.string().optional(),
   colorPrimario: z.string().regex(/^#([0-9A-Fa-f]{6})$/).optional(),
@@ -81,7 +81,7 @@ export const horariosUpdateSchema = z.array(z.object({
     "La hora de cierre debe ser mayor a la de apertura"
   );
 
-export const superAdminBarberiaSchema = z.object({
+export const superAdminNegocioSchema = z.object({
   nombre: z.string().min(2),
   slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
   plan: z.enum(["basico", "pro", "premium"]),

@@ -7,12 +7,12 @@ export async function getDashboardContext() {
   const session = await getServerSession(authOptions);
   if (!session?.user) redirect("/login");
   if (session.user.rol === "super_admin") redirect("/super-admin");
-  if (!session.user.barberiaId) redirect("/login");
+  if (!session.user.negocioId) redirect("/login");
 
-  const barberia = await prisma.barberia.findUnique({
-    where: { id: session.user.barberiaId },
+  const negocio = await prisma.negocio.findUnique({
+    where: { id: session.user.negocioId },
   });
-  if (!barberia) redirect("/login");
+  if (!negocio) redirect("/login");
 
-  return { session: session.user, barberia };
+  return { session: session.user, negocio };
 }

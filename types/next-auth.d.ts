@@ -6,16 +6,16 @@ declare module "next-auth" {
     user: {
       id: string;
       rol: Rol;
-      barberiaId: string | null;
-      barberiaSlug: string | null;
+      negocioId: string | null;
+      negocioSlug: string | null;
     } & DefaultSession["user"];
   }
 
   interface User {
     id: string;
     rol: Rol;
-    barberiaId: string | null;
-    barberiaSlug?: string | null;
+    negocioId: string | null;
+    negocioSlug?: string | null;
   }
 }
 
@@ -23,7 +23,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id: string;
     rol: Rol;
-    barberiaId: string | null;
-    barberiaSlug: string | null;
+    negocioId: string | null;
+    negocioSlug: string | null;
   }
 }

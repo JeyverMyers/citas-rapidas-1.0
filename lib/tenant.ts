@@ -11,12 +11,12 @@ export class TenantError extends Error {
   }
 }
 
-export function requireBarberiaId(searchParams: URLSearchParams, body?: { barberiaId?: string }) {
-  const barberiaId = body?.barberiaId || searchParams.get("barberiaId");
-  if (!barberiaId) {
-    throw new TenantError("barberiaId es obligatorio para aislamiento multi-tenant", 400);
+export function requireNegocioId(searchParams: URLSearchParams, body?: { negocioId?: string }) {
+  const negocioId = body?.negocioId || searchParams.get("negocioId");
+  if (!negocioId) {
+    throw new TenantError("negocioId es obligatorio para aislamiento multi-tenant", 400);
   }
-  return barberiaId;
+  return negocioId;
 }
 
 export async function requireSession() {
@@ -27,11 +27,11 @@ export async function requireSession() {
   return session.user;
 }
 
-export async function requireTenantAccess(barberiaId: string) {
+export async function requireTenantAccess(negocioId: string) {
   const user = await requireSession();
   if (user.rol === "super_admin") return user;
-  if (!user.barberiaId || user.barberiaId !== barberiaId) {
-    throw new TenantError("Acceso denegado a esta barbería", 403);
+  if (!user.negocioId || user.negocioId !== negocioId) {
+    throw new TenantError("Acceso denegado a este negocio", 403);
   }
   return user;
 }
