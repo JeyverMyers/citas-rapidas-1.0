@@ -3,17 +3,63 @@
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato: una entrada por fase, más reciente primero.
 
-## [Fase 3] — En curso (2026-09-24) — Multi-tenant, holds persistentes y UX
+## [Fase 3] — 2026-09-24 — Multi-tenant, holds persistentes y UX (cerrada)
 
-### Backlog anotado (pendiente de decisión / ejecución)
+### Features completadas en Fase 3
 
-- **Tarea 2b — Agenda en formato 12h (opcional, fuera de alcance de Fase 3.6):**
-  - `components/dashboard/agenda-calendar.tsx` usa `react-big-calendar` con `culture="es"`; sus etiquetas de hora (gutter y rango de evento) las genera la librería y no aplican `formatHora12`. Cambiarlas requiere la prop `formats` (`timeGutterFormat`, `eventTimeRangeFormat`), y con locale `es` el sufijo sale "p. m." en vez de "PM" → si se implementa, usar formato manual explícito.
-  - El wizard público (`components/booking/booking-wizard.tsx`) ya quedó en 12h en Fase 3.6 (solo display; el wire sigue en 24h).
+- **3.0 — UserMenu + header sticky** (dashboard + super-admin; `app/(superadmin)/layout.tsx` creado). Commit `90e98ba`.
+- **3.1 — Horario por tenant + `getHorarioEfectivo()`:** `Horario.barberiaId` NOT NULL, `barberoId` nullable; `@@unique([barberiaId,barberoId,diaSemana])`; migración `20260922235259_fase3_1_horario_default_barberia`; fallback 09:00–19:00. Commit `c030904`.
+- **3.2 — Holds persistentes en DB:** `lib/holds.ts` reescrito (Map in-memory → tabla `Hold`); 6 funciones async + `getActiveHolds()`; 1 sola query por `computeFreeSlots`; purge oportunista sin cron. Commit `d6f7eae`.
+- **3.3a — Grid de slots con paso fijo de 15 min (`STEP_MIN`):** solo `lib/availability.ts`. Commit `891cdaa`.
+- **3.4 — `computeFreeSlots` valida `barbero.activo`.** Commit `d7ec0f3`.
+- **3.4b — `POST /api/citas` valida barbero (activo + tenant) → 404** (cierra cross-tenant injection de `barberoId`). Commit `9563ed3`.
+- **3.4c — Quitar refine horario hardcoded + `extractErrorMessage` en wizard** (toast legible en vez de crash "Objects are not valid as a React child"). Commit `edd882d`.
+- **3.4d — Validación horaria dinámica en `POST` vía `getHorarioEfectivo`** (400 "Hora fuera del horario de atención (12:00 - 22:00)" con valores reales). Commit `b9e45c8`.
+- **3.5 — Barberos: desactivar/eliminar con guard 409 + badge Inactivo** (+fix: `activo: true` hardcoded al editar reactivaba inactivos). Commit `bdde9fe`.
+- **3.6 — Slots en formato 12h** (solo display; el wire sigue en 24h). Commit `b55ed91`.
+- **3.8 — UserMenu movido a `components/`** (import cross-group → alias; `git mv`, rename al 100%). Commit `c9ad5bd`.
+- **3.9 — `<img>` → `<Image />`** en landing pública y wizard (0 warnings de lint; `next.config.mjs` ya permitía los hosts remotos). Commit `04bd835`.
+- **chore(seed):** credenciales admin Zebulum (`admin@zebulum.com` / `123456789`) + fix de los dos `console.log`. Commit `516f9df`.
 
-### Deuda técnica (Fase 3)
+### Deuda técnica acumulada (Fase 3)
 
-- **Slug con mayúsculas (anotado 2026-09-24):** el slug del tenant real es `Zebulum-Barber`, que **no cumple** el regex Zod `^[a-z0-9-]+$` usado en alta/normalización de slug. Inconsistencia histórica (el tenant es anterior a esa validación). Acción: normalizar a lowercase (`zebulum-barber`) cuando se pueda, revisando antes si algún enlace externo/QR apunta al slug capitalizado.
+1. **Slots solapados por `STEP_MIN=15`** (9:00 y 9:15 se solapan). El `@@unique([barberoId,fecha,slotKey])` NO protege este caso (540 vs 555); el guard real es `POST /api/citas` con recálculo de colisión (`getBusyIntervals`). Race residual entre GET slots y POST → cubrir en Fase 4 (rate limit + locks).
+2. **`extractErrorMessage` local al wizard** (`components/booking/booking-wizard.tsx`). Moverla a `lib/utils.ts` cuando se toquen los otros componentes que la necesitan.
+3. **Bug B latente** (renderizar un objeto Zod como React child) en `components/super-admin/panel.tsx` y `components/dashboard/barberos-crud.tsx`, más los 6 endpoints que devuelven `parsed.error.flatten()` como objeto (`barberias/config`, `barberos`, `citas`, `citas/[id]`, `disponibilidad`, `servicios`).
+4. **Nota de Fase 1 OBSOLETA:** "`horaInicio: "03:00"` → 400 Hora fuera del horario laboral (9:00 - 19:00)". El refine se eliminó en 3.4c; la validación ahora es dinámica (3.4d) con el horario efectivo real.
+5. **`Horario` sin `createdAt`** → el `orderBy: { id: "asc" }` de `getHorarioEfectivo()` es un tie-breaker no cronológico.
+6. **`computeFreeSlots` no recibe `barberiaId` como param** → 1 query extra de lookup por llamada (refactor futuro).
+7. **Slug `Zebulum-Barber` con mayúsculas** (no cumple el Zod `^[a-z0-9-]+$` de alta/normalización). Inconsistencia histórica; normalizar a lowercase cuando se pueda (revisar enlaces externos/QR antes).
+8. **Seed crea "El Vikingo Barber Shop"** pero la DB real tiene "Zebulum Barber Shop" (también crea `super@barberflow.com` mientras el real es `owner@barberflow.com`). Decisión pendiente: generalizar el seed o alinearlo con Zebulum.
+
+### Backlog priorizado (próximas sesiones)
+
+#### Alto impacto (features)
+- **Fase 3.10 — Upload de imágenes** (logo + foto barbero): endpoint `POST /api/upload` (multipart/form-data); storage `/public/uploads/` local (migrar a Cloudinary en Fase 7); UI `ImageUploader` reusable en `/configuracion` y `/barberos`; validación tipo imagen, tamaño máx 2MB, sanitizar nombre; multi-tenant: verificar ownership antes de actualizar.
+- **Fase 3.7a — Super-admin crea barbería con horario default:** formulario en `/super-admin` con inputs de horario; al crear barbería, insertar 7 filas `Horario` (`barberoId=null`); evita el fallback 9-19 en tenants nuevos.
+- **Fase 3.7b — Admin edita horarios en `/configuracion`:** sección "Horarios de atención"; upsert por día de semana (`barberoId=null`); toggle abierto/cerrado por día.
+
+#### Medio impacto
+- **3.3b — Bloqueo** (vacaciones/ausencias): schema + migración + UI.
+- **Fase 4 — Rate limit + race conditions** (incluye lock optimista en holds y validación `STEP_MIN` en POST).
+
+#### Cosmético / backlog largo
+- **2b — Agenda 12h** (`react-big-calendar` `formats` custom; con locale `es` el sufijo sale "p. m." en vez de "PM" → usar formato manual explícito).
+- **Grid de reloj** (alineación de slots a :00/:15/:30/:45).
+- Mover `extractErrorMessage` a `lib/utils.ts` + usarla en los 3 componentes (ver deuda #3).
+
+### Estado del repo (cierre de Fase 3)
+
+Commits Fase 3 (más reciente primero, `git log --oneline -15`):
+- `04bd835` Fase 3.9 (+ `c9ad5bd` 3.8, `b9e45c8` 3.4d, `edd882d` 3.4c, `9563ed3` 3.4b, `d7ec0f3` 3.4, `891cdaa` 3.3a, `2adf083` docs apertura Fase 3, `516f9df` chore seed, `b55ed91` 3.6, `d6f7eae` 3.2, `bdde9fe` 3.5, `c030904` 3.1, `90e98ba` 3.0, `3bdf545` docs Fase 2).
+
+- Working tree: clean (tras el commit de cierre `docs(changelog): cerrar Fase 3 + backlog priorizado`).
+- Build: verde, **0 warnings** (`logs/build-tarea6.log`, `EXIT_OK`).
+- DB (`barberflow`): **3 migraciones aplicadas + 1 fila zombi**:
+  - `0_init` ✓ 2026-09-22 22:46 (baseline)
+  - `20260922172712_fase2_modelo_completo` ✓ 2026-09-22 22:52
+  - `20260922235259_fase3_1_horario_default_barberia` ✓ 2026-09-23 00:00 (aplicación real, tras corregir el SQL P3018/1553)
+  - Fila extra con el mismo nombre y `finished_at NULL`: resto del intento fallido inicial (error 1553 — `DROP INDEX` de un índice que soportaba una FK). NO es una 4ª migración; es un registro "started" sin "finished".
 
 
 ## [Fase 2] — 2026-09-22 — Modelo de datos completo (Prisma)
