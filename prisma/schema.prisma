@@ -40,7 +40,7 @@ enum MetodoPago {
   efectivo
 }
 
-model Barberia {
+model Negocio {
   id                String            @id @default(uuid())
   slug              String            @unique
   nombre            String
@@ -54,7 +54,7 @@ model Barberia {
   fechaVencimiento  DateTime?
   activo            Boolean           @default(true) // (8) NUEVO Fase 2
   usuarios          Usuario[]
-  barberos          Barbero[]
+  profesionales     Profesional[]
   servicios         Servicio[]
   clientes          Cliente[]
   citas             Cita[]
@@ -66,29 +66,29 @@ model Barberia {
 
 model Usuario {
   id           String    @id @default(uuid())
-  barberiaId   String?
-  email        String    @unique // deuda (4): migrar a @@unique([barberiaId, email]) cuando sea necesario
+  negocioId    String?
+  email        String    @unique // deuda (4): migrar a @@unique([negocioId, email]) cuando sea necesario
   password     String
   rol          Rol
   nombre       String
   activo       Boolean   @default(true) // (7) NUEVO Fase 2
   ultimoLogin  DateTime? // (7) NUEVO Fase 2
-  barberia     Barberia? @relation(fields: [barberiaId], references: [id], onDelete: Restrict) // (7) Cascade→Restrict
-  barbero      Barbero? // back-ref requerida por (9)
+  negocio      Negocio?  @relation(fields: [negocioId], references: [id], onDelete: Restrict) // (7) Cascade→Restrict
+  profesional  Profesional? // back-ref requerida por (9)
   citasCreadas Cita[]    @relation("CitaCreatedBy") // back-ref requerida por (6)
 
-  @@index([barberiaId])
+  @@index([negocioId])
 }
 
-model Barbero {
+model Profesional {
   id         String     @id @default(uuid())
-  barberiaId String
+  negocioId  String
   usuarioId  String?    @unique // (9) NUEVO Fase 2
   nombre     String
   fotoUrl    String?
   comision   Int        @default(50)
   activo     Boolean    @default(true)
-  barberia   Barberia   @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  negocio    Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
   usuario    Usuario?   @relation(fields: [usuarioId], references: [id], onDelete: SetNull) // (9) NUEVO Fase 2
   servicios  Servicio[]
   citas      Cita[]
@@ -96,43 +96,43 @@ model Barbero {
   bloqueos   Bloqueo[] // back-ref requerida por (3)
   holds      Hold[] // back-ref requerida por (1)
 
-  @@index([barberiaId])
+  @@index([negocioId])
 }
 
 model Servicio {
   id         String    @id @default(uuid())
-  barberiaId String
+  negocioId  String
   nombre     String
   duracion   Int
   precio     Decimal   @db.Decimal(10, 2)
   activo     Boolean   @default(true)
-  barberia   Barberia  @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
-  barberos   Barbero[]
+  negocio    Negocio   @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  profesionales Profesional[]
   citas      Cita[]
 
-  @@index([barberiaId])
+  @@index([negocioId])
 }
 
 model Cliente {
   id           String    @id @default(uuid())
-  barberiaId   String
+  negocioId    String
   nombre       String
   telefono     String
   notas        String?   @db.Text
   totalVisitas Int       @default(0)
   ultimaVisita DateTime?
-  barberia     Barberia  @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  negocio      Negocio   @relation(fields: [negocioId], references: [id], onDelete: Cascade)
   citas        Cita[]
 
-  @@unique([barberiaId, telefono])
-  @@index([barberiaId])
+  @@unique([negocioId, telefono])
+  @@index([negocioId])
 }
 
 model Cita {
   id          String     @id @default(uuid())
-  barberiaId  String
+  negocioId   String
   clienteId   String
-  barberoId   String
+  profesionalId String
   servicioId  String
   fecha       DateTime   @db.Date
   horaInicio  DateTime   @db.Time
@@ -144,98 +144,98 @@ model Cita {
   metodoPago  MetodoPago @default(efectivo)
   notas       String?    @db.Text // (6) NUEVO Fase 2
   createdById String? // (6) NUEVO Fase 2: null = reserva publica web
-  barberia    Barberia   @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
+  negocio     Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
   cliente     Cliente    @relation(fields: [clienteId], references: [id], onDelete: Cascade)
-  barbero     Barbero    @relation(fields: [barberoId], references: [id], onDelete: Restrict)
+  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Restrict)
   servicio    Servicio   @relation(fields: [servicioId], references: [id], onDelete: Restrict)
   createdBy   Usuario?   @relation("CitaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull) // (6) NUEVO Fase 2
   pagos       Pago[] // back-ref requerida por (5)
   createdAt   DateTime   @default(now())
 
-  @@unique([barberoId, fecha, slotKey]) // (6) NUEVO Fase 2: anti doble-booking a nivel DB (solo citas activas, por slotKey nullable)
-  @@index([barberiaId, fecha, barberoId])
+  @@unique([profesionalId, fecha, slotKey]) // (6) NUEVO Fase 2: anti doble-booking a nivel DB (solo citas activas, por slotKey nullable)
+  @@index([negocioId, fecha, profesionalId])
   @@index([clienteId])
-  @@index([barberoId])
+  @@index([profesionalId])
   @@index([servicioId])
 }
 
 // (1) NUEVO Fase 2 - espejo persistente de lib/holds.ts (Map en memoria actual)
 model Hold {
   id        String   @id @default(uuid())
-  barberoId String
+  profesionalId String
   fecha     DateTime @db.Date
   startMin  Int
   endMin    Int
   expiresAt DateTime
-  barbero   Barbero  @relation(fields: [barberoId], references: [id], onDelete: Cascade)
+  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
   createdAt DateTime @default(now())
 
-  @@unique([barberoId, fecha, startMin]) // mismo formato que holdKey() actual
+  @@unique([profesionalId, fecha, startMin]) // mismo formato que holdKey() actual
   @@index([expiresAt]) // para el purge de expirados (deleteMany)
 }
 
 // (2) Fase 2 - horario laboral por dia de semana. Semantica (Fase 3.1):
-//   barberoId = null   -> horario default de la barberia
-//   barberoId = valor  -> override del barbero para ese dia
+//   profesionalId = null  -> horario default del negocio
+//   profesionalId = valor -> override del profesional para ese dia
 model Horario {
   id         String   @id @default(uuid())
-  barberiaId String
-  barberoId  String?
+  negocioId  String
+  profesionalId String?
   diaSemana  Int // 0=domingo ... 6=sabado
   horaInicio DateTime @db.Time
   horaFin    DateTime @db.Time
   activo     Boolean  @default(true)
-  barberia   Barberia @relation(fields: [barberiaId], references: [id], onDelete: Cascade)
-  barbero    Barbero? @relation(fields: [barberoId], references: [id], onDelete: Cascade)
+  negocio    Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  profesional Profesional? @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
 
-  @@unique([barberiaId, barberoId, diaSemana])
-  @@index([barberiaId])
-  @@index([barberoId]) // soporte FK (MySQL 1553): sin el, dropear el unique viejo rompe la FK
+  @@unique([negocioId, profesionalId, diaSemana])
+  @@index([negocioId])
+  @@index([profesionalId]) // soporte FK (MySQL 1553): sin el, dropear el unique viejo rompe la FK
 }
 
-// (3) NUEVO Fase 2 - bloqueos/ausencias por barbero
+// (3) NUEVO Fase 2 - bloqueos/ausencias por profesional
 model Bloqueo {
   id         String    @id @default(uuid())
-  barberoId  String
+  profesionalId String
   fecha      DateTime  @db.Date
   horaInicio DateTime? @db.Time // null (con horaFin null) = dia completo
   horaFin    DateTime? @db.Time
   motivo     String?
-  barbero    Barbero   @relation(fields: [barberoId], references: [id], onDelete: Cascade)
+  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
 
-  @@index([barberoId, fecha])
+  @@index([profesionalId, fecha])
 }
 
 // (4) NUEVO Fase 2 - reutiliza enums existentes Plan y EstadoSuscripcion
 model Suscripcion {
   id               String            @id @default(uuid())
-  barberiaId       String
+  negocioId        String
   plan             Plan
   estado           EstadoSuscripcion @default(activa)
   fechaInicio      DateTime          @default(now())
   fechaVencimiento DateTime?
-  barberia         Barberia          @relation(fields: [barberiaId], references: [id], onDelete: Restrict)
+  negocio          Negocio           @relation(fields: [negocioId], references: [id], onDelete: Restrict)
   pagos            Pago[] // back-ref requerida por (5)
   createdAt        DateTime          @default(now())
 
-  @@index([barberiaId])
+  @@index([negocioId])
 }
 
 // (5) NUEVO Fase 2 - reutiliza enum existente MetodoPago
 model Pago {
   id            String       @id @default(uuid())
-  barberiaId    String
+  negocioId     String
   citaId        String?
   suscripcionId String? // historico de pagos por suscripcion (Fase 6 Wompi)
   monto         Decimal      @db.Decimal(10, 2)
   metodo        MetodoPago   @default(efectivo)
   referencia    String? // id de transaccion externa (wompi/nequi)
-  barberia      Barberia     @relation(fields: [barberiaId], references: [id], onDelete: Restrict)
+  negocio       Negocio      @relation(fields: [negocioId], references: [id], onDelete: Restrict)
   cita          Cita?        @relation(fields: [citaId], references: [id], onDelete: SetNull)
   suscripcion   Suscripcion? @relation(fields: [suscripcionId], references: [id], onDelete: SetNull)
   createdAt     DateTime     @default(now())
 
-  @@index([barberiaId])
+  @@index([negocioId])
   @@index([citaId])
   @@index([suscripcionId])
 }
