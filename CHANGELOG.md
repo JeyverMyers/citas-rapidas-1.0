@@ -33,6 +33,8 @@ Formato: una entrada por fase, más reciente primero.
 8. **Seed crea "El Vikingo Barber Shop"** pero la DB real tiene "Zebulum Barber Shop" (también crea `super@barberflow.com` mientras el real es `owner@barberflow.com`). Decisión pendiente: generalizar el seed o alinearlo con Zebulum.
 9. **Migration to PostgreSQL (future):** replace deleteMany+createMany with functional unique index + upsert en `api/horarios` (MariaDB `NULL != NULL` obliga al workaround actual).
 10. **Dynamic server usage warning en `/api/clientes`:** el build marca que no puede prerenderizarse estáticamente por uso de `nextUrl.searchParams`. Fix pendiente: `export const dynamic = 'force-dynamic'` en ese route.js.
+11. **Browser cache stale en `/configuracion`** pese a Ctrl+Shift+R. Incognito resolvió. Investigar headers Cache-Control del layout (dashboard). No urgente.
+12. **Landing `/c/[slug]` muestra horarios hardcoded (09:00-19:00)** en el bloque de info. Debe usar `getHorarioEfectivo(barberia.id)` para mostrar el rango real. Detectado en sesión 3.7a.
 
 ### Backlog priorizado (próximas sesiones)
 
