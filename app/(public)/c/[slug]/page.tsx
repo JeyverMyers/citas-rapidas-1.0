@@ -188,7 +188,7 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
       <footer className="border-t border-white/8 py-8 text-center text-xs text-white/30">
         <p>
           Powered by{" "}
-          <span style={{ color }}>BarberFlow</span> · SaaS multi-tenant
+          <span style={{ color }}>Citas Rápidas</span> · SaaS multi-tenant
         </p>
       </footer>
     </main>

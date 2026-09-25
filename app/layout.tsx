@@ -8,14 +8,14 @@ const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
 
 export const metadata: Metadata = {
-  title: "BarberFlow — Citas para barberías",
-  description: "SaaS multi-tenant white-label de reservas para barberías.",
+  title: "Citas Rápidas — Reservas para negocios",
+  description: "SaaS multi-tenant white-label de reservas para negocios.",
   icons: {
     icon: "/icon.svg",
   },
   appleWebApp: {
     statusBarStyle: "black-translucent",
-    title: "BarberFlow",
+    title: "Citas Rápidas",
   },
   other: {
     "mobile-web-app-capable": "yes",

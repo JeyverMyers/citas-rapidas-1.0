@@ -32,7 +32,7 @@ export function Sidebar({ nombre, tipoNegocio }: { nombre: string; tipoNegocio: 
   return (
     <aside className="flex h-full w-64 flex-col border-r border-white/10 bg-[#121212] p-4">
       <div className="mb-8">
-        <p className="text-xs uppercase tracking-[0.3em] text-gold">BarberFlow</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
         <h2 className="font-display text-2xl">{nombre}</h2>
       </div>
       <nav className="flex flex-1 flex-col gap-1">

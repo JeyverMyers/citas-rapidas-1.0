@@ -46,9 +46,9 @@ export default function LoginPage() {
           <div className="mb-4 inline-flex h-14 w-14 items-center justify-center rounded-2xl bg-[#C5A880]">
             <Scissors className="h-7 w-7 text-[#0F0F0F]" strokeWidth={1.5} />
           </div>
-          <p className="text-xs uppercase tracking-[0.35em] text-[#C5A880]">BarberFlow</p>
+          <p className="text-xs uppercase tracking-[0.35em] text-[#C5A880]">Citas Rápidas</p>
           <h1 className="mt-1 font-display text-4xl uppercase">Iniciar sesión</h1>
-          <p className="mt-2 text-sm text-white/40">Administra tu barbería desde aquí</p>
+          <p className="mt-2 text-sm text-white/40">Administra tu negocio desde aquí</p>
         </div>
 
         {/* Card */}

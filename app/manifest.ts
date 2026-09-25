@@ -2,9 +2,9 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "BarberFlow — Citas para barberías",
-    short_name: "BarberFlow",
-    description: "SaaS multi-tenant white-label de reservas para barberías.",
+    name: "Citas Rápidas — Reservas para negocios",
+    short_name: "Citas Rápidas",
+    description: "SaaS multi-tenant white-label de reservas para negocios.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",

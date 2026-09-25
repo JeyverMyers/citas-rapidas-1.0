@@ -93,7 +93,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
   return (
     <div className="space-y-8 p-8">
       <div>
-        <p className="text-xs uppercase tracking-[0.3em] text-gold">BarberFlow</p>
+        <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
         <h1 className="font-display text-4xl">Super Admin</h1>
       </div>
       <form className="grid max-w-3xl gap-3 rounded-xl border border-white/10 bg-[#161616] p-4 md:grid-cols-2" onSubmit={createShop}>

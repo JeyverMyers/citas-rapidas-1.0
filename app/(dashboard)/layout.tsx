@@ -14,7 +14,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
           <Sidebar nombre={negocio.nombre} tipoNegocio={negocio.tipoNegocio} />
         </div>
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-white/10 bg-[#0F0F0F]/95 px-4 backdrop-blur md:px-8">
-          <p className="text-xs uppercase tracking-[0.3em] text-gold">BarberFlow</p>
+          <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
           <UserMenu negocioNombre={negocio.nombre} />
         </header>
         <main className="flex-1 p-4 md:p-8">{children}</main>
