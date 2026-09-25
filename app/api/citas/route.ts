@@ -92,6 +92,14 @@ export async function POST(req: NextRequest) {
     // Sin grid: STEP_MIN es UX del wizard, no regla de negocio.
     const diaSemana = new Date(`${data.fecha}T00:00:00.000Z`).getUTCDay();
     const horario = await getHorarioEfectivo(data.barberiaId, barberoId, diaSemana);
+    // 3.7b.1: dia cerrado -> 400 con mensaje accionable (distinto del
+    // 400 de rango de 3.4d: aqui no hay rango que mostrar).
+    if (horario === null) {
+      return NextResponse.json(
+        { error: "La barbería está cerrada ese día" },
+        { status: 400 }
+      );
+    }
     if (startMin < horario.openMin || endMin > horario.closeMin) {
       return NextResponse.json(
         {

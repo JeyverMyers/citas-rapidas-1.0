@@ -42,25 +42,30 @@ export async function getBusyIntervals(barberoId: string, fechaIso: string) {
 // NOTA: findFirst (NO findUnique) + orderBy id asc. La DB no enforza unicidad
 // cuando barberoId=null (NULL != NULL en MySQL); la app enforza via upsert.
 // El orderBy es solo tie-breaker determinista (Horario no tiene createdAt - deuda).
-// Semantica activo=false: la fila se ignora y cae al siguiente nivel (NO expresa
-// "no trabaja este dia"; para eso esta Bloqueo - Fase 3.3).
+// 3.7b.1: una fila con activo=false significa "cerrado" -> retorna null
+// (antes se ignoraba y caia al siguiente nivel). El override del barbero
+// decide sobre el default de la barberia cuando ambos existen.
 export async function getHorarioEfectivo(
   barberiaId: string,
   barberoId: string,
   diaSemana: number
-): Promise<{ openMin: number; closeMin: number; source: "barbero" | "barberia" | "fallback" }> {
+): Promise<{ openMin: number; closeMin: number; source: "barbero" | "barberia" | "fallback" } | null> {
   const override = await prisma.horario.findFirst({
-    where: { barberiaId, barberoId, diaSemana, activo: true },
+    where: { barberiaId, barberoId, diaSemana },
     orderBy: { id: "asc" },
   });
+  // Fila propia decide: true -> dato, false -> cerrado (null).
   if (override) {
+    if (!override.activo) return null;
     return { openMin: toMinutes(override.horaInicio), closeMin: toMinutes(override.horaFin), source: "barbero" };
   }
   const horarioBarberia = await prisma.horario.findFirst({
-    where: { barberiaId, barberoId: null, diaSemana, activo: true },
+    where: { barberiaId, barberoId: null, diaSemana },
     orderBy: { id: "asc" },
   });
+  // Default decide para toda la barberia: false -> cerrado (null).
   if (horarioBarberia) {
+    if (!horarioBarberia.activo) return null;
     return { openMin: toMinutes(horarioBarberia.horaInicio), closeMin: toMinutes(horarioBarberia.horaFin), source: "barberia" };
   }
   return { openMin: OPEN_MIN, closeMin: CLOSE_MIN, source: "fallback" };
@@ -81,6 +86,8 @@ export async function computeFreeSlots(params: {
   if (!barbero || !barbero.activo) return [];
   const diaSemana = new Date(`${params.fecha}T00:00:00.000Z`).getUTCDay();
   const horario = await getHorarioEfectivo(barbero.barberiaId, params.barberoId, diaSemana);
+  // 3.7b.1: dia cerrado para este barbero -> sin slots (contrato [] intacto).
+  if (horario === null) return [];
   const busy = await getBusyIntervals(params.barberoId, params.fecha);
   // Fase 3.2: 1 query de holds al inicio; el bucle chequea en memoria (no N queries)
   const holds = await getActiveHolds(params.barberoId, params.fecha);
