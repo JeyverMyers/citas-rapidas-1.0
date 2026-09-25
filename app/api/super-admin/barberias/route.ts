@@ -5,6 +5,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { superAdminBarberiaSchema } from "@/lib/validations";
+import { parseTimeToDate } from "@/lib/utils";
 
 async function requireSuper() {
   const session = await getServerSession(authOptions);
@@ -55,6 +56,15 @@ export async function POST(req: NextRequest) {
             password,
             rol: "admin_barberia",
           },
+        },
+        horarios: {
+          // Fase 3.7a: default de la barbería (barberoId omitido -> NULL).
+          create: parsed.data.horarios.map((h) => ({
+            diaSemana: h.diaSemana,
+            horaInicio: parseTimeToDate(h.horaInicio),
+            horaFin: parseTimeToDate(h.horaFin),
+            activo: h.activo,
+          })),
         },
       },
     });

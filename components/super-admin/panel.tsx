@@ -6,6 +6,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
+import { HorariosFields, HorarioDia } from "@/components/horarios-fields";
 
 type BarberiaRow = {
   id: string;
@@ -16,6 +17,16 @@ type BarberiaRow = {
   _count: { citas: number; clientes: number; usuarios: number };
 };
 
+// Dom (0) cerrado por defecto; Lun-Sáb (1-6) 09:00-19:00 abiertos.
+function defaultHorarios(): HorarioDia[] {
+  return Array.from({ length: 7 }).map((_, i) => ({
+    diaSemana: i,
+    horaInicio: "09:00",
+    horaFin: "19:00",
+    activo: i !== 0,
+  }));
+}
+
 export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
   const [rows, setRows] = useState(initial);
   const [nombre, setNombre] = useState("");
@@ -23,6 +34,7 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
   const [adminEmail, setAdminEmail] = useState("");
   const [adminNombre, setAdminNombre] = useState("");
   const [adminPassword, setAdminPassword] = useState("barberflow2026");
+  const [horarios, setHorarios] = useState<HorarioDia[]>(defaultHorarios);
 
   async function createShop(e: FormEvent) {
     e.preventDefault();
@@ -37,6 +49,7 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
         adminEmail,
         adminNombre,
         adminPassword,
+        horarios,
       }),
     });
     if (!res.ok) {
@@ -50,6 +63,7 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
     setAdminEmail("");
     setAdminNombre("");
     setAdminPassword("barberflow2026");
+    setHorarios(defaultHorarios());
     window.location.reload();
   }
 
@@ -85,6 +99,9 @@ export function SuperAdminPanel({ initial }: { initial: BarberiaRow[] }) {
         <Input placeholder="Admin nombre" value={adminNombre} onChange={(e) => setAdminNombre(e.target.value)} required />
         <Input placeholder="Admin email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
         <Input placeholder="Password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} required />
+        <div className="md:col-span-2">
+          <HorariosFields value={horarios} onChange={setHorarios} />
+        </div>
         <Button variant="gold" type="submit">Crear tenant</Button>
       </form>
       <Table>

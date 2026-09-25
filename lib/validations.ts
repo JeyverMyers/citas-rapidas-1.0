@@ -67,17 +67,6 @@ export const estadoCitaSchema = z.object({
   estado: z.enum(["pendiente", "confirmada", "en_silla", "completada", "cancelada", "no_show"]),
 });
 
-export const superAdminBarberiaSchema = z.object({
-  nombre: z.string().min(2),
-  slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
-  plan: z.enum(["basico", "pro", "premium"]),
-  estadoSuscripcion: z.enum(["activa", "vencida", "pausada"]),
-  fechaVencimiento: z.string().optional(),
-  adminEmail: z.string().email(),
-  adminNombre: z.string().min(2),
-  adminPassword: z.string().min(8, "Mínimo 8 caracteres"),
-});
-
 export const horariosUpdateSchema = z.array(z.object({
   diaSemana: z.number().int().min(0).max(6),
   horaInicio: z.string().regex(/^\d{2}:\d{2}$/, "Formato HH:MM"),
@@ -90,3 +79,15 @@ export const horariosUpdateSchema = z.array(z.object({
     (arr) => arr.every((h) => !h.activo || h.horaInicio < h.horaFin),
     "La hora de cierre debe ser mayor a la de apertura"
   );
+
+export const superAdminBarberiaSchema = z.object({
+  nombre: z.string().min(2),
+  slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
+  plan: z.enum(["basico", "pro", "premium"]),
+  estadoSuscripcion: z.enum(["activa", "vencida", "pausada"]),
+  fechaVencimiento: z.string().optional(),
+  adminEmail: z.string().email(),
+  adminNombre: z.string().min(2),
+  adminPassword: z.string().min(8, "Mínimo 8 caracteres"),
+  horarios: horariosUpdateSchema,
+});
