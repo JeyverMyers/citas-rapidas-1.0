@@ -46,6 +46,12 @@ Formato: una entrada por fase, más reciente primero.
 18. **Offline fallback solo sirve `/` cacheada.** Si surge necesidad, crear página `/offline` dedicada con mejor UX.
 19. **SW rompe en dev tras cada build** (HTML viejo cacheado apunta a chunks que ya no existen). Fix propuesto: registrar SW solo en producción (`NODE_ENV === "production"`) o desregistrar automáticamente antes de cada build. Impacta DX, no producción.
 
+### Deudas nuevas (Fase 6.4) — marca y posicionamiento
+
+20. **Home page (`app/page.tsx:10`) + metadata raíz (`app/layout.tsx:11-12`) mantienen "para barberías" y la marca "BarberFlow".** Se resuelve en 6.6.1 (rebrand a Citas Rápidas + reposicionamiento multi-nicho). Decisión explícita del cierre de 6.4: el bloque de marketing (`page.tsx:8-10` + `layout.tsx:11-12`) es cohesivo y se reescribe junto; tocar solo la línea de la home generaba contradicción temporal con la `description` del `<title>`. 6.4 queda acotado a vocabulario de UI (Negocio/Profesional), sin tocar posicionamiento de producto.
+21. **Terminología mixta en el resumen de confirmación del wizard** (`components/booking/booking-wizard.tsx:429`): el `<span>` dice "Profesional" pero el fallback dice "Cualquiera disponible". Inconsistencia preexistente al refactor (antes "Barbero" + "Cualquiera disponible"); candidato a "Cualquier profesional disponible" en una sub-fase de pulido de copy.
+22. **Enum `Rol` de Prisma sigue con claves `admin_barberia` / `barbero`** (`prisma/schema.prisma:24-25`, `prisma/seed.ts:43`, `app/api/super-admin/negocios/route.ts:57`). Los VALUES visibles de `rolLabel` (`components/user-menu.tsx:18-19`) ya son "Admin Negocio" / "Profesional" desde 6.4.3. Renombrar las claves requiere **migración de DB** → Fase 6.5/6.6, no 6.4.
+
 ### Backlog priorizado (próximas sesiones)
 
 #### Alto impacto (features)

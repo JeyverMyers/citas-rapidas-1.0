@@ -42,7 +42,7 @@ export function HorariosEditor({ initialHorarios }: { initialHorarios: HorarioDi
     <Card className="mt-6">
       <CardHeader>
         <CardTitle>Horario de Atención</CardTitle>
-        <CardDescription>Define el horario general de la barbería.</CardDescription>
+        <CardDescription>Define el horario general del negocio.</CardDescription>
       </CardHeader>
       <CardContent>
         <HorariosFields value={horarios} onChange={setHorarios} />

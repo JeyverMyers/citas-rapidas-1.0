@@ -40,7 +40,7 @@ export function KpiGrid({
       </div>
       <Card className="border-white/10 bg-[#161616]">
         <CardHeader>
-          <CardTitle>Ingresos por barbero</CardTitle>
+          <CardTitle>Ingresos por profesional</CardTitle>
         </CardHeader>
         <CardContent className="h-72">
           <ResponsiveContainer width="100%" height="100%">

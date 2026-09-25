@@ -33,7 +33,7 @@ function extractErrorMessage(data: unknown, fallback: string): string {
 }
 
 const ANY = "any";
-const STEPS = ["Servicio", "Barbero", "Hora", "Confirmar"];
+const STEPS = ["Servicio", "Profesional", "Hora", "Confirmar"];
 
 export function BookingWizard({
   negocio,
@@ -252,7 +252,7 @@ export function BookingWizard({
                     ✂️
                   </div>
                   <div>
-                    <p className="font-medium">Cualquier barbero disponible</p>
+                    <p className="font-medium">Cualquier profesional disponible</p>
                     <p className="text-sm text-white/40">Se asigna automáticamente</p>
                   </div>
                 </div>
@@ -424,7 +424,7 @@ export function BookingWizard({
                 <span className="text-right text-white">{servicio.nombre}</span>
                 <span>Duración</span>
                 <span className="text-right text-white">{servicio.duracion} min</span>
-                <span>Barbero</span>
+                <span>Profesional</span>
                 <span className="text-right text-white">
                   {profesionalSeleccionado?.nombre ?? "Cualquiera disponible"}
                 </span>

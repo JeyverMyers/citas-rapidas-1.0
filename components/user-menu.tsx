@@ -15,8 +15,8 @@ import {
 
 const rolLabel: Record<string, string> = {
   super_admin: "Super Admin",
-  admin_barberia: "Admin Barbería",
-  barbero: "Barbero",
+  admin_barberia: "Admin Negocio",
+  barbero: "Profesional",
 };
 
 export function UserMenu({ negocioNombre }: { negocioNombre?: string }) {

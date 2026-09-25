@@ -58,7 +58,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
       toast.error(data.error ?? "No se pudo crear");
       return;
     }
-    toast.success("Barbería creada");
+    toast.success("Negocio creado");
     setNombre("");
     setSlug("");
     setAdminEmail("");
@@ -90,7 +90,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
         <h1 className="font-display text-4xl">Super Admin</h1>
       </div>
       <form className="grid max-w-3xl gap-3 rounded-xl border border-white/10 bg-[#161616] p-4 md:grid-cols-2" onSubmit={createShop}>
-        <Input placeholder="Nombre barbería" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+        <Input placeholder="Nombre del negocio" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
         <Input
           placeholder="slug (minúsculas, guiones)"
           value={slug}
@@ -121,7 +121,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
       <Table>
         <TableHeader>
           <TableRow>
-            <TableHead>Barbería</TableHead>
+            <TableHead>Negocio</TableHead>
             <TableHead>Plan</TableHead>
             <TableHead>Estado</TableHead>
             <TableHead>Citas</TableHead>

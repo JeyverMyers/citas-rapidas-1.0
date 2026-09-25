@@ -55,7 +55,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       toast.error("No se pudo guardar");
       return;
     }
-    toast.success("Barbero guardado");
+    toast.success("Profesional guardado");
     window.location.reload();
   }
 
@@ -67,7 +67,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       return;
     }
     setRows((prev) => prev.filter((r) => r.id !== id));
-    toast.success("Barbero eliminado");
+    toast.success("Profesional eliminado");
   }
 
   async function toggleActivo(row: Profesional) {
@@ -81,7 +81,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       return;
     }
     setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, activo: !row.activo } : r)));
-    toast.success(row.activo ? "Barbero desactivado" : "Barbero activado");
+    toast.success(row.activo ? "Profesional desactivado" : "Profesional activado");
   }
 
   // Activos primero (sort estable: conserva orden por nombre del server dentro de cada grupo)
@@ -90,14 +90,14 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
   return (
     <div className="space-y-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-4xl">Barberos</h1>
+        <h1 className="font-display text-4xl">Profesionales</h1>
         <Dialog open={open} onOpenChange={setOpen}>
           <DialogTrigger asChild>
             <Button variant="gold" onClick={openNew}>Nuevo</Button>
           </DialogTrigger>
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>{editing ? "Editar barbero" : "Nuevo barbero"}</DialogTitle>
+              <DialogTitle>{editing ? "Editar profesional" : "Nuevo profesional"}</DialogTitle>
             </DialogHeader>
             <div className="space-y-3">
               <div className="space-y-1">
@@ -134,7 +134,7 @@ export function ProfesionalesCrud({ negocioId, initial }: { negocioId: string; i
       <Dialog open={!!confirming} onOpenChange={(o) => { if (!o) setConfirming(null); }}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle>Eliminar barbero</DialogTitle>
+            <DialogTitle>Eliminar profesional</DialogTitle>
           </DialogHeader>
           <p className="text-sm text-muted-foreground">
             ¿Eliminar a {confirming?.nombre}? Si tiene citas asociadas no se podrá — desactívalo en su lugar.

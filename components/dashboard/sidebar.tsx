@@ -18,7 +18,7 @@ import { cn } from "@/lib/utils";
 const items = [
   { href: "/dashboard", label: "Dashboard", icon: LayoutDashboard },
   { href: "/agenda", label: "Agenda", icon: CalendarDays },
-  { href: "/profesionales", label: "Barberos", icon: UserRound },
+  { href: "/profesionales", label: "Profesionales", icon: UserRound },
   { href: "/servicios", label: "Servicios", icon: Scissors },
   { href: "/clientes", label: "Clientes", icon: Users },
   { href: "/finanzas", label: "Finanzas", icon: Wallet },
