@@ -15,11 +15,11 @@ async function main() {
   await prisma.cita.deleteMany();
   await prisma.cliente.deleteMany();
   await prisma.servicio.deleteMany();
-  await prisma.barbero.deleteMany();
+  await prisma.profesional.deleteMany();
   await prisma.usuario.deleteMany();
-  await prisma.barberia.deleteMany();
+  await prisma.negocio.deleteMany();
 
-  const barberia = await prisma.barberia.create({
+  const negocio = await prisma.negocio.create({
     data: {
       slug: "el-vikingo",
       nombre: "El Vikingo Barber Shop",
@@ -42,7 +42,7 @@ async function main() {
       password,
       rol: Rol.admin_barberia,
       nombre: "Admin Barbería",
-      barberiaId: barberia.id,
+      negocioId: negocio.id,
     },
   });
 
@@ -56,27 +56,27 @@ async function main() {
   });
 
   const [thor, ragnar, lagertha] = await Promise.all([
-    prisma.barbero.create({
+    prisma.profesional.create({
       data: {
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         nombre: "Thor Martínez",
         fotoUrl: "https://i.pravatar.cc/200?img=12",
         comision: 55,
         activo: true,
       },
     }),
-    prisma.barbero.create({
+    prisma.profesional.create({
       data: {
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         nombre: "Ragnar López",
         fotoUrl: "https://i.pravatar.cc/200?img=13",
         comision: 50,
         activo: true,
       },
     }),
-    prisma.barbero.create({
+    prisma.profesional.create({
       data: {
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         nombre: "Lagertha Díaz",
         fotoUrl: "https://i.pravatar.cc/200?img=5",
         comision: 50,
@@ -88,39 +88,39 @@ async function main() {
   const [corte, barba, combo] = await Promise.all([
     prisma.servicio.create({
       data: {
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         nombre: "Corte clásico",
         duracion: 40,
         precio: 35000,
         activo: true,
-        barberos: { connect: [{ id: thor.id }, { id: ragnar.id }, { id: lagertha.id }] },
+        profesionales: { connect: [{ id: thor.id }, { id: ragnar.id }, { id: lagertha.id }] },
       },
     }),
     prisma.servicio.create({
       data: {
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         nombre: "Barba premium",
         duracion: 30,
         precio: 25000,
         activo: true,
-        barberos: { connect: [{ id: thor.id }, { id: ragnar.id }] },
+        profesionales: { connect: [{ id: thor.id }, { id: ragnar.id }] },
       },
     }),
     prisma.servicio.create({
       data: {
-        barberiaId: barberia.id,
+        negocioId: negocio.id,
         nombre: "Corte + Barba",
         duracion: 60,
         precio: 52000,
         activo: true,
-        barberos: { connect: [{ id: thor.id }, { id: lagertha.id }] },
+        profesionales: { connect: [{ id: thor.id }, { id: lagertha.id }] },
       },
     }),
   ]);
 
   const cliente = await prisma.cliente.create({
     data: {
-      barberiaId: barberia.id,
+      negocioId: negocio.id,
       nombre: "Juan Pérez",
       telefono: "3005556677",
       notas: "Prefiere fade medio.",
@@ -136,9 +136,9 @@ async function main() {
 
   await prisma.cita.create({
     data: {
-      barberiaId: barberia.id,
+      negocioId: negocio.id,
       clienteId: cliente.id,
-      barberoId: thor.id,
+      profesionalId: thor.id,
       servicioId: corte.id,
       fecha: dateOnly(y, m, d),
       horaInicio: timeOn(10, 0),
@@ -152,9 +152,9 @@ async function main() {
 
   await prisma.cita.create({
     data: {
-      barberiaId: barberia.id,
+      negocioId: negocio.id,
       clienteId: cliente.id,
-      barberoId: ragnar.id,
+      profesionalId: ragnar.id,
       servicioId: combo.id,
       fecha: dateOnly(y, m, d),
       horaInicio: timeOn(14, 0),
