@@ -8,6 +8,7 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogTrigger } from 
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { ImageUploader } from "@/components/image-uploader";
 
 type Barbero = {
   id: string;
@@ -104,8 +105,13 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
                 <Input value={nombre} onChange={(e) => setNombre(e.target.value)} />
               </div>
               <div className="space-y-1">
-                <Label>Foto URL</Label>
-                <Input value={fotoUrl} onChange={(e) => setFotoUrl(e.target.value)} />
+                <Label>Foto</Label>
+                <ImageUploader
+                  currentUrl={fotoUrl}
+                  type="barbero"
+                  onUploaded={setFotoUrl}
+                  aspect="circle"
+                />
               </div>
               <div className="space-y-1">
                 <Label>Comisión %</Label>

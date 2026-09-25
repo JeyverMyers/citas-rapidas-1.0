@@ -8,3 +8,6 @@ logs/
 next-env.d.ts
 
 *.bak
+
+/public/uploads/*
+!/public/uploads/.gitkeep

@@ -33,7 +33,8 @@ export const crearCitaSchema = z.object({
 export const barberoSchema = z.object({
   barberiaId: z.string().min(1),
   nombre: z.string().min(2),
-  fotoUrl: z.string().url().optional().or(z.literal("")),
+  fotoUrl: z.string().url().optional().or(z.literal(""))
+    .or(z.string().startsWith("/")),
   comision: z.coerce.number().int().min(0).max(100).default(50),
   activo: z.boolean().default(true),
   servicioIds: z.array(z.string()).optional(),

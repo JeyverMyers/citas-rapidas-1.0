@@ -5,6 +5,7 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { ImageUploader } from "@/components/image-uploader";
 
 type Config = {
   id: string;
@@ -41,8 +42,12 @@ export function ConfigForm({ initial }: { initial: Config }) {
         <Input value={form.nombre} onChange={(e) => setForm({ ...form, nombre: e.target.value })} />
       </div>
       <div className="space-y-1">
-        <Label>Logo URL</Label>
-        <Input value={form.logoUrl ?? ""} onChange={(e) => setForm({ ...form, logoUrl: e.target.value })} />
+        <Label>Logo</Label>
+        <ImageUploader
+          currentUrl={form.logoUrl}
+          type="logo"
+          onUploaded={(url) => setForm({ ...form, logoUrl: url })}
+        />
       </div>
       <div className="space-y-1">
         <Label>Color primario</Label>
