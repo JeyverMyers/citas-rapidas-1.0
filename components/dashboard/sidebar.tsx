@@ -17,7 +17,7 @@ import { cn } from "@/lib/utils";
 import { getLabels } from "@/lib/nicho";
 import type { TipoNegocio } from "@prisma/client";
 
-export function Sidebar({ nombre, tipoNegocio, className }: { nombre: string; tipoNegocio: TipoNegocio; className?: string }) {
+export function Sidebar({ nombre, tipoNegocio, className, onNavigate }: { nombre: string; tipoNegocio: TipoNegocio; className?: string; onNavigate?: () => void }) {
   const pathname = usePathname();
   const L = getLabels(tipoNegocio);
   const items = [
@@ -43,6 +43,7 @@ export function Sidebar({ nombre, tipoNegocio, className }: { nombre: string; ti
             <Link
               key={item.href}
               href={item.href}
+              onClick={onNavigate}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm",
                 active ? "bg-gold text-ink" : "text-white/70 hover:bg-white/5",

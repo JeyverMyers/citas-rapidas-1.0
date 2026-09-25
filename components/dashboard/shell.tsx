@@ -1,0 +1,87 @@
+"use client";
+
+import { useEffect, useState } from "react";
+import { usePathname } from "next/navigation";
+import { Menu, X } from "lucide-react";
+import { Sidebar } from "@/components/dashboard/sidebar";
+import { UserMenu } from "@/components/user-menu";
+import type { TipoNegocio } from "@prisma/client";
+
+export function Shell({
+  nombre,
+  tipoNegocio,
+  children,
+}: {
+  nombre: string;
+  tipoNegocio: TipoNegocio;
+  children: React.ReactNode;
+}) {
+  const [open, setOpen] = useState(false);
+  const pathname = usePathname();
+  const close = () => setOpen(false);
+
+  // ESC cierra + bloqueo de scroll de fondo mientras el drawer esta abierto.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    document.body.style.overflow = "hidden";
+    return () => {
+      document.removeEventListener("keydown", onKey);
+      document.body.style.overflow = "";
+    };
+  }, [open]);
+
+  // Cierra solo al navegar.
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
+
+  return (
+    <div className="flex min-h-screen bg-[#0F0F0F]">
+      {/* Desktop: sidebar siempre visible, 256px */}
+      <div className="hidden md:block">
+        <Sidebar nombre={nombre} tipoNegocio={tipoNegocio} className="w-64" />
+      </div>
+
+      <div className="flex min-h-screen flex-1 flex-col">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-white/10 bg-[#0F0F0F]/95 px-4 backdrop-blur md:px-8">
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={() => setOpen(true)}
+              aria-label="Abrir menú"
+              className="-ml-2 p-2 md:hidden"
+            >
+              <Menu className="h-5 w-5" />
+            </button>
+            <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
+          </div>
+          <UserMenu negocioNombre={nombre} />
+        </header>
+
+        <main className="flex-1 p-4 md:p-8">{children}</main>
+      </div>
+
+      {/* Drawer mobile: fuera del flujo, overlay + panel */}
+      {open && (
+        <div className="fixed inset-0 z-50 md:hidden">
+          <div className="absolute inset-0 bg-black/60" onClick={close} aria-hidden="true" />
+          <div className="relative flex h-full w-72 max-w-[85vw] flex-col">
+            <Sidebar nombre={nombre} tipoNegocio={tipoNegocio} className="w-full" onNavigate={close} />
+            <button
+              type="button"
+              onClick={close}
+              aria-label="Cerrar menú"
+              className="absolute right-2 top-2 p-2 text-white/70"
+            >
+              <X className="h-5 w-5" />
+            </button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
