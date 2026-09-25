@@ -109,7 +109,16 @@ export function BarberosCrud({ barberiaId, initial }: { barberiaId: string; init
               </div>
               <div className="space-y-1">
                 <Label>Comisión %</Label>
-                <Input type="number" value={comision} onChange={(e) => setComision(Number(e.target.value))} />
+                <Input
+                  type="text"
+                  inputMode="numeric"
+                  value={comision === 0 ? "" : comision}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "");
+                    setComision(v === "" ? 0 : Number(v));
+                  }}
+                  placeholder="50"
+                />
               </div>
               <Button variant="gold" onClick={() => void save()}>Guardar</Button>
             </div>

@@ -77,11 +77,29 @@ export function ServiciosCrud({ barberiaId, initial }: { barberiaId: string; ini
               </div>
               <div className="space-y-1">
                 <Label>Duración (min)</Label>
-                <Input type="number" value={duracion} onChange={(e) => setDuracion(Number(e.target.value))} />
+                <Input
+                  type="text"
+                  inputMode="numeric"
+                  value={duracion === 0 ? "" : duracion}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "");
+                    setDuracion(v === "" ? 0 : Number(v));
+                  }}
+                  placeholder="40"
+                />
               </div>
               <div className="space-y-1">
                 <Label>Precio</Label>
-                <Input type="number" value={precio} onChange={(e) => setPrecio(Number(e.target.value))} />
+                <Input
+                  type="text"
+                  inputMode="numeric"
+                  value={precio === 0 ? "" : precio}
+                  onChange={(e) => {
+                    const v = e.target.value.replace(/\D/g, "");
+                    setPrecio(v === "" ? 0 : Number(v));
+                  }}
+                  placeholder="35000"
+                />
               </div>
               <Button variant="gold" onClick={() => void save()}>Guardar</Button>
             </div>
