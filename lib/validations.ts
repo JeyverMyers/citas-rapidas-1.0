@@ -77,3 +77,16 @@ export const superAdminBarberiaSchema = z.object({
   adminNombre: z.string().min(2),
   adminPassword: z.string().min(8, "Mínimo 8 caracteres"),
 });
+
+export const horariosUpdateSchema = z.array(z.object({
+  diaSemana: z.number().int().min(0).max(6),
+  horaInicio: z.string().regex(/^\d{2}:\d{2}$/, "Formato HH:MM"),
+  horaFin: z.string().regex(/^\d{2}:\d{2}$/, "Formato HH:MM"),
+  activo: z.boolean()
+}))
+  .length(7, "Deben ser exactamente 7 días")
+  .refine(arr => new Set(arr.map(h => h.diaSemana)).size === 7, "Los 7 días deben ser únicos (0-6)")
+  .refine(
+    (arr) => arr.every((h) => !h.activo || h.horaInicio < h.horaFin),
+    "La hora de cierre debe ser mayor a la de apertura"
+  );
