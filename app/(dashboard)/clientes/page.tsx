@@ -3,9 +3,9 @@ import { getDashboardContext } from "@/lib/dashboard";
 import { ClientesTable } from "@/components/dashboard/clientes-table";
 
 export default async function ClientesPage() {
-  const { barberia } = await getDashboardContext();
+  const { negocio } = await getDashboardContext();
   const clientes = await prisma.cliente.findMany({
-    where: { barberiaId: barberia.id },
+    where: { negocioId: negocio.id },
     include: {
       citas: {
         take: 5,

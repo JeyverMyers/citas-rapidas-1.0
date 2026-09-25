@@ -1,15 +1,15 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireBarberiaId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
+import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 
 export async function GET(req: NextRequest) {
   try {
-    const barberiaId = requireBarberiaId(req.nextUrl.searchParams);
-    await requireTenantAccess(barberiaId);
+    const negocioId = requireNegocioId(req.nextUrl.searchParams);
+    await requireTenantAccess(negocioId);
     const q = req.nextUrl.searchParams.get("q") ?? "";
     const clientes = await prisma.cliente.findMany({
       where: {
-        barberiaId,
+        negocioId,
         OR: q
           ? [
               { nombre: { contains: q } },
@@ -21,7 +21,7 @@ export async function GET(req: NextRequest) {
         citas: {
           orderBy: { fecha: "desc" },
           take: 5,
-          include: { servicio: true, barbero: true },
+          include: { servicio: true, profesional: true },
         },
       },
       orderBy: { nombre: "asc" },

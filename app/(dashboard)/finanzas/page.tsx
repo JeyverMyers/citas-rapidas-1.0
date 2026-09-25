@@ -5,10 +5,10 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { formatCOP } from "@/lib/utils";
 
 export default async function FinanzasPage() {
-  const { barberia } = await getDashboardContext();
+  const { negocio } = await getDashboardContext();
   const citas = await prisma.cita.findMany({
-    where: { barberiaId: barberia.id, estado: { not: EstadoCita.cancelada } },
-    include: { barbero: true },
+    where: { negocioId: negocio.id, estado: { not: EstadoCita.cancelada } },
+    include: { profesional: true },
   });
 
   const total = citas.reduce((acc, c) => acc + Number(c.precioFinal), 0);

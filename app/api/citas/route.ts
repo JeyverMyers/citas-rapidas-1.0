@@ -1,28 +1,28 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { getBusyIntervals, getHorarioEfectivo, pickAnyBarbero } from "@/lib/availability";
+import { getBusyIntervals, getHorarioEfectivo, pickAnyProfesional } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
-import { requireBarberiaId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
+import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { crearCitaSchema } from "@/lib/validations";
 import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
 
 export async function GET(req: NextRequest) {
   try {
-    const barberiaId = requireBarberiaId(req.nextUrl.searchParams);
-    await requireTenantAccess(barberiaId);
+    const negocioId = requireNegocioId(req.nextUrl.searchParams);
+    await requireTenantAccess(negocioId);
     const fecha = req.nextUrl.searchParams.get("fecha");
-    const barberoId = req.nextUrl.searchParams.get("barberoId");
+    const profesionalId = req.nextUrl.searchParams.get("profesionalId");
 
     const citas = await prisma.cita.findMany({
       where: {
-        barberiaId,
+        negocioId,
         ...(fecha ? { fecha: new Date(`${fecha}T00:00:00.000Z`) } : {}),
-        ...(barberoId ? { barberoId } : {}),
+        ...(profesionalId ? { profesionalId } : {}),
       },
       include: {
         cliente: true,
-        barbero: true,
+        profesional: true,
         servicio: true,
       },
       orderBy: [{ fecha: "asc" }, { horaInicio: "asc" }],
@@ -50,36 +50,36 @@ export async function POST(req: NextRequest) {
 
     const data = parsed.data;
     const servicio = await prisma.servicio.findFirst({
-      where: { id: data.servicioId, barberiaId: data.barberiaId, activo: true },
+      where: { id: data.servicioId, negocioId: data.negocioId, activo: true },
     });
     if (!servicio) {
       return NextResponse.json({ error: "Servicio no encontrado" }, { status: 404 });
     }
 
-    let barberoId = data.barberoId;
-    if (!barberoId || data.cualquierBarbero) {
-      const picked = await pickAnyBarbero({
-        barberiaId: data.barberiaId,
+    let profesionalId = data.profesionalId;
+    if (!profesionalId || data.cualquierProfesional) {
+      const picked = await pickAnyProfesional({
+        negocioId: data.negocioId,
         servicioId: data.servicioId,
         fecha: data.fecha,
         duracion: servicio.duracion,
         horaInicio: data.horaInicio,
       });
       if (!picked) {
-        return NextResponse.json({ error: "No hay barberos disponibles" }, { status: 409 });
+        return NextResponse.json({ error: "No hay profesionales disponibles" }, { status: 409 });
       }
-      barberoId = picked.barbero.id;
+      profesionalId = picked.profesional.id;
     }
 
-    // Fase 3.4b: defensa contra barbero inactivo + cross-tenant injection
-    // (barberoId de otra barbería). El id llega del cliente, no es confiable.
-    const barbero = await prisma.barbero.findFirst({
-      where: { id: barberoId, barberiaId: data.barberiaId, activo: true },
+    // Fase 3.4b: defensa contra profesional inactivo + cross-tenant injection
+    // (profesionalId de otro negocio). El id llega del cliente, no es confiable.
+    const profesional = await prisma.profesional.findFirst({
+      where: { id: profesionalId, negocioId: data.negocioId, activo: true },
       select: { id: true },
     });
-    if (!barbero) {
+    if (!profesional) {
       return NextResponse.json(
-        { error: "Barbero no encontrado o inactivo en esta barbería" },
+        { error: "Profesional no encontrado o inactivo en este negocio" },
         { status: 404 }
       );
     }
@@ -91,12 +91,12 @@ export async function POST(req: NextRequest) {
     // (reemplaza el refine hardcoded 9-19 que se quitó en 3.4c).
     // Sin grid: STEP_MIN es UX del wizard, no regla de negocio.
     const diaSemana = new Date(`${data.fecha}T00:00:00.000Z`).getUTCDay();
-    const horario = await getHorarioEfectivo(data.barberiaId, barberoId, diaSemana);
+    const horario = await getHorarioEfectivo(data.negocioId, profesionalId, diaSemana);
     // 3.7b.1: dia cerrado -> 400 con mensaje accionable (distinto del
     // 400 de rango de 3.4d: aqui no hay rango que mostrar).
     if (horario === null) {
       return NextResponse.json(
-        { error: "La barbería está cerrada ese día" },
+        { error: "El negocio está cerrado ese día" },
         { status: 400 }
       );
     }
@@ -111,7 +111,7 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const busy = await getBusyIntervals(barberoId, data.fecha);
+    const busy = await getBusyIntervals(profesionalId, data.fecha);
     const collision = busy.some((b) => startMin < b.end && endMin > b.start);
     if (collision) {
       return NextResponse.json({ error: "El horario choca con otra cita" }, { status: 409 });
@@ -119,14 +119,14 @@ export async function POST(req: NextRequest) {
 
     const cliente = await prisma.cliente.upsert({
       where: {
-        barberiaId_telefono: {
-          barberiaId: data.barberiaId,
+        negocioId_telefono: {
+          negocioId: data.negocioId,
           telefono: data.telefono,
         },
       },
       update: { nombre: data.nombre },
       create: {
-        barberiaId: data.barberiaId,
+        negocioId: data.negocioId,
         nombre: data.nombre,
         telefono: data.telefono,
       },
@@ -134,9 +134,9 @@ export async function POST(req: NextRequest) {
 
     const cita = await prisma.cita.create({
       data: {
-        barberiaId: data.barberiaId,
+        negocioId: data.negocioId,
         clienteId: cliente.id,
-        barberoId,
+        profesionalId,
         servicioId: servicio.id,
         fecha: new Date(`${data.fecha}T00:00:00.000Z`),
         horaInicio: parseTimeToDate(data.horaInicio),
@@ -146,10 +146,10 @@ export async function POST(req: NextRequest) {
         abonoPagado: data.abonoPagado,
         metodoPago: data.metodoPago,
       },
-      include: { barbero: true, servicio: true, cliente: true, barberia: true },
+      include: { profesional: true, servicio: true, cliente: true, negocio: true },
     });
 
-    await releaseHold(barberoId, data.fecha, startMin);
+    await releaseHold(profesionalId, data.fecha, startMin);
 
     return NextResponse.json({
       ...cita,

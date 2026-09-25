@@ -9,14 +9,14 @@ export async function middleware(req: NextRequest) {
 
   if (pathname.startsWith("/api/") && !pathname.startsWith("/api/auth")) {
     const isPublicApi =
-      pathname.startsWith("/api/barberias") ||
+      pathname.startsWith("/api/negocios") ||
       pathname.startsWith("/api/disponibilidad") ||
     (pathname === "/api/citas" && req.method === "POST");
 
-    const tenantParam = searchParams.get("barberiaId");
+    const tenantParam = searchParams.get("negocioId");
     if (!isPublicApi && req.method === "GET" && !tenantParam) {
       return NextResponse.json(
-        { error: "barberiaId es obligatorio en todas las consultas" },
+        { error: "negocioId es obligatorio para aislamiento multi-tenant" },
         { status: 400 },
       );
     }

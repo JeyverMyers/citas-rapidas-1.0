@@ -7,11 +7,11 @@ import { parseTimeToDate } from "@/lib/utils";
 export async function PATCH(req: Request) {
   try {
     const session = await requireSession();
-    if (!session.barberiaId) {
-      return NextResponse.json({ error: "Sin barbería asignada" }, { status: 403 });
+    if (!session.negocioId) {
+      return NextResponse.json({ error: "Sin negocio asignado" }, { status: 403 });
     }
-    await requireTenantAccess(session.barberiaId);
-    const barberiaId = session.barberiaId;
+    await requireTenantAccess(session.negocioId);
+    const negocioId = session.negocioId;
 
     const body = await req.json();
     const parsed = horariosUpdateSchema.safeParse(body);
@@ -23,11 +23,11 @@ export async function PATCH(req: Request) {
 
     await prisma.$transaction([
       prisma.horario.deleteMany({
-        where: { barberiaId, barberoId: null },
+        where: { negocioId, profesionalId: null },
       }),
       prisma.horario.createMany({
         data: data.map((d) => ({
-          barberiaId,
+          negocioId,
           diaSemana: d.diaSemana,
           horaInicio: parseTimeToDate(d.horaInicio),
           horaFin: parseTimeToDate(d.horaFin),

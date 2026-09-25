@@ -14,17 +14,17 @@ const MAX_SIZE = 2 * 1024 * 1024; // 2MB
 export async function POST(req: Request) {
   try {
     const session = await requireSession();
-    if (!session.barberiaId) {
-      return NextResponse.json({ error: "Sin barbería asignada" }, { status: 403 });
+    if (!session.negocioId) {
+      return NextResponse.json({ error: "Sin negocio asignado" }, { status: 403 });
     }
-    await requireTenantAccess(session.barberiaId);
-    const barberiaId = session.barberiaId;
+    await requireTenantAccess(session.negocioId);
+    const negocioId = session.negocioId;
 
     const formData = await req.formData();
     const type = formData.get("type");
     const file = formData.get("file");
 
-    if (type !== "logo" && type !== "barbero") {
+    if (type !== "logo" && type !== "profesional") {
       return NextResponse.json({ error: "Tipo de archivo inválido" }, { status: 400 });
     }
     if (!(file instanceof File)) {
@@ -38,7 +38,7 @@ export async function POST(req: Request) {
     }
 
     const ext = ALLOWED_TYPES[file.type];
-    const filename = `${type}-${barberiaId}-${randomUUID()}.${ext}`;
+    const filename = `${type}-${negocioId}-${randomUUID()}.${ext}`;
     const dir = path.join(process.cwd(), "public", "uploads");
     await mkdir(dir, { recursive: true });
     await writeFile(path.join(dir, filename), Buffer.from(await file.arrayBuffer()));

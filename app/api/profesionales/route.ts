@@ -1,18 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { requireBarberiaId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
-import { barberoSchema } from "@/lib/validations";
+import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
+import { profesionalSchema } from "@/lib/validations";
 
 export async function GET(req: NextRequest) {
   try {
-    const barberiaId = requireBarberiaId(req.nextUrl.searchParams);
-    await requireTenantAccess(barberiaId);
-    const barberos = await prisma.barbero.findMany({
-      where: { barberiaId },
+    const negocioId = requireNegocioId(req.nextUrl.searchParams);
+    await requireTenantAccess(negocioId);
+    const profesionales = await prisma.profesional.findMany({
+      where: { negocioId },
       include: { servicios: true },
       orderBy: { nombre: "asc" },
     });
-    return NextResponse.json(barberos);
+    return NextResponse.json(profesionales);
   } catch (error) {
     return tenantErrorResponse(error);
   }
@@ -21,14 +21,14 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     const json: unknown = await req.json();
-    const parsed = barberoSchema.safeParse(json);
+    const parsed = profesionalSchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
-    await requireTenantAccess(parsed.data.barberiaId);
-    const barbero = await prisma.barbero.create({
+    await requireTenantAccess(parsed.data.negocioId);
+    const profesional = await prisma.profesional.create({
       data: {
-        barberiaId: parsed.data.barberiaId,
+        negocioId: parsed.data.negocioId,
         nombre: parsed.data.nombre,
         fotoUrl: parsed.data.fotoUrl || null,
         comision: parsed.data.comision,
@@ -38,7 +38,7 @@ export async function POST(req: NextRequest) {
           : undefined,
       },
     });
-    return NextResponse.json(barbero);
+    return NextResponse.json(profesional);
   } catch (error) {
     return tenantErrorResponse(error);
   }
@@ -48,12 +48,12 @@ export async function PATCH(req: NextRequest) {
   try {
     const json = (await req.json()) as Record<string, unknown>;
     const id = String(json.id ?? "");
-    const parsed = barberoSchema.partial().extend({ barberiaId: barberoSchema.shape.barberiaId }).safeParse(json);
+    const parsed = profesionalSchema.partial().extend({ negocioId: profesionalSchema.shape.negocioId }).safeParse(json);
     if (!id || !parsed.success) {
       return NextResponse.json({ error: "Datos inválidos" }, { status: 400 });
     }
-    await requireTenantAccess(parsed.data.barberiaId);
-    const barbero = await prisma.barbero.update({
+    await requireTenantAccess(parsed.data.negocioId);
+    const profesional = await prisma.profesional.update({
       where: { id },
       data: {
         nombre: parsed.data.nombre,
@@ -65,7 +65,7 @@ export async function PATCH(req: NextRequest) {
           : undefined,
       },
     });
-    return NextResponse.json(barbero);
+    return NextResponse.json(profesional);
   } catch (error) {
     return tenantErrorResponse(error);
   }
@@ -73,21 +73,21 @@ export async function PATCH(req: NextRequest) {
 
 export async function DELETE(req: NextRequest) {
   try {
-    const barberiaId = requireBarberiaId(req.nextUrl.searchParams);
-    await requireTenantAccess(barberiaId);
+    const negocioId = requireNegocioId(req.nextUrl.searchParams);
+    await requireTenantAccess(negocioId);
     const id = req.nextUrl.searchParams.get("id");
     if (!id) return NextResponse.json({ error: "id requerido" }, { status: 400 });
-    const barbero = await prisma.barbero.findFirst({ where: { id, barberiaId } });
-    if (!barbero) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
+    const profesional = await prisma.profesional.findFirst({ where: { id, negocioId } });
+    if (!profesional) return NextResponse.json({ error: "Profesional no encontrado" }, { status: 404 });
     // Fase 3.5: FK Restrict con Cita -> guard explicito con mensaje accionable
-    const citas = await prisma.cita.count({ where: { barberoId: id } });
+    const citas = await prisma.cita.count({ where: { profesionalId: id } });
     if (citas > 0) {
       return NextResponse.json(
         { error: `No se puede eliminar: tiene ${citas} citas asociadas. Desactívalo en su lugar.` },
         { status: 409 }
       );
     }
-    await prisma.barbero.delete({ where: { id } });
+    await prisma.profesional.delete({ where: { id } });
     return NextResponse.json({ ok: true });
   } catch (error) {
     return tenantErrorResponse(error);

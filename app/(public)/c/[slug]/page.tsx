@@ -6,25 +6,25 @@ import { formatCOP } from "@/lib/utils";
 import Image from "next/image";
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const barberia = await prisma.barberia.findUnique({ where: { slug: params.slug } });
-  if (!barberia) return {};
+  const negocio = await prisma.negocio.findUnique({ where: { slug: params.slug } });
+  if (!negocio) return {};
   return {
-    title: `${barberia.nombre} — Reserva tu cita`,
-    description: `Reserva tu cita en ${barberia.nombre}. ${barberia.direccion ?? ""}`,
+    title: `${negocio.nombre} — Reserva tu cita`,
+    description: `Reserva tu cita en ${negocio.nombre}. ${negocio.direccion ?? ""}`,
   };
 }
 
-export default async function BarberiaLanding({ params }: { params: { slug: string } }) {
-  const barberia = await prisma.barberia.findUnique({
+export default async function NegocioLanding({ params }: { params: { slug: string } }) {
+  const negocio = await prisma.negocio.findUnique({
     where: { slug: params.slug },
     include: {
       servicios: { where: { activo: true }, orderBy: { precio: "asc" } },
-      barberos: { where: { activo: true }, orderBy: { nombre: "asc" } },
+      profesionales: { where: { activo: true }, orderBy: { nombre: "asc" } },
     },
   });
-  if (!barberia) notFound();
+  if (!negocio) notFound();
 
-  const color = barberia.colorPrimario || "#C5A880";
+  const color = negocio.colorPrimario || "#C5A880";
 
   return (
     <main className="min-h-screen bg-[#0F0F0F] text-[#F4EDE1]">
@@ -44,10 +44,10 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
 
         <div className="relative mx-auto max-w-2xl px-5 pb-20 pt-14">
           {/* Logo / Badge */}
-          {barberia.logoUrl ? (
+          {negocio.logoUrl ? (
             <Image
-              src={barberia.logoUrl}
-              alt={barberia.nombre}
+              src={negocio.logoUrl}
+              alt={negocio.nombre}
               width={64}
               height={64}
               className="mb-6 h-16 w-16 rounded-2xl object-cover"
@@ -57,7 +57,7 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
               className="mb-6 flex h-16 w-16 items-center justify-center rounded-2xl text-2xl font-bold text-[#0F0F0F]"
               style={{ backgroundColor: color }}
             >
-              {barberia.nombre.charAt(0).toUpperCase()}
+              {negocio.nombre.charAt(0).toUpperCase()}
             </div>
           )}
 
@@ -78,48 +78,48 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
           <h1
             className="mb-2 font-display text-5xl uppercase leading-[0.95] tracking-tight md:text-7xl"
           >
-            {barberia.nombre}
+            {negocio.nombre}
           </h1>
 
           {/* Meta info */}
           <div className="mb-8 mt-4 flex flex-col gap-2 text-sm text-white/60">
-            {barberia.direccion && (
+            {negocio.direccion && (
               <p className="flex items-center gap-2">
                 <MapPin className="h-4 w-4 shrink-0" style={{ color }} />
-                {barberia.direccion}
+                {negocio.direccion}
               </p>
             )}
             <p className="flex items-center gap-2">
               <Clock className="h-4 w-4 shrink-0" style={{ color }} />
               Lun – Sáb · 09:00 – 19:00
             </p>
-            {barberia.whatsapp && (
+            {negocio.whatsapp && (
               <a
-                href={`https://wa.me/${barberia.whatsapp.replace(/\D/g, "")}`}
+                href={`https://wa.me/${negocio.whatsapp.replace(/\D/g, "")}`}
                 target="_blank"
                 rel="noreferrer"
                 className="flex items-center gap-2 hover:text-white transition-colors"
               >
                 <Phone className="h-4 w-4 shrink-0" style={{ color }} />
-                {barberia.whatsapp}
+                {negocio.whatsapp}
               </a>
             )}
-            {barberia.instagram && (
+            {negocio.instagram && (
               <a
                 className="flex items-center gap-2 hover:text-white transition-colors"
-                href={`https://instagram.com/${barberia.instagram}`}
+                href={`https://instagram.com/${negocio.instagram}`}
                 target="_blank"
                 rel="noreferrer"
               >
                 <Instagram className="h-4 w-4 shrink-0" style={{ color }} />
-                @{barberia.instagram}
+                @{negocio.instagram}
               </a>
             )}
           </div>
 
           {/* CTA Button */}
           <Link
-            href={`/c/${barberia.slug}/reservar`}
+            href={`/c/${negocio.slug}/reservar`}
             className="group inline-flex w-full items-center justify-center gap-2 rounded-xl px-8 py-4 text-base font-bold text-[#0F0F0F] transition-all hover:scale-[1.02] active:scale-[0.98] md:w-auto"
             style={{ backgroundColor: color }}
           >
@@ -133,7 +133,7 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
       <section className="mx-auto max-w-2xl px-5 pb-12">
         <h2 className="mb-6 font-display text-3xl uppercase">Servicios</h2>
         <div className="grid gap-3">
-          {barberia.servicios.map((s, idx) => (
+          {negocio.servicios.map((s, idx) => (
             <div
               key={s.id}
               className="group relative flex items-center justify-between overflow-hidden rounded-2xl border border-white/8 bg-[#161616] p-5 transition-all hover:border-white/20 hover:bg-[#1c1c1c]"
@@ -161,11 +161,11 @@ export default async function BarberiaLanding({ params }: { params: { slug: stri
       </section>
 
       {/* ── EQUIPO ─────────────────────────────────────────────── */}
-      {barberia.barberos.length > 0 && (
+      {negocio.profesionales.length > 0 && (
         <section className="mx-auto max-w-2xl px-5 pb-16">
           <h2 className="mb-6 font-display text-3xl uppercase">El equipo</h2>
           <div className="flex flex-wrap gap-4">
-            {barberia.barberos.map((b) => (
+            {negocio.profesionales.map((b) => (
               <div key={b.id} className="flex flex-col items-center gap-2">
                 <Image
                   src={

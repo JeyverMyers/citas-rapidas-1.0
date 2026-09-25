@@ -4,7 +4,7 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
-import { superAdminBarberiaSchema } from "@/lib/validations";
+import { superAdminNegocioSchema } from "@/lib/validations";
 import { parseTimeToDate } from "@/lib/utils";
 
 async function requireSuper() {
@@ -18,22 +18,22 @@ async function requireSuper() {
 export async function GET() {
   const user = await requireSuper();
   if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const barberias = await prisma.barberia.findMany({
+  const negocios = await prisma.negocio.findMany({
     include: { _count: { select: { citas: true, clientes: true, usuarios: true } } },
     orderBy: { createdAt: "desc" },
   });
-  return NextResponse.json(barberias);
+  return NextResponse.json(negocios);
 }
 
 export async function POST(req: NextRequest) {
   const user = await requireSuper();
   if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const parsed = superAdminBarberiaSchema.safeParse(await req.json());
+  const parsed = superAdminNegocioSchema.safeParse(await req.json());
   if (!parsed.success) {
     const firstError = parsed.error.errors[0]?.message ?? "Datos inválidos";
     return NextResponse.json({ error: firstError }, { status: 400 });
   }
-  const slugEnUso = await prisma.barberia.findUnique({
+  const slugEnUso = await prisma.negocio.findUnique({
     where: { slug: parsed.data.slug },
     select: { id: true },
   });
@@ -42,7 +42,7 @@ export async function POST(req: NextRequest) {
   }
   const password = await bcrypt.hash(parsed.data.adminPassword, 10);
   try {
-    const barberia = await prisma.barberia.create({
+    const negocio = await prisma.negocio.create({
       data: {
         nombre: parsed.data.nombre,
         slug: parsed.data.slug,
@@ -58,7 +58,7 @@ export async function POST(req: NextRequest) {
           },
         },
         horarios: {
-          // Fase 3.7a: default de la barbería (barberoId omitido -> NULL).
+          // Fase 3.7a: default del negocio (profesionalId omitido -> NULL).
           create: parsed.data.horarios.map((h) => ({
             diaSemana: h.diaSemana,
             horaInicio: parseTimeToDate(h.horaInicio),
@@ -68,7 +68,7 @@ export async function POST(req: NextRequest) {
         },
       },
     });
-    return NextResponse.json(barberia);
+    return NextResponse.json(negocio);
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = Array.isArray(error.meta?.target)
@@ -94,12 +94,12 @@ export async function PATCH(req: NextRequest) {
     estadoSuscripcion?: "activa" | "vencida" | "pausada";
   };
   if (!json.id) return NextResponse.json({ error: "id requerido" }, { status: 400 });
-  const barberia = await prisma.barberia.update({
+  const negocio = await prisma.negocio.update({
     where: { id: json.id },
     data: {
       plan: json.plan,
       estadoSuscripcion: json.estadoSuscripcion,
     },
   });
-  return NextResponse.json(barberia);
+  return NextResponse.json(negocio);
 }

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireBarberiaId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
+import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { estadoCitaSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -20,10 +20,10 @@ export async function PATCH(
       return NextResponse.json({ error: "Cita no encontrada" }, { status: 404 });
     }
 
-    requireBarberiaId(new URLSearchParams({ barberiaId: existing.barberiaId }), {
-      barberiaId: existing.barberiaId,
+    requireNegocioId(new URLSearchParams({ negocioId: existing.negocioId }), {
+      negocioId: existing.negocioId,
     });
-    await requireTenantAccess(existing.barberiaId);
+    await requireTenantAccess(existing.negocioId);
 
     const cita = await prisma.cita.update({
       where: { id: params.id },

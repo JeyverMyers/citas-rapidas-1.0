@@ -9,9 +9,9 @@ export default async function SuperAdminPage() {
   if (!session?.user || session.user.rol !== "super_admin") {
     redirect("/login");
   }
-  const barberias = await prisma.barberia.findMany({
+  const negocios = await prisma.negocio.findMany({
     include: { _count: { select: { citas: true, clientes: true, usuarios: true } } },
     orderBy: { createdAt: "desc" },
   });
-  return <SuperAdminPanel initial={barberias} />;
+  return <SuperAdminPanel initial={negocios} />;
 }

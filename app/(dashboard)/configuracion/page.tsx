@@ -5,10 +5,10 @@ import { formatTimeLabel } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
 export default async function ConfiguracionPage() {
-  const { barberia } = await getDashboardContext();
+  const { negocio } = await getDashboardContext();
 
   const horariosDb = await prisma.horario.findMany({
-    where: { barberiaId: barberia.id, barberoId: null },
+    where: { negocioId: negocio.id, profesionalId: null },
     orderBy: { diaSemana: "asc" },
   });
 
@@ -26,13 +26,13 @@ export default async function ConfiguracionPage() {
     <div className="space-y-6">
       <ConfigForm
         initial={{
-          id: barberia.id,
-          nombre: barberia.nombre,
-          logoUrl: barberia.logoUrl,
-          colorPrimario: barberia.colorPrimario,
-          whatsapp: barberia.whatsapp,
-          instagram: barberia.instagram,
-          direccion: barberia.direccion,
+          id: negocio.id,
+          nombre: negocio.nombre,
+          logoUrl: negocio.logoUrl,
+          colorPrimario: negocio.colorPrimario,
+          whatsapp: negocio.whatsapp,
+          instagram: negocio.instagram,
+          direccion: negocio.direccion,
         }}
       />
       <HorariosEditor initialHorarios={initialHorarios} />

@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { computeFreeSlots, holdSlot, pickAnyBarbero } from "@/lib/availability";
+import { computeFreeSlots, holdSlot, pickAnyProfesional } from "@/lib/availability";
 import { disponibilidadQuerySchema } from "@/lib/validations";
 
 export async function GET(req: NextRequest) {
@@ -9,12 +9,12 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
   }
 
-  const { barberiaId, barberoId, fecha, hold, slot, servicioId } = parsed.data;
+  const { negocioId, profesionalId, fecha, hold, slot, servicioId } = parsed.data;
 
   let duracion = parsed.data.duracion;
   if (servicioId) {
     const servicio = await prisma.servicio.findFirst({
-      where: { id: servicioId, barberiaId, activo: true },
+      where: { id: servicioId, negocioId, activo: true },
       select: { duracion: true },
     });
     if (!servicio) {
@@ -26,37 +26,37 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "duracion o servicioId requerido" }, { status: 400 });
   }
 
-  const tenant = await prisma.barberia.findUnique({ where: { id: barberiaId } });
+  const tenant = await prisma.negocio.findUnique({ where: { id: negocioId } });
   if (!tenant) {
-    return NextResponse.json({ error: "Barbería no encontrada" }, { status: 404 });
+    return NextResponse.json({ error: "Negocio no encontrado" }, { status: 404 });
   }
 
-  if (!barberoId || barberoId === "any") {
-    const any = await pickAnyBarbero({
-      barberiaId,
+  if (!profesionalId || profesionalId === "any") {
+    const any = await pickAnyProfesional({
+      negocioId,
       servicioId: servicioId ?? "",
       fecha,
       duracion,
     });
     const slots = any?.slots ?? [];
     return NextResponse.json({
-      barberoId: any?.barbero.id ?? null,
+      profesionalId: any?.profesional.id ?? null,
       slots,
     });
   }
 
-  const slots = await computeFreeSlots({ barberoId, fecha, duracion });
+  const slots = await computeFreeSlots({ profesionalId, fecha, duracion });
 
   if (hold === "true" && slot) {
     const match = slots.find((s) => s.horaInicio === slot);
     if (!match) {
       return NextResponse.json({ error: "El horario ya no está disponible" }, { status: 409 });
     }
-    await holdSlot(barberoId, fecha, match.startMin, match.endMin);
+    await holdSlot(profesionalId, fecha, match.startMin, match.endMin);
   }
 
   return NextResponse.json({
-    barberoId,
+    profesionalId,
     slots,
   });
 }
