@@ -255,3 +255,64 @@ Commits Fase 3 (más reciente primero, `git log --oneline -15`):
 
 ### Notas
 - El log de dev muestra `prisma:error Environment variable not found: DATABASE_URL` al compilar `/login`. Es esperado: no existe `.env` en barberflow. No es un fallo del middleware. Bloqueo de entorno pendiente: el usuario debe crear `barberflow/.env` con sus valores reales para que las páginas que consultan MySQL funcionen.
+
+---
+
+## [Fase 6] — Cierre (2026-09-25) — Refactor a SaaS multi-nicho "Citas Rápidas"
+
+### Resumen
+
+Refactor completo de "app de barberías" a **SaaS multi-nicho (Citas Rápidas)**. La Fase 6 tocó 4 capas: (1) esquema Prisma + DB, (2) contratos TypeScript, (3) copy visible, (4) marca del producto. El resultado es una app que por defecto muestra vocabulario genérico ("Negocio" / "Profesional") pero con **labels dinámicos por nicho**: si el negocio es `tipoNegocio='barberia'`, la UI vuelve a decir "Barberos" / "Barbería" automáticamente; si es `unas`, dice "Manicuristas" / "Estudio de uñas". El copy se dejó genérico a propósito para que el tenancy de nichos funcione sin fork de código.
+
+### Sub-fases completadas
+
+- **6.0** — Mapa del refactor: `docs/refactor-fase6.md`. Commit `bb496ff`.
+- **6.1** — Schema Prisma + DB rename: `Barberia`→`Negocio`, `Barbero`→`Profesional`; migración `20260925_fase6_1_rename`. Backups SQL previos en `C:\xampp\htdocs\Barberia\backup_pre_fase6*.sql` (fuera del repo, intocables).
+- **6.2** — Renames TS en `lib/` + `types/`. Commit `f3d423c`.
+- **6.2.1** — Renames TS en `prisma/seed.ts`. Commit `0d5f198`.
+- **6.3** — Renames TS en `app/api/` (12 endpoints) + `middleware.ts` + frontend TS-only. **`tsc` 39 → 0 errores**. Commits `b6eceee` + `fa7d821` (6.3.1: contratos en `components/` + ruta `/profesionales`).
+- **6.4** — Copy visible: 17 líneas en 7 archivos (booking, dashboard, super-admin, user-menu). Commit `6d19a0f`.
+- **6.5** — Alineación del enum `Rol` (`admin_barberia`→`admin_negocio`, `barbero`→`profesional`): había **drift entre `schema.prisma` y la DB real**. Commit `361a1aa`.
+- **6.6** — `tipoNegocio` (5 nichos) + `lib/nicho.ts` con `NICHO_LABELS`. Commit `761e813`.
+- **6.6.1** — Rebrand a **Citas Rápidas**: 15 archivos (metadata, PWA, manifest, iconos PNG/SVG, hero, headers, login). Commit `1f7f2e8`.
+- **6.7** — Cierre de Fase 6: verificación end-to-end + este consolidado.
+
+### Commits (Fase 6, más reciente primero)
+
+```
+1f7f2e8 Fase 6.6.1: rebrand a Citas Rapidas
+761e813 Fase 6.6: tipoNegocio + labels dinamicos por nicho
+361a1aa Fase 6.5: alinear enum Rol (fix drift schema/DB)
+6d19a0f Fase 6.4: copy visible (Negocio/Profesional)
+fa7d821 Fase 6.3.1: contratos TS en components/ (negocioId/profesionalId) + ruta /profesionales
+b6eceee Fase 6.3: renames TS en app/api/ + middleware + frontend TS-only (tsc → 0)
+0d5f198 Fase 6.2.1: renames TS en prisma/seed.ts
+f3d423c Fase 6.2: renames TS en lib/ (Negocio/Profesional)
+bb496ff docs: mapa de refactor Fase 6 (multi-nicho)
+```
+
+### Verificación end-to-end (6.7.1)
+
+- **`tsc --noEmit` → 0 errores.**
+- **Landing raíz `/` → 200**: "Citas Rápidas" en hero, "para negocios que sí cobran", CTA `href="/c/Zebulum-Barber"`. Sin residuos de la marca anterior.
+- **`/login` → 200**: header "Citas Rápidas" + "Administra tu negocio desde aquí". Cero `barbería`.
+- **`/dashboard` (sesión admin) → 200**: header "Citas Rápidas", sidebar "Barberos" y KPI "Ingresos por barbero" — **correcto**, porque Zebulum es `tipoNegocio='barberia'` y los labels salen de `NICHO_LABELS`.
+- **`/profesionales` → 200**: h1 "Barberos", botón "Nuevo" abre el modal.
+- **`/c/Zebulum-Barber` → 200**: footer con la marca nueva. `/reservar` → 200, stepper "Barbero".
+- **PWA**: `manifest.webmanifest` → 200 con `name: "Citas Rápidas — Reservas para negocios"`, `short_name: "Citas Rápidas"`. Los 3 PNGs de icono y `icon.svg` → 200.
+- **Grep de marca**: solo quedan 3 apariciones de `barberflow`, las 3 **intencionales y protegidas**: password default `barberflow2026` (`components/super-admin/panel.tsx:41,73`) y credencial demo `super@barberflow.com` (`app/login/page.tsx:109`).
+- **Grep de `barberia`**: 8 líneas, **todas intencionales** — keys del enum `TipoNegocio` + tabla `NICHO_LABELS` (ver deuda #27).
+
+### Estado post-Fase 6
+
+- `tsc` = **0 errores** (partió de 39).
+- App funcional end-to-end, 0 errores 500 en dev.
+- **5 nichos** soportados: `barberia`, `unas`, `spa`, `tatuajes`, `otro`.
+- **Marca**: Citas Rápidas (la DB conserva el nombre `barberflow` a propósito: renombrarla rompería el historial de migraciones).
+- **Copy por defecto genérico** ("Negocio"/"Profesional"), con labels por nicho reactivando la terminología original.
+- **Deudas abiertas**: #21, #23, #24, #25, #26, #27.
+
+### Pendiente no resuelto (detectado en 6.7.1)
+
+- El usuario `super@barberflow.com` tiene un **password desconocido** (no es `123456789`, `123456`, `barberflow2026`, `admin123` ni `password` — verificado contra el hash bcrypt de la DB). Por eso `/super-admin` **no se pudo verificar por HTML renderizado con sesión**; el cambio de marca ahí se validó por `tsc=0` + diff. Hay que resetear ese password para poder testear el panel de super-admin.
+
