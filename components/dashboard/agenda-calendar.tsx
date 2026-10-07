@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Calendar, dateFnsLocalizer, View } from "react-big-calendar";
 import { format, getDay, parse, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
@@ -34,6 +34,12 @@ const ESTADOS = ["pendiente", "confirmada", "en_silla", "completada", "cancelada
 export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
   const [selected, setSelected] = useState<CitaEvent | null>(null);
   const [view, setView] = useState<View>("week");
+
+  // Móvil: la vista "week" necesita ~700px y rompe el layout a 393px.
+  // Post-mount (evita hydration mismatch con el SSR) cambiamos a "agenda".
+  useEffect(() => {
+    if (window.matchMedia("(max-width: 767px)").matches) setView("agenda");
+  }, []);
   const [date, setDate] = useState(new Date());
   const mapped = useMemo(() => events, [events]);
 
@@ -54,7 +60,8 @@ export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
 
   return (
     <div className="space-y-4">
-      <div className="h-[720px] rounded-xl border border-white/10 bg-[#141414] p-3">
+      {/* overflow-x-auto: contención extra en month/week si se eligen a mano desde mobile */}
+      <div className="h-[720px] overflow-x-auto rounded-xl border border-white/10 bg-[#141414] p-3">
         <Calendar
           localizer={localizer}
           events={mapped}

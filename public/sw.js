@@ -1,4 +1,4 @@
-const CACHE_NAME = "barberflow-v1";
+const CACHE_NAME = "citasrapidas-v2";
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 
 const PRECACHE_URLS = [
@@ -82,4 +82,3 @@ self.addEventListener("fetch", (event) => {
     return;
   }
 });
-

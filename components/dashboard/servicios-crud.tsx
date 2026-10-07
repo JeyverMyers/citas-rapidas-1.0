@@ -107,7 +107,7 @@ export function ServiciosCrud({ negocioId, initial }: { negocioId: string; initi
         </Dialog>
       </div>
       <div className="overflow-x-auto">
-        <Table className="min-w-[480px] sm:min-w-0">
+        <Table className="min-w-0">
         <TableHeader>
           <TableRow>
             <TableHead>Nombre</TableHead>
@@ -122,9 +122,12 @@ export function ServiciosCrud({ negocioId, initial }: { negocioId: string; initi
               <TableCell>{row.nombre}</TableCell>
               <TableCell>{row.duracion} min</TableCell>
               <TableCell>{formatCOP(row.precio)}</TableCell>
-              <TableCell className="space-x-2">
-                <Button size="sm" variant="outline" onClick={() => openEdit(row)}>Editar</Button>
-                <Button size="sm" variant="destructive" onClick={() => void remove(row.id)}>Eliminar</Button>
+              <TableCell>
+                {/* Mobile: apilados (la tabla cabe sin scroll horizontal). ≥640px: en fila. */}
+                <div className="flex flex-col gap-1 sm:flex-row sm:space-x-2">
+                  <Button size="sm" variant="outline" onClick={() => openEdit(row)}>Editar</Button>
+                  <Button size="sm" variant="destructive" onClick={() => void remove(row.id)}>Eliminar</Button>
+                </div>
               </TableCell>
             </TableRow>
           ))}

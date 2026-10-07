@@ -44,13 +44,18 @@ export function HorariosFields({
       {VISUAL_ORDER.map((diaIndex) => {
         const h = value.find((x) => x.diaSemana === diaIndex)!;
         return (
-          <div key={diaIndex} className="flex items-center gap-4 p-2 rounded-md hover:bg-muted/50">
-            <div className="w-24">
+          <div
+            key={diaIndex}
+            className="flex flex-col items-start gap-2 rounded-md p-2 hover:bg-muted/50 sm:flex-row sm:items-center sm:gap-4"
+          >
+            <div className="sm:w-24">
               <Label className="font-semibold">{NOMBRES_DIAS[diaIndex]}</Label>
             </div>
-            <Switch checked={h.activo} onCheckedChange={(c) => updateDia(diaIndex, "activo", c)} />
-            <Label className="w-16 text-sm">{h.activo ? "Abierto" : "Cerrado"}</Label>
-            <div className="flex items-center gap-2 flex-1">
+            <div className="flex items-center gap-3">
+              <Switch checked={h.activo} onCheckedChange={(c) => updateDia(diaIndex, "activo", c)} />
+              <Label className="text-sm">{h.activo ? "Abierto" : "Cerrado"}</Label>
+            </div>
+            <div className="flex w-full items-center gap-2 sm:w-auto sm:flex-1">
               <Select
                 value={h.horaInicio}
                 onValueChange={(v) => updateDia(diaIndex, "horaInicio", v)}

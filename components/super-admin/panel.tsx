@@ -126,7 +126,8 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
             onClick={() => setShowHorarios(!showHorarios)}
             className="w-full justify-between"
           >
-            <span>Configurar horarios {showHorarios ? "" : "(opcional — default 9-19, Dom cerrado)"}</span>
+            {/* whitespace-normal: neutraliza el whitespace-nowrap del Button base (58 chars no caben en 393px) */}
+            <span className="whitespace-normal text-left">Configurar horarios {showHorarios ? "" : "(opcional — default 9-19, Dom cerrado)"}</span>
             <span>{showHorarios ? "▲" : "▼"}</span>
           </Button>
           {showHorarios && (

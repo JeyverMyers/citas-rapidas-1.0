@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [Fase 6.8.3] — 2026-10-07 — Responsive mobile residual + fix SW
+
+### Cambios
+- Agenda, servicios, horarios, super-admin: fixes responsive mobile
+  (apilado en 393px, sin overflow horizontal).
+- Fix deuda #28: Service Worker ahora se registra SOLO en producción.
+- Bump cache name: barberflow-v1 → citasrapidas-v2.
+
+### Archivos modificados
+- components/dashboard/agenda-calendar.tsx
+- components/dashboard/servicios-crud.tsx
+- components/horarios-fields.tsx
+- components/super-admin/panel.tsx
+- components/pwa-register.tsx
+- public/sw.js
+
+### Deudas cerradas
+- #28 — Service Worker rompe .next en dev → RESUELTA
+
 Todos los cambios relevantes de este proyecto se documentan aquí.
 Formato: una entrada por fase, más reciente primero.
 
