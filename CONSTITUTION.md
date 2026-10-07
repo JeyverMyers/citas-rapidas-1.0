@@ -216,8 +216,8 @@ barberflow/
 
 ## 7. ESTADO ACTUAL (actualizar al cierre de cada fase)
 
-**Último commit conocido:** `20e698e` — Fase 6.8.2
-**Working tree:** 4 archivos modificados sin commitear (Fase 6.8.3)
+**Último commit conocido:** `edc72ee` — Fase 6.8.4
+**Working tree:** limpio
 **tsc --noEmit:** 0 errores
 
 **Fases completadas:**
@@ -227,10 +227,11 @@ barberflow/
 - 3 — Features core (reservas, horarios, upload, UX)
 - 4 — (pendiente)
 - 5 — PWA
-- 6.0 a 6.8.2 — Refactor multi-nicho + rebrand
+- 6.0 a 6.8.4 — Refactor multi-nicho + rebrand + seguridad multi-tenant
 
-**Fase actual:** 6.8.3 (responsive mobile residual)
+**Fase actual:** transición post-6.8.4 (auditoría de seguridad cerrada)
 **Próximas:**
+- 6.9 — Bug responsive residual /configuracion mobile 393px
 - 7 (Wompi)
 - 8 (Deploy base)
 - 8.5 (Distribución: /download + APK/MSIX)
@@ -254,15 +255,15 @@ APILADO correctamente.
 
 ### Deudas documentadas (CHANGELOG.md)
 
-| # | Deuda | Severidad |
-|---|---|---|
-| 21 | Wizard L429 "Cualquiera disponible" | Baja |
-| 24 | P3006 migrate dev (shadow DB) | Media |
-| 25 | DDL no transaccional MariaDB | Media |
-| 26 | CTA "Ver demo" hardcoded | Baja |
-| 28 | Service Worker rompe `.next` en dev | Alta |
-| 29 | Info leak `/api/citas/[id]` (lee DB antes de auth) | Alta |
-| 31 | A11y en Sidebar | Baja |
+| # | Deuda | Severidad | Estado |
+|---|---|---|---|
+| 21 | Wizard L429 "Cualquiera disponible" | Baja | Activa |
+| 24 | P3006 migrate dev (shadow DB) | Media | Activa |
+| 25 | DDL no transaccional MariaDB | Media | Activa |
+| 26 | CTA "Ver demo" hardcoded | Baja | Activa |
+| 28 | Service Worker rompe `.next` en dev | Alta | ✅ Resuelta en 6.8.3 |
+| 29 | Info leak `/api/citas/[id]` | Alta | ✅ Resuelta en 6.8.4 (reclasificada: fail-open multi-tenant por spread condicional, no info leak por orden de auth) |
+| 31 | A11y en Sidebar | Baja | Activa |
 
 ---
 
