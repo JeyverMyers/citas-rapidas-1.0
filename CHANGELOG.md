@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [Fase 6.8.4] — 2026-10-07 — fix(seguridad): endurecer aislamiento multi-tenant en PATCH /api/citas/[id]
+
+### Cambios
+- `app/api/citas/[id]/route.ts` (PATCH): reemplazado el spread condicional
+  `{ negocioId: session.negocioId }` por un bloque explícito que valida
+  `session.negocioId` antes de asignarlo al filtro de Prisma.
+  Si el rol no es `super_admin` y `negocioId` es null/undefined, el handler
+  devuelve 403 "Acceso denegado" en lugar de omitir silenciosamente el filtro
+  (lo que habría permitido leer citas de cualquier tenant).
+
+### Archivos modificados
+- app/api/citas/[id]/route.ts
+
+### Deudas cerradas
+- #29 (parcial) — La lectura ya estaba protegida por `requireSession()` al inicio
+  del handler; este fix endurece el filtro por tenant en el `findFirst`.
+  El `update` posterior sigue filtrando por `id` (UUID único global), lo cual
+  es seguro tras validar `existing` con filtro tenant. Defense-in-depth en el
+  `update` queda como deuda futura (follow-up).
+
 ## [Fase 6.8.3] — 2026-10-07 — Responsive mobile residual + fix SW
 
 ### Cambios

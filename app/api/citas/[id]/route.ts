@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
+import { requireSession, tenantErrorResponse } from "@/lib/tenant";
 import { estadoCitaSchema } from "@/lib/validations";
 
 export async function PATCH(
@@ -9,21 +9,28 @@ export async function PATCH(
   { params }: { params: { id: string } },
 ) {
   try {
+    const session = await requireSession();
     const json: unknown = await req.json();
     const parsed = estadoCitaSchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
     }
 
-    const existing = await prisma.cita.findUnique({ where: { id: params.id } });
+    const where: { id: string; negocioId?: string } = { id: params.id };
+    if (session.rol !== "super_admin") {
+      if (!session.negocioId) {
+        return NextResponse.json(
+          { error: "Acceso denegado" },
+          { status: 403 }
+        );
+      }
+      where.negocioId = session.negocioId;
+    }
+
+    const existing = await prisma.cita.findFirst({ where });
     if (!existing) {
       return NextResponse.json({ error: "Cita no encontrada" }, { status: 404 });
     }
-
-    requireNegocioId(new URLSearchParams({ negocioId: existing.negocioId }), {
-      negocioId: existing.negocioId,
-    });
-    await requireTenantAccess(existing.negocioId);
 
     const cita = await prisma.cita.update({
       where: { id: params.id },
