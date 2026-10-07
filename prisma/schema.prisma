@@ -14,9 +14,12 @@ enum Plan {
 }
 
 enum EstadoSuscripcion {
+  pendiente
   activa
   vencida
   pausada
+  cancelada
+  suspendida
 }
 
 enum Rol {
@@ -49,75 +52,77 @@ enum TipoNegocio {
 }
 
 model Negocio {
-  id                String            @id @default(uuid())
-  slug              String            @unique
-  nombre            String
-  logoUrl           String?
-  colorPrimario     String            @default("#C5A880")
-  direccion         String?
-  whatsapp          String?
-  instagram         String?
-  plan              Plan              @default(basico)
-  estadoSuscripcion EstadoSuscripcion @default(activa)
-  tipoNegocio       TipoNegocio       @default(barberia)
-  fechaVencimiento  DateTime?
-  activo            Boolean           @default(true) // (8) NUEVO Fase 2
-  usuarios          Usuario[]
-  profesionales     Profesional[]
-  servicios         Servicio[]
-  clientes          Cliente[]
-  citas             Cita[]
-  suscripciones     Suscripcion[] // back-ref requerida por (4)
-  pagos             Pago[] // back-ref requerida por (5)
-  horarios          Horario[] // back-ref requerida por (2) Fase 3.1
-  createdAt         DateTime          @default(now())
+  id                  String            @id @default(uuid())
+  slug                String            @unique
+  nombre              String
+  logoUrl             String?
+  colorPrimario       String            @default("#C5A880")
+  direccion           String?
+  whatsapp            String?
+  instagram           String?
+  plan                Plan              @default(basico)
+  estadoSuscripcion   EstadoSuscripcion @default(activa)
+  tipoNegocio         TipoNegocio       @default(barberia)
+  fechaVencimiento    DateTime?
+  suscripcionActivaId String?           @unique
+  suscripcionActiva   Suscripcion?      @relation("SuscripcionActiva", fields: [suscripcionActivaId], references: [id], onDelete: SetNull)
+  activo              Boolean           @default(true) // (8) NUEVO Fase 2
+  usuarios            Usuario[]
+  profesionales       Profesional[]
+  servicios           Servicio[]
+  clientes            Cliente[]
+  citas               Cita[]
+  suscripciones       Suscripcion[]     @relation("HistoricoSuscripciones") // back-ref requerida por (4)
+  pagos               Pago[] // back-ref requerida por (5)
+  horarios            Horario[] // back-ref requerida por (2) Fase 3.1
+  createdAt           DateTime          @default(now())
 }
 
 model Usuario {
-  id           String    @id @default(uuid())
+  id           String       @id @default(uuid())
   negocioId    String?
-  email        String    @unique // deuda (4): migrar a @@unique([negocioId, email]) cuando sea necesario
+  email        String       @unique // deuda (4): migrar a @@unique([negocioId, email]) cuando sea necesario
   password     String
   rol          Rol
   nombre       String
-  activo       Boolean   @default(true) // (7) NUEVO Fase 2
+  activo       Boolean      @default(true) // (7) NUEVO Fase 2
   ultimoLogin  DateTime? // (7) NUEVO Fase 2
-  negocio      Negocio?  @relation(fields: [negocioId], references: [id], onDelete: Restrict) // (7) Cascade→Restrict
+  negocio      Negocio?     @relation(fields: [negocioId], references: [id], onDelete: Restrict) // (7) Cascade→Restrict
   profesional  Profesional? // back-ref requerida por (9)
-  citasCreadas Cita[]    @relation("CitaCreatedBy") // back-ref requerida por (6)
+  citasCreadas Cita[]       @relation("CitaCreatedBy") // back-ref requerida por (6)
 
   @@index([negocioId])
 }
 
 model Profesional {
-  id         String     @id @default(uuid())
-  negocioId  String
-  usuarioId  String?    @unique // (9) NUEVO Fase 2
-  nombre     String
-  fotoUrl    String?
-  comision   Int        @default(50)
-  activo     Boolean    @default(true)
-  negocio    Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
-  usuario    Usuario?   @relation(fields: [usuarioId], references: [id], onDelete: SetNull) // (9) NUEVO Fase 2
-  servicios  Servicio[]
-  citas      Cita[]
-  horarios   Horario[] // back-ref requerida por (2)
-  bloqueos   Bloqueo[] // back-ref requerida por (3)
-  holds      Hold[] // back-ref requerida por (1)
+  id        String     @id @default(uuid())
+  negocioId String
+  usuarioId String?    @unique // (9) NUEVO Fase 2
+  nombre    String
+  fotoUrl   String?
+  comision  Int        @default(50)
+  activo    Boolean    @default(true)
+  negocio   Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  usuario   Usuario?   @relation(fields: [usuarioId], references: [id], onDelete: SetNull) // (9) NUEVO Fase 2
+  servicios Servicio[]
+  citas     Cita[]
+  horarios  Horario[] // back-ref requerida por (2)
+  bloqueos  Bloqueo[] // back-ref requerida por (3)
+  holds     Hold[] // back-ref requerida por (1)
 
   @@index([negocioId])
 }
 
 model Servicio {
-  id         String    @id @default(uuid())
-  negocioId  String
-  nombre     String
-  duracion   Int
-  precio     Decimal   @db.Decimal(10, 2)
-  activo     Boolean   @default(true)
-  negocio    Negocio   @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  id            String        @id @default(uuid())
+  negocioId     String
+  nombre        String
+  duracion      Int
+  precio        Decimal       @db.Decimal(10, 2)
+  activo        Boolean       @default(true)
+  negocio       Negocio       @relation(fields: [negocioId], references: [id], onDelete: Cascade)
   profesionales Profesional[]
-  citas      Cita[]
+  citas         Cita[]
 
   @@index([negocioId])
 }
@@ -138,28 +143,28 @@ model Cliente {
 }
 
 model Cita {
-  id          String     @id @default(uuid())
-  negocioId   String
-  clienteId   String
+  id            String      @id @default(uuid())
+  negocioId     String
+  clienteId     String
   profesionalId String
-  servicioId  String
-  fecha       DateTime   @db.Date
-  horaInicio  DateTime   @db.Time
-  horaFin     DateTime   @db.Time
-  slotKey     Int? // (6) NUEVO Fase 2: minutos desde 00:00; null al cancelar/no_show -> libera el slot (NULL != NULL en unique)
-  estado      EstadoCita @default(pendiente)
-  precioFinal Decimal    @db.Decimal(10, 2)
-  abonoPagado Decimal    @default(0) @db.Decimal(10, 2)
-  metodoPago  MetodoPago @default(efectivo)
-  notas       String?    @db.Text // (6) NUEVO Fase 2
-  createdById String? // (6) NUEVO Fase 2: null = reserva publica web
-  negocio     Negocio    @relation(fields: [negocioId], references: [id], onDelete: Cascade)
-  cliente     Cliente    @relation(fields: [clienteId], references: [id], onDelete: Cascade)
-  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Restrict)
-  servicio    Servicio   @relation(fields: [servicioId], references: [id], onDelete: Restrict)
-  createdBy   Usuario?   @relation("CitaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull) // (6) NUEVO Fase 2
-  pagos       Pago[] // back-ref requerida por (5)
-  createdAt   DateTime   @default(now())
+  servicioId    String
+  fecha         DateTime    @db.Date
+  horaInicio    DateTime    @db.Time
+  horaFin       DateTime    @db.Time
+  slotKey       Int? // (6) NUEVO Fase 2: minutos desde 00:00; null al cancelar/no_show -> libera el slot (NULL != NULL en unique)
+  estado        EstadoCita  @default(pendiente)
+  precioFinal   Decimal     @db.Decimal(10, 2)
+  abonoPagado   Decimal     @default(0) @db.Decimal(10, 2)
+  metodoPago    MetodoPago  @default(efectivo)
+  notas         String?     @db.Text // (6) NUEVO Fase 2
+  createdById   String? // (6) NUEVO Fase 2: null = reserva publica web
+  negocio       Negocio     @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  cliente       Cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Restrict)
+  servicio      Servicio    @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  createdBy     Usuario?    @relation("CitaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull) // (6) NUEVO Fase 2
+  pagos         Pago[] // back-ref requerida por (5)
+  createdAt     DateTime    @default(now())
 
   @@unique([profesionalId, fecha, slotKey]) // (6) NUEVO Fase 2: anti doble-booking a nivel DB (solo citas activas, por slotKey nullable)
   @@index([negocioId, fecha, profesionalId])
@@ -170,14 +175,14 @@ model Cita {
 
 // (1) NUEVO Fase 2 - espejo persistente de lib/holds.ts (Map en memoria actual)
 model Hold {
-  id        String   @id @default(uuid())
+  id            String      @id @default(uuid())
   profesionalId String
-  fecha     DateTime @db.Date
-  startMin  Int
-  endMin    Int
-  expiresAt DateTime
-  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
-  createdAt DateTime @default(now())
+  fecha         DateTime    @db.Date
+  startMin      Int
+  endMin        Int
+  expiresAt     DateTime
+  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+  createdAt     DateTime    @default(now())
 
   @@unique([profesionalId, fecha, startMin]) // mismo formato que holdKey() actual
   @@index([expiresAt]) // para el purge de expirados (deleteMany)
@@ -187,15 +192,15 @@ model Hold {
 //   profesionalId = null  -> horario default del negocio
 //   profesionalId = valor -> override del profesional para ese dia
 model Horario {
-  id         String   @id @default(uuid())
-  negocioId  String
+  id            String       @id @default(uuid())
+  negocioId     String
   profesionalId String?
-  diaSemana  Int // 0=domingo ... 6=sabado
-  horaInicio DateTime @db.Time
-  horaFin    DateTime @db.Time
-  activo     Boolean  @default(true)
-  negocio    Negocio  @relation(fields: [negocioId], references: [id], onDelete: Cascade)
-  profesional Profesional? @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+  diaSemana     Int // 0=domingo ... 6=sabado
+  horaInicio    DateTime     @db.Time
+  horaFin       DateTime     @db.Time
+  activo        Boolean      @default(true)
+  negocio       Negocio      @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  profesional   Profesional? @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
 
   @@unique([negocioId, profesionalId, diaSemana])
   @@index([negocioId])
@@ -204,30 +209,53 @@ model Horario {
 
 // (3) NUEVO Fase 2 - bloqueos/ausencias por profesional
 model Bloqueo {
-  id         String    @id @default(uuid())
+  id            String      @id @default(uuid())
   profesionalId String
-  fecha      DateTime  @db.Date
-  horaInicio DateTime? @db.Time // null (con horaFin null) = dia completo
-  horaFin    DateTime? @db.Time
-  motivo     String?
-  profesional Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
+  fecha         DateTime    @db.Date
+  horaInicio    DateTime?   @db.Time // null (con horaFin null) = dia completo
+  horaFin       DateTime?   @db.Time
+  motivo        String?
+  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Cascade)
 
   @@index([profesionalId, fecha])
 }
 
-// (4) NUEVO Fase 2 - reutiliza enums existentes Plan y EstadoSuscripcion
+model PlanSuscripcion {
+  id            String        @id @default(uuid())
+  nombre        String
+  precio        Decimal       @db.Decimal(10, 2)
+  duracionDias  Int
+  activo        Boolean       @default(true)
+  suscripciones Suscripcion[]
+  createdAt     DateTime      @default(now())
+}
+
+// Cambios Fase 7.1 (Wompi):
+// - `plan` (enum Plan) -> `planId` + relación a PlanSuscripcion
+// - `fechaVencimiento` -> `fechaFin` (naming consistente)
+// - `fechaInicio` ahora nullable (se setea al confirmar pago)
+// - `metodoPago String?` guarda CARD | PSE | NEQUI | BANCOLOMBIA
+//   (el enum MetodoPago queda para compatibilidad con pagos de cita)
 model Suscripcion {
-  id               String            @id @default(uuid())
-  negocioId        String
-  plan             Plan
-  estado           EstadoSuscripcion @default(activa)
-  fechaInicio      DateTime          @default(now())
-  fechaVencimiento DateTime?
-  negocio          Negocio           @relation(fields: [negocioId], references: [id], onDelete: Restrict)
-  pagos            Pago[] // back-ref requerida por (5)
-  createdAt        DateTime          @default(now())
+  id                         String            @id @default(uuid())
+  negocioId                  String
+  planId                     String
+  wompiReference             String            @unique
+  wompiTransactionId         String?
+  estado                     EstadoSuscripcion @default(pendiente)
+  fechaInicio                DateTime?
+  fechaFin                   DateTime?
+  montoPagado                Decimal?          @db.Decimal(10, 2)
+  metodoPago                 String?
+  createdAt                  DateTime          @default(now())
+  updatedAt                  DateTime          @updatedAt
+  negocio                    Negocio           @relation("HistoricoSuscripciones", fields: [negocioId], references: [id], onDelete: Cascade)
+  plan                       PlanSuscripcion   @relation(fields: [planId], references: [id], onDelete: Restrict)
+  pagos                      Pago[]
+  suscripcionActivaDeNegocio Negocio?          @relation("SuscripcionActiva")
 
   @@index([negocioId])
+  @@index([estado])
 }
 
 // (5) NUEVO Fase 2 - reutiliza enum existente MetodoPago
@@ -236,9 +264,12 @@ model Pago {
   negocioId     String
   citaId        String?
   suscripcionId String? // historico de pagos por suscripcion (Fase 6 Wompi)
+  wompiEventId  String?      @unique // anti-replay webhooks Wompi
   monto         Decimal      @db.Decimal(10, 2)
-  metodo        MetodoPago   @default(efectivo)
+  metodo        MetodoPago   @default(efectivo) // enum; para Wompi usar "wompi"
+  estado        String? // Solo Wompi: APPROVED | DECLINED | VOIDED | ERROR
   referencia    String? // id de transaccion externa (wompi/nequi)
+  payload       Json? // auditoria webhook crudo Wompi
   negocio       Negocio      @relation(fields: [negocioId], references: [id], onDelete: Restrict)
   cita          Cita?        @relation(fields: [citaId], references: [id], onDelete: SetNull)
   suscripcion   Suscripcion? @relation(fields: [suscripcionId], references: [id], onDelete: SetNull)

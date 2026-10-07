@@ -12,3 +12,16 @@ next-env.d.ts
 /public/uploads/*
 !/public/uploads/.gitkeep
 tsconfig.tsbuildinfo
+
+# Backups locales (nunca commitear)
+backup_pre_fase*.sql
+backup_pre_fase*.err
+dump_real.sql
+
+# Backups locales
+backup_pre_fase*.sql
+backup_pre_fase*.err
+
+# Backups locales
+backup_pre_fase*.sql
+backup_pre_fase*.err
