@@ -242,16 +242,11 @@ barberflow/
 
 ## 8. BUGS Y DEUDAS TÉCNICAS ACTIVAS
 
-### Bug activo — Fase 6.8.3
-`/configuracion` en mobile 393px: filas de horarios horizontales, hora 
-de cierre cortada. `/super-admin` con el MISMO componente se ve 
-APILADO correctamente.
-
-**Investigar:**
-- `app/(dashboard)/configuracion/page.tsx`
-- `components/dashboard/horarios-editor.tsx`
-- `components/horarios-fields.tsx`
-- `components/super-admin/panel.tsx` (L134)
+### Bug activo
+Ninguno. El bug de responsive reportado en Fase 6.8.3 (/configuracion 
+mobile 393px) fue verificado el 2026-10-07 como INEXISTENTE en el 
+código actual. La corrección ya estaba aplicada en components/horarios-fields.tsx 
+(uso de flex-col sm:flex-row). Verificado visualmente a 393×852.
 
 ### Deudas documentadas (CHANGELOG.md)
 
