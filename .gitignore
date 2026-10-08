@@ -28,3 +28,6 @@ backup_pre_fase*.err
 
 # Claude Code local
 .claude/
+
+# Claude Code local (plugins, skills, settings)
+.claude/
