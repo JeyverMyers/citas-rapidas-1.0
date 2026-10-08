@@ -46,19 +46,19 @@
 
 | Severidad | Abiertas | IDs |
 |---|---|---|
-| 🔴 Crítica | 3 | D-40, D-41, D-53 (D-39* resuelta, exposición residual vía D-53) |
+| 🔴 Crítica | 2 | D-40, D-41 |
 | 🟠 Alta | 11 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52** |
 | 🟡 Media | 7 | D-03, D-08, D-25, D-46, D-49, D-50, D-51 |
-| 🟢 Baja | 20 | 20 deudas (ver tabla) |
+| 🟢 Baja | 21 | 21 deudas (ver tabla) |
 
-**Total:** 54 registros · 41 abiertas · 10 resueltas ·
+**Total:** 55 registros · 41 abiertas · 11 resueltas ·
 3 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
-pero la credencial **sigue expuesta**: en el historial de git y en 
-`README.md:26-30` (→ D-53). El conteo real de exposición no baja. Ver D-41.
+pero la credencial **sigue expuesta** en el historial de git. **D-53 también 
+quedó resuelta** ese mismo día (README). El remedio real de ambas es **D-41**.
 
-**Camino crítico hacia producción:** resolver D-39/D-40/D-41/D-53 → D-52 (Supabase) 
+**Camino crítico hacia producción:** resolver D-40/D-41 → D-52 (Supabase) 
 → D-24/D-34/D-35/D-48 (absorben) → D-42/D-44/D-45 (Fase 4) → 
 Wompi (Fase 7.2–7.6) → Deploy.
 
@@ -108,7 +108,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
 | D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con el correo del admin demo `[REDACTED]` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
 | D-40 | **CONFIRMADO 2026-10-07.** Password por defecto del panel (`[REDACTED]`, 13 chars) prellenada 2 veces en `components/super-admin/panel.tsx:41,73`. Cada negocio nuevo nace con una clave conocida | 🔴 Crítica | Abierta | Fase 1 (Fix 4.1) / 6.7.1 · Confirmada 2026-10-07 |
-| D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (correo `[REDACTED]` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). El correo del super admin `[REDACTED]` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: las 3 cuentas admin/super documentadas en D-08/D-39/D-53 + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
+| D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (correo `[REDACTED]` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). El correo del super admin `[REDACTED]` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: las cuentas admin/super documentadas en D-08/D-39 (y la que expuso D-53, ya resuelta) + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | Abierta | Fase 7.4 |
@@ -120,8 +120,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
 | D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | 🟡 Media | Abierta | Propuesta del auditor · absorber por D-52 |
 | **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | Abierta | Pre-Fase 8 (Fase 8.5) |
-| D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"): el correo del admin demo `[REDACTED]` y el del super admin `[REDACTED]`, con una password de 6 caracteres `[REDACTED]`, más el slug del tenant demo. Es la misma exposición que D-39 tenía en el login, en un archivo que es lo primero que lee un tercero en el repo | 🔴 Crítica | Abierta | Detectada 2026-10-08 |
+| D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"). **RESUELTA (2026-10-08):** sección eliminada y reemplazada por un hint de 2 líneas sin credenciales (el seed imprime las cuentas en consola). **La credencial del super admin sigue viva en el historial de git** → el remedio real es D-41. El resto de obsolescencias del README quedan en D-55 | 🔴 Crítica | ✅ Resuelta | `[hash]` · 2026-10-08 |
 | **D-54** | **Auto-exposición del registro de deudas.** `docs/DEUDAS.md` citaba en texto claro credenciales reales: la **password por defecto del panel** (D-40) y los **correos de las cuentas admin/super** (D-08, D-39, D-41, D-53), violando su propia regla de las líneas 21-22. **SANITIZADO el 2026-10-08:** todas las citas usan `[REDACTED]` conservando `archivo:línea` + tipo de credencial. No hubo fuga fuera del repo: el historial de git ya contenía estas cadenas (ver D-41, D-53) | 🟡 Media | ✅ Resuelta | 2026-10-08 (sanitización aplicada) |
+| D-55 | README desactualizado: título `BarberFlow` (marca cambió a Citas Rápidas), `MySQL 8` (es MariaDB 10.4), `npx prisma db push` (flujo incorrecto — usar migrate diff + deploy). Revisar cuando se limpie CHANGELOG/CONSTITUTION | 🟢 Baja | Abierta | Detectada 2026-10-08 |
 
 ---
 
@@ -129,14 +130,21 @@ Wompi (Fase 7.2–7.6) → Deploy.
 
 ### 🔴 Críticas
 
-**D-53 — Credenciales demo en el README.** `README.md:26-30`, sección 
-"Cuentas demo (seed)", expone el correo del admin demo `[REDACTED]`, el del 
-super admin `[REDACTED]`, una password de 6 caracteres `[REDACTED]` y el slug 
-del tenant demo. Es la misma exposición que D-39 tenía en el login, en un 
-archivo que cualquiera lee al abrir el repo. *Solución:* eliminar la sección 
-de credenciales (dejar solo la URL del tenant demo, o reemplazarla por una 
-referencia a `.env.example`). *Nota:* editar el README no borra el historial 
-de git; el remedio real es D-41 (rotar passwords en la DB).
+**D-53 (✅ Resuelta el 2026-10-08) — Credenciales demo en el README.** 
+`README.md:26-30` exponía el correo del admin demo, el del super admin y 2 
+passwords de 6 dígitos, más el slug del tenant demo. **Fix aplicado 
+(Opción C-2):** se eliminó la sección completa y se reemplazó por un hint de 
+2 líneas sin credenciales, que redirige a `prisma/seed.ts` y advierte contra 
+documentar credenciales en el README.
+
+**Hallazgo del auditor:** las credenciales que el README publicaba **eran 
+incorrectas** — no coincidían ni con el seed ni con la DB real (el correo del 
+admin no existía, y la password de 6 dígitos no correspondía: el seed usa 9). 
+O sea: la sección filtraba el correo del super admin **y** no servía para 
+entrar. Se verificó que el seed imprime las cuentas en consola 
+(`prisma/seed.ts:169-170`), por lo que el hint conserva el valor de 
+onboarding. **La credencial sigue en el historial de git → D-41 es el remedio 
+real.** El resto de obsolescencias del README quedan en **D-55**.
 
 **D-39 (✅ Resuelta el 2026-10-08 · `1847864`) — detalle del cierre.** Se 
 eliminó el bloque `app/login/page.tsx:105-110` (comentario `{/* Demo hint */}` 
@@ -161,9 +169,16 @@ archivo, **seguirá en el historial de git**: la solución real es **rotar
 la contraseña en la DB**; retirarla de los documentos es complementario. 
 Además, la cuenta del super admin (correo `[REDACTED]`) tiene un password 
 desconocido: resetearlo o eliminarlo antes de producción. Verificar que el 
-repo sea privado. **Cuentas a rotar:** las 3 cuentas admin/super 
-documentadas en D-08/D-39/D-53, más las que cree `seed.ts` (ver D-08). Los 
-correos se verifican contra la DB, no se listan aquí (ver D-54).
+repo sea privado. **Cuentas a rotar:** las cuentas admin/super documentadas 
+en D-08/D-39 (y en D-53, ya resuelta el 2026-10-08 — **las cuentas siguen 
+pendientes de rotar**), más las que cree `seed.ts` (ver D-08). Los correos se 
+verifican contra la DB, no se listan aquí (ver D-54).
+
+*Nota histórica:* este bloque atribuye la contraseña al CHANGELOG (commit 
+`516f9df`) y la da por "repetida en el seed". Verificado el 2026-10-08: 
+`prisma/seed.ts:169-170` imprime su **propia** credencial por consola; el 
+seed **no reutiliza el valor del CHANGELOG**. Se conserva la nota por valor 
+histórico, sin afirmar equivalencia entre ambos valores.
 
 ### 🟠 Altas
 
@@ -311,12 +326,15 @@ usuario de DB dedicado con privilegios mínimos. **Obsoleta con D-52.**
 **D-54 (✅ Resuelta el 2026-10-08) — Auto-exposición del registro de deudas.** 
 Este archivo prohíbe escribir secretos (líneas 21-22) pero citaba credenciales 
 en texto claro:
-- D-40 (`:110`): la **password por defecto del panel** en texto claro
-- D-41 (`:111` y bloque de §4): correos de las cuentas admin y super admin
-- D-08 (`:78`): correo del super admin del seed + correo real del owner
-- D-39 (`:109`, `:143`, `:147`): correo del admin demo y la lista de patrones 
-  de verificación
-- D-53 (`:123`, `:131-138`): correos del admin demo y del super admin
+- D-40 (fila §3 `:110`): la **password por defecto del panel** en texto claro
+- D-41 (fila §3 `:111`, detalle en §4): correos de las cuentas admin y super 
+  admin
+- D-08 (fila §3 `:78`): correo del super admin del seed + correo real del 
+  owner
+- D-39 (fila §3 `:109`, detalle en §4): correo del admin demo y la lista de 
+  patrones de verificación
+- D-53 (fila §3 `:123`, detalle en §4): correos del admin demo y del super 
+  admin
 
 *Solución aplicada:* reemplazar las citas literales por `[REDACTED]` 
 manteniendo el contexto (`archivo:línea` + tipo de credencial). Es un fix 
@@ -339,6 +357,7 @@ reales siguen en `README.md` (D-53), en el historial de git y en la DB
 | Nueva (2026-10-08) | — | `D-52` (Supabase) |
 | Nueva (2026-10-08) | — | `D-53` (credenciales en README) |
 | Nueva (2026-10-08) | — | `D-54` (auto-exposición del registro de deudas) |
+| Nueva (2026-10-08) | — | `D-55` (README desactualizado) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -431,6 +450,11 @@ sensación de cobertura. Revisar y actualizar en la limpieza del CHANGELOG
 
 ## 7. Historial de este documento
 
+- **2026-10-08** — **D-53 resuelta** (Opción C-2): eliminada la sección 
+  "Cuentas demo (seed)" del `README.md` y reemplazada por un hint de 2 líneas 
+  sin credenciales. Añadida **D-55** (README desactualizado: marca, `MySQL 8`, 
+  `db push`). Críticas abiertas: 3 → 2. Total: 55 registros · 41 abiertas · 
+  11 resueltas.
 - **2026-10-08** — Añadida **D-54** y **sanitizada en el mismo paso** 
   (auto-exposición del registro: la password por defecto del panel y los 
   correos admin/super quedaron en `[REDACTED]`, conservando `archivo:línea` 
