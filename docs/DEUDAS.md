@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 2 | D-40, D-41 |
-| 🟠 Alta | 11 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52** |
-| 🟡 Media | 7 | D-03, D-08, D-25, D-46, D-49, D-50, D-51 |
+| 🟠 Alta | 12 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52**, **D-56** |
+| 🟡 Media | 8 | D-03, D-08, D-25, D-46, D-49, D-50, D-51, **D-57** |
 | 🟢 Baja | 21 | 21 deudas (ver tabla) |
 
-**Total:** 55 registros · 41 abiertas · 11 resueltas ·
+**Total:** 57 registros · 43 abiertas · 11 resueltas ·
 3 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -93,7 +93,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-23 | Fila duplicada de `20260922235259_fase3_1_horario_default_barberia` en `_prisma_migrations` (una con `finished_at` NULL). Obsoleta si D-52 se ejecuta (nueva DB limpia) | 🟢 Baja | Abierta | Fase 3.1 → absorbible por D-52 |
 | D-24 | `migrate dev` falla con P3006: el historial no se puede reproducir desde cero (`20260925_fase6_1_rename`, errno 150 en `_profesionaltoservicio`). **Reclasificada: bloquea el deploy.** Solución definitiva en D-52 (nuevo baseline PostgreSQL) | 🟠 Alta | Abierta | Fase 6.1 → absorber por D-52 |
 | D-25 | DDL no transaccional en MariaDB: `migrate deploy` puede dejar `finished_at = NULL`; ninguna migración es re-ejecutable (sin `IF NOT EXISTS`). Obsoleta si D-52 se ejecuta | 🟡 Media | Abierta | Fase 6.6.2a → absorbible por D-52 |
-| D-26 | CTA "Ver demo" en `app/page.tsx:17` hardcodea `/c/Zebulum-Barber` | 🟢 Baja | Abierta | Fase 6.6 |
+| D-26 | CTA "Ver demo" en `app/page.tsx:17` hardcodea `/c/Zebulum-Barber`. **Se cierra con D-56** (la nueva landing elimina ese CTA) | 🟢 Baja | Abierta | Fase 6.6 → absorber por D-56 |
 | D-27 | Nota de proceso: al grepear la marca, las keys de `TipoNegocio` y `NICHO_LABELS` contienen "barberia" a propósito; el scope de búsqueda debe cubrir todo `app/` y `components/` | — | 📝 Nota | 6.7.1 (vigente) |
 | D-28 | Sidebar con `w-64` hardcodeado causaba desborde horizontal en mobile | — | ✅ Resuelta | 6.8.1 |
 | D-29 | `app/api/citas/[id]`: la hipótesis original (fuga por orden de autenticación) se descartó; el problema real era un filtro de tenant *fail-open*. Seguimiento: D-49 | — | ✅ Resuelta | 6.8.4 · `edc72ee` (reclasificada) |
@@ -123,10 +123,14 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"). **RESUELTA (2026-10-08):** sección eliminada y reemplazada por un hint de 2 líneas sin credenciales (el seed imprime las cuentas en consola). **La credencial del super admin sigue viva en el historial de git** → el remedio real es D-41. El resto de obsolescencias del README quedan en D-55 | 🔴 Crítica | ✅ Resuelta | `d503cb6` · 2026-10-08 |
 | **D-54** | **Auto-exposición del registro de deudas.** `docs/DEUDAS.md` citaba en texto claro credenciales reales: la **password por defecto del panel** (D-40) y los **correos de las cuentas admin/super** (D-08, D-39, D-41, D-53), violando su propia regla de las líneas 21-22. **SANITIZADO el 2026-10-08:** todas las citas usan `[REDACTED]` conservando `archivo:línea` + tipo de credencial. No hubo fuga fuera del repo: el historial de git ya contenía estas cadenas (ver D-41, D-53) | 🟡 Media | ✅ Resuelta | 2026-10-08 (sanitización aplicada) |
 | D-55 | README desactualizado: título `BarberFlow` (marca cambió a Citas Rápidas), `MySQL 8` (es MariaDB 10.4), `npx prisma db push` (flujo incorrecto — usar migrate diff + deploy). Revisar cuando se limpie CHANGELOG/CONSTITUTION | 🟢 Baja | Abierta | Detectada 2026-10-08 |
+| D-56 | **Landing pública rediseñada + CTA directorio.** Reemplazar `app/page.tsx` con nueva landing que siga la **estructura** del mockup provisto por el usuario (header sticky, hero con widget de reserva embebido, secciones informativas, footer). **Los detalles visuales (paleta, tipografía, animaciones, transiciones) NO están definidos** — se diseñan en sesión con Claude Pro + ECC. **Alcance funcional:** (a) CTA "SACAR CITAS AHORA" del header y hero redirige a `/negocios` si el visitante no tiene link directo de un negocio; (b) nueva ruta `/negocios` — directorio público de negocios activos (slug, nombre, logo, nicho, ciudad); (c) widget de reserva del hero conectado a `pickAnyProfesional` + `computeFreeSlots`; (d) eliminar CTA hardcoded `/c/Zebulum-Barber` (cierra D-26). SEO metadata completa en `app/page.tsx`. | 🟠 Alta | Abierta | Detectada 2026-10-08 · pre-Fase 8 |
+| D-57 | **Mejoras visuales integrales con Claude Pro + ECC.** Rediseño visual del software en 3 bloques: (1) Dashboard del negocio (`app/(dashboard)/*`): agenda (vista lista + calendario), KPIs (`kpi-grid.tsx`), sidebar; (2) Panel super-admin (`app/(superadmin)/super-admin/*`): tabla de negocios con filtros/búsqueda/acciones, vista de detalle, wizard de alta; (3) Consistencia de design tokens en todo el software. **Herramientas:** Claude Pro + repo ECC (`emil-design-eng`, `impeccable`, `taste-skill`) + MCPs Chrome DevTools y Playwright. **Depende de D-56** (la nueva landing define el design system antes de aplicarlo al resto) | 🟡 Media | Abierta | Detectada 2026-10-08 · post-D-56 |
 
 ---
 
-## 4. Detalle de deudas Críticas, Altas y Medias abiertas
+## 4. Detalle de deudas Críticas, Altas y Medias
+
+> Incluye resueltas recientes con contexto histórico (D-39, D-53, D-54) y las abiertas.
 
 ### 🔴 Críticas
 
@@ -276,6 +280,53 @@ clientes reales.
 
 **Estimado:** 1 sesión (setup + migración) + 0.5 sesión (ajustes de código).
 
+**D-56 — Landing pública rediseñada + CTA directorio.**
+
+**Problema actual:**
+- La landing pública no comunica el producto de forma profesional.
+- El CTA "Ver demo" hardcodea `/c/Zebulum-Barber` (`app/page.tsx:17`, D-26) → si el tenant no existe, da 404.
+- No hay forma para un visitante **sin link directo** de encontrar un negocio para reservar.
+
+**Objetivo estructural:**
+Reemplazar `app/page.tsx` siguiendo la **estructura** del mockup que el usuario proveyó (orden de secciones, jerarquía, flujo). El **diseño visual completo se define en sesión aparte con Claude Pro + repo ECC + cooperación del usuario** — no está predefinido en esta deuda.
+
+**Secciones del mockup (solo estructura):**
+1. Header con logo, nav, CTA principal
+2. Hero con título, subtítulo, CTA y stats numéricas
+3. Widget de reserva embebido (formulario funcional)
+4. "Para Negocios" (beneficios)
+5. "Cómo Funciona" (pasos + snippet técnico)
+6. "Multipropósito" (nichos soportados)
+7. "Descargar" (APK + PWA iOS)
+8. "Sobre Nosotros" (storytelling + credenciales)
+9. Footer con CTA final
+
+**Alcance funcional:**
+- **CTA "SACAR CITAS AHORA"** (header + hero + footer):
+  - Si el visitante llegó por link directo (`/c/[slug]`) → wizard del negocio
+  - Si no → nueva ruta `/negocios` (directorio público)
+- **Nueva ruta `app/negocios/page.tsx`** (hoy no existe):
+  - Lista de negocios con `activo = true` y suscripción activa
+  - Card por negocio: logo, nombre, nicho (labels de `lib/nicho.ts`), ciudad si está
+  - Cada card linkea a `/c/[slug]`
+  - Paginación o "load more" si supera N (definir N)
+  - SEO metadata
+- **Widget de reserva del hero:** conectado a endpoints reales:
+  - `GET /api/negocios` (nuevo endpoint público) o `server component` con Prisma directo
+  - `pickAnyProfesional` + `computeFreeSlots` para horarios disponibles
+  - Al confirmar: redirige a `/c/[slug]/reservar` prellenado
+- **Eliminar** el CTA hardcoded `/c/Zebulum-Barber` (`app/page.tsx:17`) → cierra D-26 de paso
+- **SEO metadata completa** en `app/page.tsx` y `app/negocios/page.tsx` (title, description, OG, canonical)
+
+**Riesgos:**
+- SEO: la landing es la página más vista → metadata + Lighthouse > 90
+- Performance: LCP < 2.5s, lazy load de imágenes
+- Accesibilidad: WCAG AA (contraste, focus, aria-labels) — el diseño visual lo validará
+- Alcance visual: definir un "Definition of Done" con el usuario antes de empezar
+
+**Estimado:** 2 sesiones con Claude Pro
+**Dependencia:** ninguna (puede hacerse antes de D-57)
+
 ### 🟡 Medias
 
 **D-46 — Wompi en sandbox.** Confirmar cada punto contra la documentación 
@@ -323,6 +374,50 @@ verificar cómo se manejan hoy las fechas con la DB y las librerías.
 **D-51 — MariaDB 10.4.** Usar una versión con soporte en producción y 
 usuario de DB dedicado con privilegios mínimos. **Obsoleta con D-52.**
 
+**D-57 — Mejoras visuales integrales con Claude Pro + ECC.**
+
+**Contexto:**
+El mockup que el usuario proveyó para D-56 define un **estándar de calidad visual** que el resto del software no tiene hoy. El dashboard, la agenda y el panel super-admin son funcionales pero no están al mismo nivel de pulido.
+
+**Objetivo:**
+Aplicar el design system resultante de D-56 al resto del software:
+
+**Bloque 1 — Dashboard del negocio (rutas en `app/(dashboard)/*`; componentes en `components/dashboard/*`):**
+- `agenda-calendar.tsx` / vista lista: rediseño
+- `kpi-grid.tsx`: jerarquía visual clara
+- `sidebar.tsx` + `shell.tsx`: navegación con estado activo claro
+- `config-form.tsx`, `horarios-editor.tsx`: consistencia visual
+
+**Bloque 2 — Panel super-admin (ruta en `app/(superadmin)/super-admin/page.tsx`; componente en `components/super-admin/panel.tsx`):**
+- `panel.tsx`: tabla de negocios con filtros, búsqueda, acciones agrupadas
+- Vista de detalle por negocio (nueva si no existe)
+- Wizard de alta (nueva si no existe)
+
+**Bloque 3 — Design tokens:**
+- Definir palette / spacing / typography tokens compartidos
+- Documentar en `docs/DESIGN.md` (nuevo archivo)
+- Aplicar consistentemente en todo el software
+
+**Herramientas:**
+- **Claude Pro** como agente principal
+- **Repo ECC** (`affaan-m/ECC`, ya clonado en `.claude/`): recortar con `ecc:agent-sort` a Next.js + Prisma + TypeScript + Tailwind + diseño. Activar skills: `emil-design-eng`, `impeccable`, `taste-skill`
+- **MCPs:** Chrome DevTools MCP (ver render en vivo), Playwright MCP (screenshots para iterar)
+- **Base técnica:** mantener `react-big-calendar`, `shadcn/ui`, Tailwind, `lucide-react`
+
+**Restricciones:**
+- No romper funcionalidad existente — tests manuales por página
+- Mobile-first (breakpoint 393px prioritario)
+- WCAG AA mínimo
+- Consistencia con D-56 (la landing define el tono)
+
+**Riesgos:**
+- Alcance abierto → definir "Definition of Done" por página antes de empezar
+- Regresiones visuales → screenshots antes/después por página
+- Consistencia → tokens definidos primero, después aplicar
+
+**Estimado:** 3–4 sesiones con Claude Pro
+**Dependencia:** D-56 mergeada (define el design system)
+
 **D-54 (✅ Resuelta el 2026-10-08) — Auto-exposición del registro de deudas.** 
 Este archivo prohíbe escribir secretos (líneas 21-22) pero citaba credenciales 
 en texto claro:
@@ -358,6 +453,8 @@ reales siguen en `README.md` (D-53), en el historial de git y en la DB
 | Nueva (2026-10-08) | — | `D-53` (credenciales en README) |
 | Nueva (2026-10-08) | — | `D-54` (auto-exposición del registro de deudas) |
 | Nueva (2026-10-08) | — | `D-55` (README desactualizado) |
+| Nueva (2026-10-08) | — | `D-56` (landing rediseñada + directorio) |
+| Nueva (2026-10-08) | — | `D-57` (mejoras visuales con ECC) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -450,6 +547,7 @@ sensación de cobertura. Revisar y actualizar en la limpieza del CHANGELOG
 
 ## 7. Historial de este documento
 
+- **2026-10-08** — Añadidas **D-56** (landing rediseñada + CTA directorio de negocios) y **D-57** (mejoras visuales integrales con Claude Pro + ECC). D-56 cierra D-26 cuando se implemente. Total: 57 registros.
 - **2026-10-08** — **D-53 resuelta** (Opción C-2): eliminada la sección 
   "Cuentas demo (seed)" del `README.md` y reemplazada por un hint de 2 líneas 
   sin credenciales. Añadida **D-55** (README desactualizado: marca, `MySQL 8`, 
