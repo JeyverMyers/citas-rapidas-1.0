@@ -23,11 +23,9 @@ npm run dev
 
 Abre [http://localhost:3000](http://localhost:3000)
 
-## Cuentas demo (seed)
+## Cuentas demo
 
-- Barbería: [http://localhost:3000/c/el-vikingo](http://localhost:3000/c/el-vikingo)
-- Admin: `admin@vikingo.com` / `123456`
-- Super admin: `super@barberflow.com` / `123456`
+Las cuentas del seed se imprimen en la consola al ejecutar `npm run db:seed` (ver `prisma/seed.ts`). **No documentar credenciales en el README** — el seed es solo para desarrollo local.
 
 ## Variables
 
