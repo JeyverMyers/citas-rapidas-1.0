@@ -18,16 +18,8 @@ backup_pre_fase*.sql
 backup_pre_fase*.err
 dump_real.sql
 
-# Backups locales
-backup_pre_fase*.sql
-backup_pre_fase*.err
-
-# Backups locales
-backup_pre_fase*.sql
-backup_pre_fase*.err
-
-# Claude Code local
-.claude/
-
 # Claude Code local (plugins, skills, settings)
 .claude/
+
+# Archivo de limpieza (2026-10-08)
+.archive/
