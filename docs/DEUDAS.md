@@ -46,12 +46,12 @@
 
 | Severidad | Abiertas | IDs |
 |---|---|---|
-| 🔴 Crítica | 4 | D-39*, D-40, D-41, D-53 |
+| 🔴 Crítica | 3 | D-40, D-41, D-53 (D-39* resuelta, exposición residual vía D-53) |
 | 🟠 Alta | 11 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52** |
 | 🟡 Media | 7 | D-03, D-08, D-25, D-46, D-49, D-50, D-51 |
 | 🟢 Baja | 20 | 20 deudas (ver tabla) |
 
-**Total:** 53 registros · 41 abiertas · 9 resueltas ·
+**Total:** 54 registros · 41 abiertas · 10 resueltas ·
 3 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -75,7 +75,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-05 | `Horario` sin `createdAt`: el `orderBy id` de `getHorarioEfectivo()` es un desempate no cronológico | 🟢 Baja | Abierta | Fase 3 |
 | D-06 | `computeFreeSlots` no recibe `negocioId` → 1 query extra por llamada | 🟢 Baja | Abierta | Fase 3 |
 | D-07 | Slug `Zebulum-Barber` con mayúsculas; no cumple `^[a-z0-9-]+$`. Revisar enlaces externos/QR antes de normalizar | 🟢 Baja | Abierta | Fase 3 |
-| D-08 | Seed desalineado con la DB real (crea "El Vikingo" y `super@barberflow.com`; la real es Zebulum y `owner@barberflow.com`). No se ha ejecutado. **Además:** el seed crea usuarios con contraseñas fijas; **no debe ejecutarse en producción** | 🟡 Media | Abierta | Fase 3 / 6.5 / 6.7.1 |
+| D-08 | Seed desalineado con la DB real (crea "El Vikingo" y el correo del super admin `[REDACTED]`; la real es Zebulum y el correo del owner `[REDACTED]`). No se ha ejecutado. **Además:** el seed crea usuarios con contraseñas fijas; **no debe ejecutarse en producción** | 🟡 Media | Abierta | Fase 3 / 6.5 / 6.7.1 |
 | D-09 | Futuro: reemplazar `deleteMany+createMany` de `api/horarios` por índice funcional + upsert (resuelto por D-52 al pasar a PostgreSQL) | 🟢 Baja | Abierta | Fase 3 (backlog) → absorbible por D-52 |
 | D-10 | Warning "Dynamic server usage" en `/api/clientes`: falta `export const dynamic = 'force-dynamic'` | 🟢 Baja | Abierta | Fase 3 |
 | D-11 | Caché obsoleta en `/configuracion` pese a Ctrl+Shift+R (incógnito OK). Re-verificar tras el fix del SW (D-19) | 🟢 Baja | Abierta | Fase 3 |
@@ -106,9 +106,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-36 | Migración no reproducible en DB fresca (resuelta con el baseline `0_init`; reabierta como D-24) | — | ✅ Resuelta | 2026-09-22 (Fase 2) |
 | D-37 | Test IDOR del Fix 1 (DELETE servicios) con un 2º tenant | — | ⚪ Absorbida | Fase 1 → D-42 |
 | D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
-| D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con `admin@vikingo.com` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
-| D-40 | **CONFIRMADO 2026-10-07.** Password por defecto (`barberflow2026`, 13 chars) prellenada 2 veces en `components/super-admin/panel.tsx:41,73`. Cada negocio nuevo nace con una clave conocida | 🔴 Crítica | Abierta | Fase 1 (Fix 4.1) / 6.7.1 · Confirmada 2026-10-07 |
-| D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (`admin@zebulum.com` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). `super@barberflow.com` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: `admin@zebulum.com`, `super@barberflow.com`, `admin@vikingo.com` + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
+| D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con el correo del admin demo `[REDACTED]` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
+| D-40 | **CONFIRMADO 2026-10-07.** Password por defecto del panel (`[REDACTED]`, 13 chars) prellenada 2 veces en `components/super-admin/panel.tsx:41,73`. Cada negocio nuevo nace con una clave conocida | 🔴 Crítica | Abierta | Fase 1 (Fix 4.1) / 6.7.1 · Confirmada 2026-10-07 |
+| D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (correo `[REDACTED]` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). El correo del super admin `[REDACTED]` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: las 3 cuentas admin/super documentadas en D-08/D-39/D-53 + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | Abierta | Fase 7.4 |
@@ -120,7 +120,8 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
 | D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | 🟡 Media | Abierta | Propuesta del auditor · absorber por D-52 |
 | **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | Abierta | Pre-Fase 8 (Fase 8.5) |
-| D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"): `admin@vikingo.com` y `super@barberflow.com` con la misma password de 6 caracteres, más el slug `el-vikingo`. Es la misma exposición que D-39 tenía en el login, en un archivo que es lo primero que lee un tercero en el repo | 🔴 Crítica | Abierta | Detectada 2026-10-08 |
+| D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"): el correo del admin demo `[REDACTED]` y el del super admin `[REDACTED]`, con una password de 6 caracteres `[REDACTED]`, más el slug del tenant demo. Es la misma exposición que D-39 tenía en el login, en un archivo que es lo primero que lee un tercero en el repo | 🔴 Crítica | Abierta | Detectada 2026-10-08 |
+| **D-54** | **Auto-exposición del registro de deudas.** `docs/DEUDAS.md` citaba en texto claro credenciales reales: la **password por defecto del panel** (D-40) y los **correos de las cuentas admin/super** (D-08, D-39, D-41, D-53), violando su propia regla de las líneas 21-22. **SANITIZADO el 2026-10-08:** todas las citas usan `[REDACTED]` conservando `archivo:línea` + tipo de credencial. No hubo fuga fuera del repo: el historial de git ya contenía estas cadenas (ver D-41, D-53) | 🟡 Media | ✅ Resuelta | 2026-10-08 (sanitización aplicada) |
 
 ---
 
@@ -129,22 +130,22 @@ Wompi (Fase 7.2–7.6) → Deploy.
 ### 🔴 Críticas
 
 **D-53 — Credenciales demo en el README.** `README.md:26-30`, sección 
-"Cuentas demo (seed)", expone `admin@vikingo.com` y `super@barberflow.com` 
-con una password de 6 caracteres `[REDACTED]`, más el slug `el-vikingo`. Es 
-la misma exposición que D-39 tenía en el login, en un archivo que cualquiera 
-lee al abrir el repo. *Solución:* eliminar la sección de credenciales (dejar 
-solo la URL del tenant demo, o reemplazarla por una referencia a 
-`.env.example`). *Nota:* editar el README no borra el historial de git; el 
-remedio real es D-41 (rotar passwords en la DB).
+"Cuentas demo (seed)", expone el correo del admin demo `[REDACTED]`, el del 
+super admin `[REDACTED]`, una password de 6 caracteres `[REDACTED]` y el slug 
+del tenant demo. Es la misma exposición que D-39 tenía en el login, en un 
+archivo que cualquiera lee al abrir el repo. *Solución:* eliminar la sección 
+de credenciales (dejar solo la URL del tenant demo, o reemplazarla por una 
+referencia a `.env.example`). *Nota:* editar el README no borra el historial 
+de git; el remedio real es D-41 (rotar passwords en la DB).
 
 **D-39 (✅ Resuelta el 2026-10-08 · `1847864`) — detalle del cierre.** Se 
 eliminó el bloque `app/login/page.tsx:105-110` (comentario `{/* Demo hint */}` 
 + `<div>` con las 2 credenciales) y se limpiaron los `useState` iniciales de 
-las líneas 13-14, que **prellenaban el formulario** con `admin@vikingo.com` y 
-la password. Ese prellenado **no estaba documentado en la deuda original** y 
-es la parte importante del cierre: el login ya no nace con credenciales 
-cargadas. Verificación: 0 coincidencias de 
-`super@`/`barberflow`/`vikingo`/`demo`/`123456` en el archivo. **La credencial 
+las líneas 13-14, que **prellenaban el formulario** con el correo del admin 
+demo `[REDACTED]` y la password. Ese prellenado **no estaba documentado en la 
+deuda original** y es la parte importante del cierre: el login ya no nace con 
+credenciales cargadas. Verificación: las búsquedas de los correos demo, la 
+marca y la password dieron **0 coincidencias** en el archivo. **La credencial 
 sigue en el historial de git → D-41 es el remedio real.** Ver también D-53.
 
 **D-40 — Password por defecto en el panel.** El formulario de alta de 
@@ -154,14 +155,15 @@ generar una contraseña aleatoria por negocio, mostrarla una sola vez y
 exigir cambio en el primer login. Revisar también `prisma/seed.ts` (D-08).
 
 **D-41 — Password documentada en el CHANGELOG.** La cuenta admin de 
-Zebulum (`admin@zebulum.com`) tiene una contraseña débil escrita en el 
+Zebulum (correo `[REDACTED]`) tiene una contraseña débil escrita en el 
 CHANGELOG (commit `516f9df`) y repetida en el seed. Aunque se edite el 
 archivo, **seguirá en el historial de git**: la solución real es **rotar 
 la contraseña en la DB**; retirarla de los documentos es complementario. 
-Además, `super@barberflow.com` tiene un password desconocido: resetearlo 
-o eliminarlo antes de producción. Verificar que el repo sea privado. 
-**Cuentas a rotar:** `admin@zebulum.com`, `super@barberflow.com`, 
-`admin@vikingo.com` + las que cree `seed.ts`.
+Además, la cuenta del super admin (correo `[REDACTED]`) tiene un password 
+desconocido: resetearlo o eliminarlo antes de producción. Verificar que el 
+repo sea privado. **Cuentas a rotar:** las 3 cuentas admin/super 
+documentadas en D-08/D-39/D-53, más las que cree `seed.ts` (ver D-08). Los 
+correos se verifican contra la DB, no se listan aquí (ver D-54).
 
 ### 🟠 Altas
 
@@ -306,6 +308,22 @@ verificar cómo se manejan hoy las fechas con la DB y las librerías.
 **D-51 — MariaDB 10.4.** Usar una versión con soporte en producción y 
 usuario de DB dedicado con privilegios mínimos. **Obsoleta con D-52.**
 
+**D-54 (✅ Resuelta el 2026-10-08) — Auto-exposición del registro de deudas.** 
+Este archivo prohíbe escribir secretos (líneas 21-22) pero citaba credenciales 
+en texto claro:
+- D-40 (`:110`): la **password por defecto del panel** en texto claro
+- D-41 (`:111` y bloque de §4): correos de las cuentas admin y super admin
+- D-08 (`:78`): correo del super admin del seed + correo real del owner
+- D-39 (`:109`, `:143`, `:147`): correo del admin demo y la lista de patrones 
+  de verificación
+- D-53 (`:123`, `:131-138`): correos del admin demo y del super admin
+
+*Solución aplicada:* reemplazar las citas literales por `[REDACTED]` 
+manteniendo el contexto (`archivo:línea` + tipo de credencial). Es un fix 
+puramente documental: **no revoca ninguna credencial**. Las exposiciones 
+reales siguen en `README.md` (D-53), en el historial de git y en la DB 
+→ el remedio real es **D-41**.
+
 ---
 
 ## 5. Correspondencia con la numeración histórica
@@ -320,6 +338,7 @@ usuario de DB dedicado con privilegios mínimos. **Obsoleta con D-52.**
 | Fase 1 — pre-check de email | (sin número) | cubierto por el `catch` de P2002; no es deuda |
 | Nueva (2026-10-08) | — | `D-52` (Supabase) |
 | Nueva (2026-10-08) | — | `D-53` (credenciales en README) |
+| Nueva (2026-10-08) | — | `D-54` (auto-exposición del registro de deudas) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -412,11 +431,15 @@ sensación de cobertura. Revisar y actualizar en la limpieza del CHANGELOG
 
 ## 7. Historial de este documento
 
+- **2026-10-08** — Añadida **D-54** y **sanitizada en el mismo paso** 
+  (auto-exposición del registro: la password por defecto del panel y los 
+  correos admin/super quedaron en `[REDACTED]`, conservando `archivo:línea` 
+  + tipo de credencial). Total: 54 registros · 41 abiertas · 10 resueltas.
 - **2026-10-08** — **D-39 resuelta** en la UI: eliminado el bloque 
   `app/login/page.tsx:105-110` + limpiados los `useState` prellenados 
   (líneas 13-14, hallazgo no documentado en la deuda original). Añadida 
   **D-53** (mismas credenciales en `README.md:26-30`). Nueva nota 6.4 sobre 
-  `CHANGELOG.md:350` desactualizado. Total: 53 registros.
+  `CHANGELOG.md:350` desactualizado. Total: 53 registros (ahora 54 con D-54).
 - **2026-10-08** — Añadida **D-52** (Migración a Supabase/PostgreSQL). 
   D-52 absorbe D-23, D-24, D-25, D-34, D-35, D-48 y D-51. Total: 52 
   registros.
