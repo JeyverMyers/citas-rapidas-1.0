@@ -10,8 +10,8 @@ import { Label } from "@/components/ui/label";
 
 export default function LoginPage() {
   const params = useSearchParams();
-  const [email, setEmail] = useState("admin@vikingo.com");
-  const [password, setPassword] = useState("123456");
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
 
@@ -102,12 +102,6 @@ export default function LoginPage() {
           </form>
         </div>
 
-        {/* Demo hint */}
-        <div className="mt-6 rounded-xl border border-white/5 bg-white/3 p-4 text-center text-xs text-white/40">
-          <p className="font-medium text-white/60 mb-1">Credenciales de demo</p>
-          <p>Admin: <span className="text-[#C5A880]">admin@vikingo.com</span> / 123456</p>
-          <p>Super: <span className="text-[#C5A880]">super@barberflow.com</span> / 123456</p>
-        </div>
       </div>
     </main>
   );
