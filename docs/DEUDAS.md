@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 2 | D-40, D-41 |
-| 🟠 Alta | 12 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52**, **D-56** |
-| 🟡 Media | 8 | D-03, D-08, D-25, D-46, D-49, D-50, D-51, **D-57** |
-| 🟢 Baja | 21 | 21 deudas (ver tabla) |
+| 🟠 Alta | 13 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52**, **D-56**, **D-59** |
+| 🟡 Media | 10 | D-03, D-08, D-25, D-46, D-49, D-50, D-51, **D-57**, **D-58**, **D-60** |
+| 🟢 Baja | 22 | 22 deudas (ver tabla) |
 
-**Total:** 57 registros · 43 abiertas · 11 resueltas ·
+**Total:** 61 registros · 47 abiertas · 11 resueltas ·
 3 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -125,10 +125,14 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-55 | README desactualizado: título `BarberFlow` (marca cambió a Citas Rápidas), `MySQL 8` (es MariaDB 10.4), `npx prisma db push` (flujo incorrecto — usar migrate diff + deploy). Revisar cuando se limpie CHANGELOG/CONSTITUTION | 🟢 Baja | Abierta | Detectada 2026-10-08 |
 | D-56 | **Landing pública rediseñada + CTA directorio.** Reemplazar `app/page.tsx` con nueva landing que siga la **estructura** del mockup provisto por el usuario (header sticky, hero con widget de reserva embebido, secciones informativas, footer). **Los detalles visuales (paleta, tipografía, animaciones, transiciones) NO están definidos** — se diseñan en sesión con Claude Pro + ECC. **Alcance funcional:** (a) CTA "SACAR CITAS AHORA" del header y hero redirige a `/negocios` si el visitante no tiene link directo de un negocio; (b) nueva ruta `/negocios` — directorio público de negocios activos (slug, nombre, logo, nicho, ciudad); (c) widget de reserva del hero conectado a `pickAnyProfesional` + `computeFreeSlots`; (d) eliminar CTA hardcoded `/c/Zebulum-Barber` (cierra D-26). SEO metadata completa en `app/page.tsx`. | 🟠 Alta | Abierta | Detectada 2026-10-08 · pre-Fase 8 |
 | D-57 | **Mejoras visuales integrales con Claude Pro + ECC.** Rediseño visual del software en 3 bloques: (1) Dashboard del negocio (`app/(dashboard)/*`): agenda (vista lista + calendario), KPIs (`kpi-grid.tsx`), sidebar; (2) Panel super-admin (`app/(superadmin)/super-admin/*`): tabla de negocios con filtros/búsqueda/acciones, vista de detalle, wizard de alta; (3) Consistencia de design tokens en todo el software. **Herramientas:** Claude Pro + repo ECC (`emil-design-eng`, `impeccable`, `taste-skill`) + MCPs Chrome DevTools y Playwright. **Depende de D-56** (la nueva landing define el design system antes de aplicarlo al resto) | 🟡 Media | Abierta | Detectada 2026-10-08 · post-D-56 |
+| D-58 | **Theming por negocio + personalización acotada + branding obligatorio.** Extender el theming actual (`colorPrimario`, `logoUrl`, `tipoNegocio`, `NICHO_LABELS`) a: (a) 6 presets base por nicho (barbería, uñas, spa, tatuajes, veterinaria, otro) con identidad visual curada; (b) UI de personalización en dashboard (elegir preset, ajustar variables dentro de valores validados, subir logo + hero); (c) preview en vivo; (d) aplicación vía CSS variables por tenant; (e) **branding obligatorio** con formato `[Nombre del Negocio]` + `powered by Citas Rápidas` (letras más pequeñas) ubicado en el frontend público del negocio. **Modelo comercial: plan único** (sin tiers) — theming incluido en la suscripción base. Política de "precio fundador" para los primeros 20 clientes. **Depende de D-56 + D-57.** Alcance acotado: NO diseño custom por cliente, ni layout variants, ni CSS libre. Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 · post-D-57 |
+| D-59 | **Centro de Ayuda (FAQ + Guías + Soporte).** Sistema de ayuda autoservicio escalonado en 3 niveles para el dueño del negocio: (a) **Preguntas frecuentes** — FAQ con búsqueda, respuestas cortas y videos de 30-60 seg; (b) **Guías paso a paso** — documentación navegable para configuración inicial, agenda, clientes, servicios, profesionales, reportes; (c) **Contactar soporte** — canal único (WhatsApp con horario comercial L-V 9am-6pm) al que solo llega el ~5% de consultas que FAQ y guías no resuelven. **Accesible desde el dashboard del negocio** (botón "? Ayuda"). **Crítico para escalar con precio bajo:** sin este sistema, el 100% del soporte cae en el fundador y consume el margen. Ejecutar antes de vender los primeros 20 negocios. Ver detalle en sección 4 | 🟠 Alta | Abierta | Detectada 2026-10-08 · pre-venta |
+| D-60 | **Vista previa del dashboard en la landing pública.** Mostrar el dashboard del dueño del negocio en la landing principal (D-56): (a) sección dedicada con preview visual; o (b) modal/popup al hacer clic en "Para Negocios". Opciones técnicas: screenshot estático de alta calidad, video loop de 10-15 seg, o iframe con datos demo. Recomendado empezar con screenshot o video; evitar iframe por mantenimiento. Objetivo: "show, don't tell" para conversión. **Depende de D-56 + D-57.** Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 · post-D-57 |
+| D-61 | **Redes sociales + videos de onboarding (post-venta).** (a) **Reservar handles** `@citasrapidas` en Instagram, TikTok, X aunque no se usen todavía (evita que terceros los tomen); (b) **Contenido post-venta:** videos cortos de onboarding para el dueño del negocio, tips y casos de uso, testimonios de primeros clientes. **Postergable:** primero vender, después hacer contenido. Evaluar después de los primeros clientes con casos reales. Ver detalle en sección 4 | 🟢 Baja | Abierta | Detectada 2026-10-08 · post-venta |
 
 ---
 
-## 4. Detalle de deudas Críticas, Altas y Medias
+## 4. Detalle de deudas Críticas, Altas, Medias y Bajas
 
 > Incluye resueltas recientes con contexto histórico (D-39, D-53, D-54) y las abiertas.
 
@@ -327,6 +331,72 @@ Reemplazar `app/page.tsx` siguiendo la **estructura** del mockup que el usuario 
 **Estimado:** 2 sesiones con Claude Pro
 **Dependencia:** ninguna (puede hacerse antes de D-57)
 
+**D-59 — Centro de Ayuda (Ayuda + Guías + Soporte).**
+
+**Contexto:**
+Con precio bajo + política de "precio fundador" para los primeros 20 clientes, 
+el soporte humano se convierte en el mayor riesgo de margen. Sin autoservicio, 
+cada consulta básica consume tiempo del fundador que no se recupera. Con 20 
+clientes × ~3 consultas/semana × ~5 min cada una = ~5 horas/semana solo en 
+soporte. Eso mata el margen con precio bajo.
+
+**Modelo de embudo escalonado (referencia: Facebook, Google, Shopify):**
+
+```
+┌──────────────────────────────────────┐
+│ Nivel 1: Preguntas frecuentes (FAQ)  │  ← ~80% de casos resueltos
+│ Búsqueda + respuestas cortas +       │
+│ videos de 30-60 seg                  │
+├──────────────────────────────────────┤
+│ Nivel 2: Guías paso a paso            │  ← ~15% de casos
+│ Documentación navegable con capturas │
+├──────────────────────────────────────┤
+│ Nivel 3: Contactar soporte            │  ← ~5% de casos
+│ WhatsApp con horario comercial        │
+└──────────────────────────────────────┘
+```
+
+**Objetivo:**
+
+**Parte A — Preguntas frecuentes (Ayuda):**
+- Búsqueda por palabra clave
+- Respuestas cortas + videos de 30-60 seg
+- Ejemplos: "¿Cómo cambio mi horario?", "¿Cómo agrego un servicio?", 
+  "¿Mis clientes pueden cancelar?", "¿Cómo funciona el recordatorio de 
+  WhatsApp?", "¿Qué pasa si no pago un mes?", "¿Puedo exportar mis datos?"
+- Arranque: 10 preguntas más probables; ampliar con feedback real
+
+**Parte B — Guías paso a paso:**
+- Documentación navegable para el dueño (NO técnica)
+- Secciones: Configuración inicial, Agenda, Clientes, Servicios y 
+  profesionales, Reportes básicos
+- Capturas de pantalla actualizadas
+- Formato: web navegable + guía descargable PDF corta
+
+**Parte C — Contactar soporte:**
+- Botón "No encontré respuesta → Contactar soporte" desde el FAQ
+- Canal único: WhatsApp dedicado con horario comercial (L-V 9am-6pm Colombia)
+- Respuestas rápidas predefinidas (plantillas WhatsApp Business)
+- Derivación a FAQ cuando la consulta es respondible por autoservicio
+- **NO ofrecer 24/7.** No escala con precio bajo.
+
+**Ubicación en el producto:**
+- Botón `? Ayuda` en el dashboard del negocio (esquina superior derecha)
+- Página `/ayuda` accesible también desde el footer público
+
+**Riesgos:**
+- Documentación desactualizada → mantener tan cerca del producto que actualizar 
+  sea trivial (revisar en cada release)
+- FAQ vacío al principio → arrancar con las 10 preguntas más probables
+- Soporte fuera de horario → dejar claro en footer + bienvenida
+
+**Estimado:** 2 sesiones
+- Sesión 1: FAQ + Guías (parte A + B)
+- Sesión 2: Canal + plantillas + proceso (parte C)
+
+**Dependencia:** D-56 (landing debe existir para agregar sección de FAQ)
+**Cuándo ejecutar:** antes de vender los primeros 20 negocios
+
 ### 🟡 Medias
 
 **D-46 — Wompi en sandbox.** Confirmar cada punto contra la documentación 
@@ -418,6 +488,145 @@ Aplicar el design system resultante de D-56 al resto del software:
 **Estimado:** 3–4 sesiones con Claude Pro
 **Dependencia:** D-56 mergeada (define el design system)
 
+**D-58 — Theming por negocio + personalización acotada + branding obligatorio.**
+
+**Contexto:**
+La plataforma ya tiene theming mínimo (`negocio.colorPrimario`, `negocio.logoUrl`, 
+`negocio.tipoNegocio`, `NICHO_LABELS`). Se extiende a un sistema profesional de 
+presets + personalización incluido en el plan único de suscripción.
+
+**Modelo comercial (decisión del usuario):**
+- **Plan único de suscripción** (sin tiers).
+- **Theming incluido** en el plan base (no add-on).
+- **Sin feature gating** por tier.
+- **WhatsApp como costo externo:** el dueño paga su consumo directo a Meta.
+- **Precio bajo para penetración** de mercado (Colombia).
+- **Política "precio fundador"** para los primeros 20 negocios (documentar 
+  desde el día 1; después sube el precio para nuevos clientes).
+- **Branding obligatorio:** formato `[Nombre del Negocio]` + `powered by Citas 
+  Rápidas` en letras más pequeñas. Ubicación: frontend público del negocio 
+  (`app/(public)/c/[slug]/*`) — NO en el wizard de reserva donde el cliente 
+  final solo debe ver el negocio.
+- **Modelo actual: plan único.** Sin tiers por ahora.
+- **Futuro:** si el mercado lo justifica (después de 6-12 meses con 
+  clientes reales y casos documentados), se evalúa agregar un tier 
+  superior. Features candidatos: dominio propio, reportes avanzados, 
+  exportación de datos, múltiples sucursales. **No se promete ni se 
+  documenta hoy** para no comprometer al usuario con clientes actuales 
+  que podrían quejarse si luego se diferencia por tiers.
+
+**Objetivo técnico:**
+
+**Fase 1 — Presets automáticos por nicho (MVP):**
+- `lib/themes.ts` con 6 presets: barbería, uñas, spa, tatuajes, veterinaria, otro
+- Cada preset define: identidad visual curada (valores de preset + iconografía)
+- Aplicación vía CSS variables en `app/(public)/c/[slug]/layout.tsx`
+- El negocio hereda el preset por defecto de su `tipoNegocio`
+- Agregar `veterinaria` al enum `TipoNegocio` en `prisma/schema.prisma` 
+  (hoy tiene 5 valores: `barberia`, `unas`, `spa`, `tatuajes`, `otro`; también 
+  falta en `lib/nicho.ts`)
+
+**Fase 2 — UI de personalización:**
+- Ruta `app/(dashboard)/configuracion/apariencia/page.tsx`
+- Controles: elegir preset, ajustar variables dentro de valores validados, subir 
+  logo + hero
+- Preview en vivo (iframe o render condicional)
+- Branding obligatorio (no toggle)
+
+**Fase 3 — Branding + ajustes finales:**
+- Componente reutilizable de branding: `[Nombre Negocio] powered by Citas Rápidas`
+- Aplicado en `app/(public)/c/[slug]/page.tsx` (header y footer)
+- Ajustes por feedback real post primeros clientes
+
+**Alcance ACOTADO — explícitamente NO incluye:**
+- Diseño 100% custom por cliente
+- Layout variants (mismo layout para todos)
+- CSS libre o inyección de estilos
+- Tipografías arbitrarias (solo curadas)
+- Iconos personalizados (solo presets del nicho)
+- Dominio propio por negocio (no incluido; ver "Futuro" arriba)
+
+**Dependencia CRÍTICA:**
+- **D-56 primero** (landing define el design system de Citas Rápidas)
+- **D-57 después** (aplica ese design system al dashboard + superadmin)
+- **D-58 al final** (extiende el theming a presets por nicho)
+
+**Riesgos:**
+- Ancla de precio baja → mitigado con "precio fundador primeros 20"
+- Sin diferenciación futura → mitigado con features reservados (dominio, reportes)
+- Scope creep → límites explícitos en contrato + UI
+- Contenido inapropiado en imágenes → moderación + slots específicos
+- Mantenimiento N×M → limitar a 6 presets
+- Soporte se come el margen → mitigado con D-59
+
+**Cambios de schema requeridos:**
+- ⚠️ **Requiere migración Prisma.** El archivo `prisma/schema.prisma` está 
+  protegido (§13.7 CONSTITUTION) — cualquier cambio necesita justificación 
+  explícita del usuario. La migración sigue el flujo documentado en §6.1 
+  de DEUDAS.md (migrate diff + deploy, no migrate dev).
+
+**Estimado:** 2-3 sesiones
+
+---
+
+**D-60 — Vista previa del dashboard en la landing.**
+
+**Contexto:**
+La sección "Para Negocios" de la landing (D-56) es donde el dueño potencial 
+decide si comprar. Mostrar el producto en lugar de describirlo aumenta conversión.
+
+**Objetivo:**
+Mostrar el dashboard del dueño del negocio en la landing principal.
+
+**Opciones de implementación (decidir en el momento):**
+
+**Opción A — Screenshot estático:**
+- Imagen de alta calidad del dashboard rediseñado (D-57)
+- Pros: simple, sin mantenimiento, carga rápida
+- Contras: estático
+
+**Opción B — Video loop corto (10-15s):**
+- Muestra agenda + KPIs en movimiento
+- Pros: impactante, simple de mantener
+- Contras: peso del archivo, requiere grabación
+
+**Opción C — Iframe con datos demo:**
+- Iframe apuntando a demo real con datos ficticios
+- Pros: interactivo, impactante
+- Contras: mantenimiento alto (cada cambio del dashboard rompe el iframe)
+
+**Recomendación:** empezar con A o B, evitar C.
+
+**Ubicación:**
+- Sección dedicada dentro de la landing, o
+- Modal/popup al hacer clic en "Para Negocios"
+
+**Dependencia:** D-56 (landing) + D-57 (dashboard rediseñado)
+**Estimado:** 0.5-1 sesión
+
+### 🟢 Bajas
+
+**D-61 — Redes sociales + videos de onboarding (post-venta).**
+
+**Contexto:**
+No hay presencia en redes sociales ni videos de onboarding. No es urgente 
+para vender, pero ayuda a la conversión y reduce soporte.
+
+**Objetivo:**
+
+**Parte A — Reservar handles (bajo costo, hacer ahora):**
+- `@citasrapidas` en Instagram, TikTok, X (aunque no se usen todavía)
+- Evita que terceros los tomen
+
+**Parte B — Contenido (post-venta):**
+- Videos cortos de onboarding para el dueño del negocio
+- Tips y casos de uso
+- Testimonios de primeros clientes
+
+**Cuándo:** después de tener los primeros clientes contentos y casos reales.
+
+**Estimado:** variable, post-venta
+
 **D-54 (✅ Resuelta el 2026-10-08) — Auto-exposición del registro de deudas.** 
 Este archivo prohíbe escribir secretos (líneas 21-22) pero citaba credenciales 
 en texto claro:
@@ -455,6 +664,10 @@ reales siguen en `README.md` (D-53), en el historial de git y en la DB
 | Nueva (2026-10-08) | — | `D-55` (README desactualizado) |
 | Nueva (2026-10-08) | — | `D-56` (landing rediseñada + directorio) |
 | Nueva (2026-10-08) | — | `D-57` (mejoras visuales con ECC) |
+| Nueva (2026-10-08) | — | `D-58` (theming + branding por negocio) |
+| Nueva (2026-10-08) | — | `D-59` (Centro de Ayuda: FAQ + Guías + Soporte) |
+| Nueva (2026-10-08) | — | `D-60` (vista previa dashboard en landing) |
+| Nueva (2026-10-08) | — | `D-61` (redes sociales + videos) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -547,6 +760,7 @@ sensación de cobertura. Revisar y actualizar en la limpieza del CHANGELOG
 
 ## 7. Historial de este documento
 
+- **2026-10-08** — Añadidas **D-58** (theming por negocio + branding obligatorio), **D-59** (Centro de Ayuda: FAQ + Guías + Soporte), **D-60** (vista previa dashboard), **D-61** (redes sociales + videos). Total: 61 registros.
 - **2026-10-08** — Añadidas **D-56** (landing rediseñada + CTA directorio de negocios) y **D-57** (mejoras visuales integrales con Claude Pro + ECC). D-56 cierra D-26 cuando se implemente. Total: 57 registros.
 - **2026-10-08** — **D-53 resuelta** (Opción C-2): eliminada la sección 
   "Cuentas demo (seed)" del `README.md` y reemplazada por un hint de 2 líneas 
