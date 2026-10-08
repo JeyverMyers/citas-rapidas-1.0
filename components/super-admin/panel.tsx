@@ -3,6 +3,7 @@
 import { FormEvent, useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogClose, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { Badge } from "@/components/ui/badge";
@@ -38,7 +39,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
   const [tipoNegocio, setTipoNegocio] = useState<TipoNegocio>("barberia");
   const [adminEmail, setAdminEmail] = useState("");
   const [adminNombre, setAdminNombre] = useState("");
-  const [adminPassword, setAdminPassword] = useState("barberflow2026");
+  const [nuevaPassword, setNuevaPassword] = useState<string | null>(null);
   const [horarios, setHorarios] = useState<HorarioDia[]>(defaultHorarios);
   const [showHorarios, setShowHorarios] = useState(false);
 
@@ -55,7 +56,6 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
         estadoSuscripcion: "activa",
         adminEmail,
         adminNombre,
-        adminPassword,
         horarios,
       }),
     });
@@ -64,15 +64,16 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
       toast.error(data.error ?? "No se pudo crear");
       return;
     }
+    const data = (await res.json().catch(() => ({}))) as { adminPassword?: string };
     toast.success("Negocio creado");
     setNombre("");
     setSlug("");
     setTipoNegocio("barberia");
     setAdminEmail("");
     setAdminNombre("");
-    setAdminPassword("barberflow2026");
+    // El reload ocurre al cerrar el modal (ver onOpenChange): así la password se ve antes de recargar.
+    setNuevaPassword(data.adminPassword ?? null);
     setHorarios(defaultHorarios());
-    window.location.reload();
   }
 
   async function toggleEstado(row: NegocioRow) {
@@ -118,7 +119,6 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
         </Select>
         <Input placeholder="Admin nombre" value={adminNombre} onChange={(e) => setAdminNombre(e.target.value)} required />
         <Input placeholder="Admin email" value={adminEmail} onChange={(e) => setAdminEmail(e.target.value)} required />
-        <Input placeholder="Password" value={adminPassword} onChange={(e) => setAdminPassword(e.target.value)} required />
         <div className="md:col-span-2">
           <Button
             type="button"
@@ -171,6 +171,37 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
         </TableBody>
       </Table>
       </div>
+      <Dialog
+        open={nuevaPassword !== null}
+        onOpenChange={(o) => {
+          if (!o) {
+            // Fuente única del reload: cubre el botón, la X, click afuera y ESC.
+            window.location.reload();
+          }
+        }}
+      >
+        <DialogContent className="bg-[#161616] text-white">
+          <DialogHeader>
+            <DialogTitle>Contraseña del administrador</DialogTitle>
+          </DialogHeader>
+          <p className="text-sm text-white/60">
+            Copiala ahora y entregásela al negocio. No se vuelve a mostrar.
+          </p>
+          <code className="block break-all rounded-lg border border-white/10 bg-black/40 p-3 text-center text-base">
+            {nuevaPassword}
+          </code>
+          <Button
+            variant="gold"
+            type="button"
+            onClick={() => void navigator.clipboard.writeText(nuevaPassword ?? "")}
+          >
+            Copiar
+          </Button>
+          <DialogClose asChild>
+            <Button variant="outline" type="button">Ya la copié, cerrar</Button>
+          </DialogClose>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

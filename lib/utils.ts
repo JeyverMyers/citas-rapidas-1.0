@@ -1,3 +1,4 @@
+import { randomBytes } from "crypto";
 import { type ClassValue, clsx } from "clsx";
 import { twMerge } from "tailwind-merge";
 
@@ -41,6 +42,24 @@ export function formatHora12(hhmm: string): string {
 export function parseTimeToDate(hhmm: string): Date {
   const [h, m] = hhmm.split(":").map(Number);
   return minutesToTimeDate(h * 60 + m);
+}
+
+// Sin 0/O/1/l/I ni +/= : seguros para copiar/pegar a mano (D-40).
+const PASSWORD_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZabcdefghijkmnopqrstuvwxyz23456789";
+
+/** Password aleatoria de alta entropía (~95 bits a 16 chars). Longitud exacta garantizada. */
+export function generarPassword(length = 16): string {
+  const max = Math.floor(256 / PASSWORD_ALPHABET.length) * PASSWORD_ALPHABET.length;
+  let out = "";
+  while (out.length < length) {
+    const bytes = randomBytes(length - out.length);
+    for (const b of bytes) {
+      if (b >= max) continue; // descarta el resto: evita sesgo de módulo
+      out += PASSWORD_ALPHABET[b % PASSWORD_ALPHABET.length];
+      if (out.length === length) break;
+    }
+  }
+  return out;
 }
 
 export function whatsappLink(phone: string, message: string): string {

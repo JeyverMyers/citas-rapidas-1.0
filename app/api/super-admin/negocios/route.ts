@@ -5,7 +5,7 @@ import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { authOptions } from "@/lib/auth";
 import { superAdminNegocioSchema } from "@/lib/validations";
-import { parseTimeToDate } from "@/lib/utils";
+import { generarPassword, parseTimeToDate } from "@/lib/utils";
 
 async function requireSuper() {
   const session = await getServerSession(authOptions);
@@ -40,7 +40,8 @@ export async function POST(req: NextRequest) {
   if (slugEnUso) {
     return NextResponse.json({ error: "Slug ya en uso" }, { status: 409 });
   }
-  const password = await bcrypt.hash(parsed.data.adminPassword, 10);
+  const adminPassword = generarPassword();
+  const password = await bcrypt.hash(adminPassword, 10);
   try {
     const negocio = await prisma.negocio.create({
       data: {
@@ -69,7 +70,8 @@ export async function POST(req: NextRequest) {
         },
       },
     });
-    return NextResponse.json(negocio);
+    // La password en claro se devuelve UNA sola vez; lo único persistido es el hash.
+    return NextResponse.json({ negocio, adminPassword });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") {
       const target = Array.isArray(error.meta?.target)

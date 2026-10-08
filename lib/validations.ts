@@ -90,6 +90,7 @@ export const superAdminNegocioSchema = z.object({
   fechaVencimiento: z.string().optional(),
   adminEmail: z.string().email(),
   adminNombre: z.string().min(2),
-  adminPassword: z.string().min(8, "Mínimo 8 caracteres"),
+  // D-40: la genera el servidor. Solo se envía si el super admin define una manual.
+  adminPassword: z.string().min(8, "Mínimo 8 caracteres").optional(),
   horarios: horariosUpdateSchema,
 });
