@@ -1,0 +1,394 @@
+# DEUDAS.md — Registro único de deudas técnicas · Citas Rápidas
+
+> **Última actualización:** 2026-10-08
+> **Fuente única** de deudas. `CONSTITUTION.md` (§8) y `CHANGELOG.md` solo
+> citan IDs; el detalle vive aquí.
+
+---
+
+## 1. Cómo se usa
+
+- **Cada deuda tiene un ID inmutable `D-nn`.** Nunca se reutiliza, nunca se
+  renumera y nunca se borra. Los IDs nuevos se agregan al final.
+- **Numeración histórica:** los antiguos `#1`–`#31` equivalen a `D-01`–`D-31`
+  (mismo número). Ver la correspondencia completa en la sección 5.
+- **Al abrir una deuda:** agregar una fila nueva (siguiente ID libre) y, si
+  es Crítica/Alta/Media, una entrada en la sección 4.
+- **Al cerrarla:** cambiar su estado a `✅ Resuelta` y citar la fase o el
+  commit en la última columna. No borrar la fila.
+- **Un agente** debe leer, al iniciar sesión, solo las deudas **Críticas y
+  Altas abiertas** (resumen en la sección 2).
+- **Contraseñas y secretos:** nunca se escriben en este archivo ni en
+  ningún otro documento del repositorio.
+
+### Severidad
+
+| Nivel | Significado |
+|---|---|
+| 🔴 Crítica | Riesgo de seguridad real o de fuga de datos; resolver antes de seguir con pagos o producción |
+| 🟠 Alta | Bloquea el deploy, los pilotos o una fase próxima, o muestra información incorrecta a clientes |
+| 🟡 Media | Debe resolverse, pero no bloquea el siguiente hito |
+| 🟢 Baja | Pulido, DX o mejora futura |
+
+### Estados
+
+| Estado | Significado |
+|---|---|
+| Abierta | Pendiente |
+| ✅ Resuelta | Cerrada (con fase o commit) |
+| ⚪ Obsoleta | Dejó de aplicar |
+| ⚪ Absorbida | Pasó a formar parte de otro ID |
+| 📝 Nota | No es una deuda; es una nota de proceso vigente |
+
+---
+
+## 2. Resumen (al 2026-10-08)
+
+| Severidad | Abiertas | IDs |
+|---|---|---|
+| 🔴 Crítica | 3 | D-39, D-40, D-41 |
+| 🟠 Alta | 11 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52** |
+| 🟡 Media | 7 | D-03, D-08, D-25, D-46, D-49, D-50, D-51 |
+| 🟢 Baja | 20 | 20 deudas (ver tabla) |
+
+**Total:** 52 registros · 41 abiertas · 8 resueltas ·
+3 obsoletas, absorbidas o notas.
+
+**Camino crítico hacia producción:** resolver D-39/D-40/D-41 → D-52 (Supabase) 
+→ D-24/D-34/D-35/D-48 (absorben) → D-42/D-44/D-45 (Fase 4) → 
+Wompi (Fase 7.2–7.6) → Deploy.
+
+---
+
+## 3. Tabla de deudas
+
+| ID | Deuda | Severidad | Estado | Fase/Commit |
+|---|---|---|---|---|
+| D-01 | Slots solapados por `STEP_MIN=15` (9:00 y 9:15). El `@@unique` no cubre 540 vs 555; el guard real es `POST /api/citas` con `getBusyIntervals`. Queda la carrera entre GET slots y POST | 🟠 Alta | Abierta | Fase 3 → Fase 4 (locks) |
+| D-02 | `extractErrorMessage` es local al wizard (`booking-wizard.tsx`); moverla a `lib/utils.ts` | 🟢 Baja | Abierta | Fase 3 |
+| D-03 | Bug B: 6 endpoints devuelven `parsed.error.flatten()` como objeto y `panel.tsx` / `profesionales-crud.tsx` lo renderizan como React child | 🟡 Media | Abierta | Fase 1 / Fase 3 |
+| D-04 | Nota de Fase 1 sobre horario fijo 9–19 en el refine de Zod | — | ⚪ Obsoleta | Eliminada en 3.4c; dinámica en 3.4d |
+| D-05 | `Horario` sin `createdAt`: el `orderBy id` de `getHorarioEfectivo()` es un desempate no cronológico | 🟢 Baja | Abierta | Fase 3 |
+| D-06 | `computeFreeSlots` no recibe `negocioId` → 1 query extra por llamada | 🟢 Baja | Abierta | Fase 3 |
+| D-07 | Slug `Zebulum-Barber` con mayúsculas; no cumple `^[a-z0-9-]+$`. Revisar enlaces externos/QR antes de normalizar | 🟢 Baja | Abierta | Fase 3 |
+| D-08 | Seed desalineado con la DB real (crea "El Vikingo" y `super@barberflow.com`; la real es Zebulum y `owner@barberflow.com`). No se ha ejecutado. **Además:** el seed crea usuarios con contraseñas fijas; **no debe ejecutarse en producción** | 🟡 Media | Abierta | Fase 3 / 6.5 / 6.7.1 |
+| D-09 | Futuro: reemplazar `deleteMany+createMany` de `api/horarios` por índice funcional + upsert (resuelto por D-52 al pasar a PostgreSQL) | 🟢 Baja | Abierta | Fase 3 (backlog) → absorbible por D-52 |
+| D-10 | Warning "Dynamic server usage" en `/api/clientes`: falta `export const dynamic = 'force-dynamic'` | 🟢 Baja | Abierta | Fase 3 |
+| D-11 | Caché obsoleta en `/configuracion` pese a Ctrl+Shift+R (incógnito OK). Re-verificar tras el fix del SW (D-19) | 🟢 Baja | Abierta | Fase 3 |
+| D-12 | Landing `/c/[slug]` muestra horarios hardcoded 09:00–19:00; debe usar `getHorarioEfectivo()` | 🟠 Alta | Abierta | Detectada en 3.7a |
+| D-13 | Minutos no múltiplos de 30 (ej. 22:15) insertados por SQL dejan el `SelectValue` vacío | 🟢 Baja | Abierta | Fase 3 |
+| D-14 | Rango del Select de horarios limitado a múltiplos de 30 min (48 opciones). Relacionada con D-13 | 🟢 Baja | Abierta | Fase 3 |
+| D-15 | Upload local (`public/uploads/`) no persiste en serverless/contenedores. Migrar a storage externo (Cloudinary, R2 o S3) | 🟠 Alta | Abierta | Fase 3 → antes de Fase 8 |
+| D-16 | Archivos de logo/foto reemplazados no se borran (acumulación) | 🟢 Baja | Abierta | Fase 3 |
+| D-17 | Service Worker con versión manual (`CACHE_NAME`); bump manual al cambiar assets críticos | 🟢 Baja | Abierta | Fase 5 |
+| D-18 | Offline fallback solo sirve `/` cacheada; falta página `/offline` | 🟢 Baja | Abierta | Fase 5 |
+| D-19 | Service Worker rompe `.next` en dev tras cada build | — | ✅ Resuelta | 6.8.3 (SW solo en producción) |
+| D-20 | Marca "BarberFlow" / "para barberías" en home y metadata raíz | — | ✅ Resuelta | 6.6.1 |
+| D-21 | Copy inconsistente en el resumen del wizard: "Profesional" vs "Cualquiera disponible" (`booking-wizard.tsx:429`) | 🟢 Baja | Abierta | Fase 6.4 |
+| D-22 | Enum `Rol` con claves `admin_barberia` / `barbero` desalineado con el schema | — | ✅ Resuelta | 6.5 |
+| D-23 | Fila duplicada de `20260922235259_fase3_1_horario_default_barberia` en `_prisma_migrations` (una con `finished_at` NULL). Obsoleta si D-52 se ejecuta (nueva DB limpia) | 🟢 Baja | Abierta | Fase 3.1 → absorbible por D-52 |
+| D-24 | `migrate dev` falla con P3006: el historial no se puede reproducir desde cero (`20260925_fase6_1_rename`, errno 150 en `_profesionaltoservicio`). **Reclasificada: bloquea el deploy.** Solución definitiva en D-52 (nuevo baseline PostgreSQL) | 🟠 Alta | Abierta | Fase 6.1 → absorber por D-52 |
+| D-25 | DDL no transaccional en MariaDB: `migrate deploy` puede dejar `finished_at = NULL`; ninguna migración es re-ejecutable (sin `IF NOT EXISTS`). Obsoleta si D-52 se ejecuta | 🟡 Media | Abierta | Fase 6.6.2a → absorbible por D-52 |
+| D-26 | CTA "Ver demo" en `app/page.tsx:17` hardcodea `/c/Zebulum-Barber` | 🟢 Baja | Abierta | Fase 6.6 |
+| D-27 | Nota de proceso: al grepear la marca, las keys de `TipoNegocio` y `NICHO_LABELS` contienen "barberia" a propósito; el scope de búsqueda debe cubrir todo `app/` y `components/` | — | 📝 Nota | 6.7.1 (vigente) |
+| D-28 | Sidebar con `w-64` hardcodeado causaba desborde horizontal en mobile | — | ✅ Resuelta | 6.8.1 |
+| D-29 | `app/api/citas/[id]`: la hipótesis original (fuga por orden de autenticación) se descartó; el problema real era un filtro de tenant *fail-open*. Seguimiento: D-49 | — | ✅ Resuelta | 6.8.4 · `edc72ee` (reclasificada) |
+| D-30 | Nav mobile apilado (~500 px) en el dashboard | — | ✅ Resuelta | 6.8.2 (drawer) |
+| D-31 | Accesibilidad del `Sidebar`: faltan `aria-label`, `aria-current` y gestión de foco en el drawer | 🟢 Baja | Abierta | 6.8.2 |
+| D-32 | `Horario`: un solo turno por día y profesional (`@@unique`); la pausa de almuerzo requiere refactor | 🟢 Baja | Abierta | Fase 2 |
+| D-33 | `Usuario.email` es `@unique` global; no se puede reutilizar entre negocios | 🟢 Baja | Abierta | Fase 2 |
+| D-34 | Case sensitivity: tablas antiguas en minúsculas y nuevas en PascalCase; funciona en Windows, puede romper en Linux. **Obsoleta si D-52 se ejecuta** (PostgreSQL no distingue) | 🟠 Alta | Abierta | Fase 2 → absorber por D-52 |
+| D-35 | Bloque idempotente de `slotKey` usa `ADD COLUMN IF NOT EXISTS` (válido en MariaDB 10.4, no en MySQL 8). Obsoleta con D-52 | 🟢 Baja | Abierta | Fase 2 → absorbible por D-52 |
+| D-36 | Migración no reproducible en DB fresca (resuelta con el baseline `0_init`; reabierta como D-24) | — | ✅ Resuelta | 2026-09-22 (Fase 2) |
+| D-37 | Test IDOR del Fix 1 (DELETE servicios) con un 2º tenant | — | ⚪ Absorbida | Fase 1 → D-42 |
+| D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
+| D-39 | **CONFIRMADO 2026-10-07.** Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`): bloque completo con título "Credenciales de demo", usuario `admin@vikingo.com`, usuario `super@barberflow.com` y password de 6 caracteres. La password mostrada no funciona en la DB actual (bcrypt), pero sí en un `seed.ts` nuevo. Sigue siendo grave: expone el correo del super admin | 🔴 Crítica | Abierta | Detectada en 6.7.1 · Confirmada 2026-10-07 |
+| D-40 | **CONFIRMADO 2026-10-07.** Password por defecto (`barberflow2026`, 13 chars) prellenada 2 veces en `components/super-admin/panel.tsx:41,73`. Cada negocio nuevo nace con una clave conocida | 🔴 Crítica | Abierta | Fase 1 (Fix 4.1) / 6.7.1 · Confirmada 2026-10-07 |
+| D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (`admin@zebulum.com` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). `super@barberflow.com` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: `admin@zebulum.com`, `super@barberflow.com`, `admin@vikingo.com` + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
+| D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
+| D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
+| D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | Abierta | Fase 7.4 |
+| D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | Abierta | Fase 4 (saltada) |
+| D-46 | Checklist de seguridad Wompi en sandbox. Incluye: checkout con firma de integridad en el servidor; webhook validado con checksum y respondido rápido; idempotencia por referencia única; re-consulta de la transacción; manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING; decidir cobro manual vs automático; período de gracia; probar en sandbox antes de producción. **Sub-tarea:** eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env` y `.env.example` cuando Fase 7.2 implemente el checkout firmado | 🟡 Media | Abierta | Fase 7.2–7.6 |
+| D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada) | 🟠 Alta | Abierta | Antes de abrir al público (Fase 8) |
+| D-48 | Baseline de migraciones nuevo para un deploy limpio en Linux (ver D-24, D-34, D-35). **Se ejecuta como parte de D-52** (baseline PostgreSQL) | 🟠 Alta | Abierta | Antes de Fase 8 → absorberse en D-52 |
+| D-49 | Defensa en profundidad: `update`/`delete` por `id` sin `negocioId` en el `where` (seguimiento de D-29). Nota: `updateMany` puede romper `include`; validar `negocioId` antes del `update` como alternativa | 🟡 Media | Abierta | 6.8.4 |
+| D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
+| D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | 🟡 Media | Abierta | Propuesta del auditor · absorber por D-52 |
+| **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | Abierta | Pre-Fase 8 (Fase 8.5) |
+
+---
+
+## 4. Detalle de deudas Críticas, Altas y Medias abiertas
+
+### 🔴 Críticas
+
+**D-39 — Credenciales demo en el login.** `app/login/page.tsx:105-110` 
+muestra un bloque completo con título "Credenciales de demo" que expone 
+`admin@vikingo.com` y `super@barberflow.com` con una password de 6 
+caracteres. *Solución:* eliminar las líneas 104–110 completas (comentario 
++ contenedor + 2 `<p>`). La password mostrada no funciona en la DB actual 
+(bcrypt), pero sí en un `seed.ts` nuevo. *Nota:* eliminar el bloque no 
+revoca la credencial del historial de git; D-41 es el remedio real.
+
+**D-40 — Password por defecto en el panel.** El formulario de alta de 
+negocios nace con una contraseña conocida y compartida 
+(`components/super-admin/panel.tsx:41,73`, 13 caracteres). *Solución:* 
+generar una contraseña aleatoria por negocio, mostrarla una sola vez y 
+exigir cambio en el primer login. Revisar también `prisma/seed.ts` (D-08).
+
+**D-41 — Password documentada en el CHANGELOG.** La cuenta admin de 
+Zebulum (`admin@zebulum.com`) tiene una contraseña débil escrita en el 
+CHANGELOG (commit `516f9df`) y repetida en el seed. Aunque se edite el 
+archivo, **seguirá en el historial de git**: la solución real es **rotar 
+la contraseña en la DB**; retirarla de los documentos es complementario. 
+Además, `super@barberflow.com` tiene un password desconocido: resetearlo 
+o eliminarlo antes de producción. Verificar que el repo sea privado. 
+**Cuentas a rotar:** `admin@zebulum.com`, `super@barberflow.com`, 
+`admin@vikingo.com` + las que cree `seed.ts`.
+
+### 🟠 Altas
+
+**D-01 — Carrera en la reserva.** El guard actual recalcula colisiones en 
+el POST, pero dos POST simultáneos pueden pasar ambos el chequeo. 
+*Solución:* transacción con bloqueo (por ejemplo `SELECT … FOR UPDATE` 
+sobre el profesional) en la Fase 4. **PostgreSQL** permite mejor 
+implementación con `SELECT ... FOR UPDATE` + isolation level (mejora con 
+D-52).
+
+**D-12 — Landing con horarios hardcoded.** Muestra datos falsos a 
+clientes reales. Arreglar antes de cualquier piloto.
+
+**D-15 — Uploads en disco local.** No sobreviven a un redeploy ni a 
+serverless. Migrar a storage externo antes de la Fase 8. **Supabase ofrece 
+Storage**; evaluar como alternativa a Cloudinary/R2/S3 junto con D-52.
+
+**D-24 / D-34 / D-35 / D-48 — Migraciones y deploy (absorberse en D-52).** 
+La DB de producción se crea desde cero en Linux, y hoy `migrate deploy` 
+falla en una base vacía (`20260925_fase6_1_rename`) y las mayúsculas de 
+tablas no se han probado en Linux. *Solución definitiva:* migrar a 
+PostgreSQL en Supabase (D-52) y generar un nuevo baseline.
+
+**D-42 — Sin tests con un 2º tenant.** El aislamiento multi-tenant solo se 
+ha verificado leyendo código. *Solución:* crear un tenant B en una DB de 
+pruebas y escribir pruebas de acceso cruzado por endpoint sensible.
+
+**D-44 — `requireSession()` y el estado en DB.** Verificar si relee 
+`usuario.activo`, `negocio.activo` y la suscripción desde la DB; si solo 
+confía en el JWT, un negocio suspendido sigue operando hasta que el token 
+expire. **Bloquea la Fase 7.4.**
+
+**D-45 — Rate limiting.** Login, reservas públicas y tracking sin límite. 
+En serverless, el límite en memoria no sirve: usar Redis o la DB. 
+**Supabase** tiene rate limiting nativo que puede simplificar esto.
+
+**D-47 — Ley 1581 (datos personales).** Casilla de consentimiento en el 
+wizard, política de tratamiento de datos y términos para los negocios (el 
+negocio es responsable de los datos de sus clientes; la plataforma actúa 
+como encargada). No es asesoría legal: revisar con un profesional.
+
+**D-52 — Migración a Supabase/PostgreSQL.** 
+
+**Motivación:** La base de datos local MariaDB (XAMPP) impide un 
+despliegue limpio y presenta problemas de compatibilidad (case-sensitivity 
+en Linux, `migrate dev` fallido). Migrar a PostgreSQL en Supabase resuelve 
+de forma definitiva las deudas **D-23, D-24, D-25, D-34, D-35, D-48, 
+D-51** y prepara el proyecto para producción en un entorno gestionado.
+
+**Arquitectura de la migración:**
+
+1. **Preparación:** Crear proyecto en Supabase (plan Free). Obtener 
+   `DATABASE_URL` (pooled, puerto 6543) y `DIRECT_URL` (directo, puerto 
+   5432). Backup fresco de MariaDB.
+
+2. **Adaptación del schema Prisma:**
+   - `provider = "postgresql"` en `datasource`
+   - Añadir `directUrl = env("DIRECT_URL")` para migraciones
+   - Revisar tipos: `@db.Text` → `String` (opcional), `@db.VarChar(191)` → 
+     `String` (opcional), `@db.Decimal(10,2)` se mantiene
+   - Añadir `@db.Timestamptz(3)` para fechas (mejor que `DateTime` puro)
+
+3. **Generación de nuevo baseline:**
+   ```
+   npx prisma migrate diff --from-empty --to-schema-datamodel prisma/schema.prisma \
+     --script --output prisma/migrations/0_init/migration.sql
+   npx prisma migrate resolve --applied 0_init
+   npx prisma migrate deploy
+   ```
+   Marcar todas las migraciones viejas como obsoletas en un branch 
+   separado.
+
+4. **Migración de datos:**
+   - La DB actual está prácticamente vacía (1 negocio: Zebulum-Barber)
+   - Re-crear el negocio con un seed limpio (sin credenciales fijas — 
+     ver D-08, D-41)
+   - No hace falta `pgloader` para producción
+
+5. **Ajustes de código:**
+   - `.env` y `.env.example`: reemplazar `DATABASE_URL` con las URLs de 
+     Supabase
+   - Nuevo flujo de migraciones (ver sección 6)
+   - Documentar que RLS de Supabase NO aplica a Prisma (conecta como 
+     `postgres`): el aislamiento multi-tenant debe seguir siendo a nivel 
+     de aplicación (§5 CONSTITUTION)
+
+**Riesgos:**
+- Fuga de datos durante la migración: mitigado (DB vacía)
+- Cambio de comportamiento de tipos: verificar con `tsc --noEmit`
+- Supabase Free tier: 500 MB de DB, 2 GB de transferencia/mes. Suficiente 
+  para piloto, upgradear al crecer
+
+**Dependencias:** Ninguna. Se ejecuta pre-Fase 8. Aprovecha que no hay 
+clientes reales.
+
+**Estimado:** 1 sesión (setup + migración) + 0.5 sesión (ajustes de código).
+
+### 🟡 Medias
+
+**D-46 — Wompi en sandbox.** Confirmar cada punto contra la documentación 
+vigente de Wompi:
+- Checkout con firma de integridad calculada en el servidor; monto y 
+  referencia salen del servidor, no del cliente.
+- El secreto de integridad ya está en el `.env` local; falta agregarlo al 
+  `.env.example` (el archivo existe en el repo).
+- Webhook: validar el checksum con el secreto de eventos y responder 
+  rápido.
+- Idempotencia: referencia única en `Pago`; el mismo evento dos veces no 
+  extiende la suscripción dos veces.
+- Re-consultar la transacción a la API de Wompi antes de activar o 
+  extender.
+- Manejar APPROVED, DECLINED, VOIDED, ERROR y PENDING.
+- Decidir cobro manual mensual vs. cobro automático (tokenización + cron).
+- Período de gracia y avisos antes de suspender.
+- **Eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL`** de `.env` y 
+  `.env.example` cuando Fase 7.2 implemente el checkout firmado (el link 
+  estático actual no protege el monto).
+
+**D-03 — Bug B.** Normalizar la forma del error (string o `fieldErrors`) 
+en los 6 endpoints y en los 2 componentes que lo renderizan.
+
+**D-08 — Seed.** Alinearlo con la DB real o generalizarlo, sin 
+credenciales fijas (ver D-41). **Además:** el seed no debe ejecutarse en 
+producción.
+
+**D-25 — Criterio ante `finished_at = NULL`.** Antes de elegir, verificar 
+con `SHOW COLUMNS` (o el equivalente del DDL): si el cambio **está 
+aplicado** → `migrate resolve --applied <nombre>`; solo si quedó a medias o 
+se revirtió a propósito → `resolve --rolled-back`. `resolve --applied` no 
+actualiza la fila fallida: inserta una nueva, y hay que limpiar las filas 
+sobrantes junto con D-23.
+
+**D-49 — Defensa en profundidad.** `update`/`delete` con `negocioId` en el 
+`where` (`updateMany`/`deleteMany`), como ya se hace en el borrado de 
+servicios. Nota: `updateMany` puede romper `include`; validar `negocioId` 
+antes del `update` como alternativa.
+
+**D-50 — Zona horaria.** Guardar en UTC y mostrar en America/Bogota; 
+verificar cómo se manejan hoy las fechas con la DB y las librerías. 
+**PostgreSQL** maneja `TIMESTAMPTZ` nativo (mejora con D-52).
+
+**D-51 — MariaDB 10.4.** Usar una versión con soporte en producción y 
+usuario de DB dedicado con privilegios mínimos. **Obsoleta con D-52.**
+
+---
+
+## 5. Correspondencia con la numeración histórica
+
+| Origen | Antes | Ahora |
+|---|---|---|
+| Lista acumulada (Fase 3, 5, 6.4, 6.6, 6.8) | `#1`–`#31` | `D-01`–`D-31` |
+| Fase 2 — deuda técnica documentada | 1, 2, 3, 4, 5 | `D-32`, `D-33`, `D-34`, `D-35`, `D-36` |
+| Fase 1 — `flatten()` devuelve objeto | (sin número) | `D-03` |
+| Fase 1 — test IDOR con 2º tenant | (sin número) | `D-37` → `D-42` |
+| Fase 1 — `panel.tsx` sin newline final | (sin número) | `D-38` |
+| Fase 1 — pre-check de email | (sin número) | cubierto por el `catch` de P2002; no es deuda |
+| Nueva (2026-10-08) | — | `D-52` (Supabase) |
+
+**Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
+Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
+(resuelto en 6.8.1) y el Service Worker es `#19` (`D-19`).
+
+### ⚠️ Incompatibilidad con la CONSTITUTION.md anterior
+
+La CONSTITUTION.md anterior listaba:
+- `#28` = Service Worker
+- `#31` = A11y Sidebar
+
+Al reconstruir la numeración desde el CHANGELOG, el orden real fue:
+- `D-19` = Service Worker (resuelta 6.8.3)
+- `D-28` = Sidebar w-64 (resuelta 6.8.1)
+- `D-31` = A11y Sidebar (abierta)
+
+Esta v2.2 de `DEUDAS.md` adopta la numeración verificada contra el 
+CHANGELOG. Al reemplazar `CONSTITUTION.md` §8, esa sección se elimina y 
+se delega a este documento, resolviendo la contradicción.
+
+---
+
+## 6. Notas operativas (no son deudas)
+
+### 6.1. Flujo de migraciones — ACTUAL (MariaDB, pre-D-52)
+
+Verificado el 2026-10-07 (Fase 7.1):
+
+1. Editar `prisma/schema.prisma`
+2. `npx prisma validate`
+3. Generar SQL:
+   ```
+   npx prisma migrate diff --from-schema-datasource prisma/schema.prisma 
+     --to-schema-datamodel prisma/schema.prisma --script 
+     --output <folder>/migration.sql
+   ```
+4. **Verificar bytes del SQL**: los primeros 10 deben ser `45,45,32,68,...` 
+   (`-- DropFor`). Si empiezan con `239,187,191` (BOM UTF-8) o `0,x,0` 
+   (UTF-16) → el archivo está roto.
+5. `npx prisma migrate deploy`
+6. `npx prisma migrate status` (debe decir "up to date")
+7. `npx prisma generate`
+   - ⚠️ Si falla con `EPERM: rename query_engine-windows.dll.node` → 
+     `npm run dev` tiene el DLL en uso. Matar procesos node primero 
+     (`Stop-Process -Name node -Force`), luego generate, luego reiniciar dev.
+8. `npx tsc --noEmit`
+
+### 6.2. Flujo de migraciones — POST D-52 (Supabase/PostgreSQL)
+
+Una vez migrado a Supabase:
+
+1. `npx prisma migrate dev --name <nombre>` — **vuelve a funcionar** porque 
+   PostgreSQL no tiene el problema de shadow DB de MariaDB
+2. `npx prisma generate`
+3. `npx tsc --noEmit`
+4. Commit atómico
+
+**Notas específicas de Supabase:**
+- Usar `DIRECT_URL` (puerto 5432) para migraciones, no el pooled 
+  (`DATABASE_URL`, puerto 6543)
+- Aplicación en runtime usa el pooled para conexiones eficientes
+- Prisma bypasea RLS (conecta como `postgres`): el aislamiento 
+  multi-tenant sigue siendo responsabilidad de la app
+- Supabase Studio permite ver tablas, ejecutar queries, gestionar usuarios
+
+### 6.3. Otros aprendizajes
+
+- **`npx prisma migrate dev` falla con P3006** en MariaDB (shadow DB). 
+  Usar el flujo 6.1. **Deja de ser problema tras D-52.**
+- **PowerShell 5.1** redirige `>` con BOM UTF-8 → Prisma falla con P3015. 
+  Usar siempre el flag `--output` de Prisma.
+- **PowerShell 5.1 y `curl`:** el JSON inline pierde las comillas y produce 
+  500 falsos; usar `--data-binary @archivo`.
+- **Baseline y DB fresca:** error P3005 ("schema not empty") se resuelve con 
+  `migrate diff --from-empty …` → `migrate resolve --applied "0_init"` → 
+  `migrate deploy` (lección de la Fase 2).
+- **Git commits duplicados:** si un agente commitea 2 veces con el mismo 
+  mensaje, consolidar con `git reset --soft HEAD~2` + commit único. 
+  `--soft` no pierde trabajo (lección de Fase 7.1).
+
+---
+
+## 7. Historial de este documento
+
+- **2026-10-08** — Añadida **D-52** (Migración a Supabase/PostgreSQL). 
+  D-52 absorbe D-23, D-24, D-25, D-34, D-35, D-48 y D-51. Total: 52 
+  registros.
+- **2026-10-07** — Creación del registro: 51 IDs (`D-01`–`D-51`). 
+  D-39, D-40 y D-41 confirmadas contra el código real.
