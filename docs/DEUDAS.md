@@ -46,15 +46,19 @@
 
 | Severidad | Abiertas | IDs |
 |---|---|---|
-| 🔴 Crítica | 3 | D-39, D-40, D-41 |
+| 🔴 Crítica | 4 | D-39*, D-40, D-41, D-53 |
 | 🟠 Alta | 11 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52** |
 | 🟡 Media | 7 | D-03, D-08, D-25, D-46, D-49, D-50, D-51 |
 | 🟢 Baja | 20 | 20 deudas (ver tabla) |
 
-**Total:** 52 registros · 41 abiertas · 8 resueltas ·
+**Total:** 53 registros · 41 abiertas · 9 resueltas ·
 3 obsoletas, absorbidas o notas.
 
-**Camino crítico hacia producción:** resolver D-39/D-40/D-41 → D-52 (Supabase) 
+\* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
+pero la credencial **sigue expuesta**: en el historial de git y en 
+`README.md:26-30` (→ D-53). El conteo real de exposición no baja. Ver D-41.
+
+**Camino crítico hacia producción:** resolver D-39/D-40/D-41/D-53 → D-52 (Supabase) 
 → D-24/D-34/D-35/D-48 (absorben) → D-42/D-44/D-45 (Fase 4) → 
 Wompi (Fase 7.2–7.6) → Deploy.
 
@@ -102,7 +106,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-36 | Migración no reproducible en DB fresca (resuelta con el baseline `0_init`; reabierta como D-24) | — | ✅ Resuelta | 2026-09-22 (Fase 2) |
 | D-37 | Test IDOR del Fix 1 (DELETE servicios) con un 2º tenant | — | ⚪ Absorbida | Fase 1 → D-42 |
 | D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
-| D-39 | **CONFIRMADO 2026-10-07.** Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`): bloque completo con título "Credenciales de demo", usuario `admin@vikingo.com`, usuario `super@barberflow.com` y password de 6 caracteres. La password mostrada no funciona en la DB actual (bcrypt), pero sí en un `seed.ts` nuevo. Sigue siendo grave: expone el correo del super admin | 🔴 Crítica | Abierta | Detectada en 6.7.1 · Confirmada 2026-10-07 |
+| D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con `admin@vikingo.com` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
 | D-40 | **CONFIRMADO 2026-10-07.** Password por defecto (`barberflow2026`, 13 chars) prellenada 2 veces en `components/super-admin/panel.tsx:41,73`. Cada negocio nuevo nace con una clave conocida | 🔴 Crítica | Abierta | Fase 1 (Fix 4.1) / 6.7.1 · Confirmada 2026-10-07 |
 | D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (`admin@zebulum.com` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). `super@barberflow.com` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: `admin@zebulum.com`, `super@barberflow.com`, `admin@vikingo.com` + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
@@ -116,6 +120,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
 | D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | 🟡 Media | Abierta | Propuesta del auditor · absorber por D-52 |
 | **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | Abierta | Pre-Fase 8 (Fase 8.5) |
+| D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"): `admin@vikingo.com` y `super@barberflow.com` con la misma password de 6 caracteres, más el slug `el-vikingo`. Es la misma exposición que D-39 tenía en el login, en un archivo que es lo primero que lee un tercero en el repo | 🔴 Crítica | Abierta | Detectada 2026-10-08 |
 
 ---
 
@@ -123,13 +128,24 @@ Wompi (Fase 7.2–7.6) → Deploy.
 
 ### 🔴 Críticas
 
-**D-39 — Credenciales demo en el login.** `app/login/page.tsx:105-110` 
-muestra un bloque completo con título "Credenciales de demo" que expone 
-`admin@vikingo.com` y `super@barberflow.com` con una password de 6 
-caracteres. *Solución:* eliminar las líneas 104–110 completas (comentario 
-+ contenedor + 2 `<p>`). La password mostrada no funciona en la DB actual 
-(bcrypt), pero sí en un `seed.ts` nuevo. *Nota:* eliminar el bloque no 
-revoca la credencial del historial de git; D-41 es el remedio real.
+**D-53 — Credenciales demo en el README.** `README.md:26-30`, sección 
+"Cuentas demo (seed)", expone `admin@vikingo.com` y `super@barberflow.com` 
+con una password de 6 caracteres `[REDACTED]`, más el slug `el-vikingo`. Es 
+la misma exposición que D-39 tenía en el login, en un archivo que cualquiera 
+lee al abrir el repo. *Solución:* eliminar la sección de credenciales (dejar 
+solo la URL del tenant demo, o reemplazarla por una referencia a 
+`.env.example`). *Nota:* editar el README no borra el historial de git; el 
+remedio real es D-41 (rotar passwords en la DB).
+
+**D-39 (✅ Resuelta el 2026-10-08 · `1847864`) — detalle del cierre.** Se 
+eliminó el bloque `app/login/page.tsx:105-110` (comentario `{/* Demo hint */}` 
++ `<div>` con las 2 credenciales) y se limpiaron los `useState` iniciales de 
+las líneas 13-14, que **prellenaban el formulario** con `admin@vikingo.com` y 
+la password. Ese prellenado **no estaba documentado en la deuda original** y 
+es la parte importante del cierre: el login ya no nace con credenciales 
+cargadas. Verificación: 0 coincidencias de 
+`super@`/`barberflow`/`vikingo`/`demo`/`123456` en el archivo. **La credencial 
+sigue en el historial de git → D-41 es el remedio real.** Ver también D-53.
 
 **D-40 — Password por defecto en el panel.** El formulario de alta de 
 negocios nace con una contraseña conocida y compartida 
@@ -303,6 +319,7 @@ usuario de DB dedicado con privilegios mínimos. **Obsoleta con D-52.**
 | Fase 1 — `panel.tsx` sin newline final | (sin número) | `D-38` |
 | Fase 1 — pre-check de email | (sin número) | cubierto por el `catch` de P2002; no es deuda |
 | Nueva (2026-10-08) | — | `D-52` (Supabase) |
+| Nueva (2026-10-08) | — | `D-53` (credenciales en README) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -383,10 +400,23 @@ Una vez migrado a Supabase:
   mensaje, consolidar con `git reset --soft HEAD~2` + commit único. 
   `--soft` no pierde trabajo (lección de Fase 7.1).
 
+### 6.4. Nota — CHANGELOG.md:350 desactualizado
+
+Afirma que solo quedan 3 apariciones de `barberflow`, "las 3 intencionales 
+y protegidas", pero hoy son 12+ (7 en `app/login/page.tsx`, 2 en 
+`README.md`, 2 en `prisma/seed.ts`, 1 en `CHANGELOG.md`). Da falsa 
+sensación de cobertura. Revisar y actualizar en la limpieza del CHANGELOG 
+(ver `docs/CHANGELOG-PLAN.md`).
+
 ---
 
 ## 7. Historial de este documento
 
+- **2026-10-08** — **D-39 resuelta** en la UI: eliminado el bloque 
+  `app/login/page.tsx:105-110` + limpiados los `useState` prellenados 
+  (líneas 13-14, hallazgo no documentado en la deuda original). Añadida 
+  **D-53** (mismas credenciales en `README.md:26-30`). Nueva nota 6.4 sobre 
+  `CHANGELOG.md:350` desactualizado. Total: 53 registros.
 - **2026-10-08** — Añadida **D-52** (Migración a Supabase/PostgreSQL). 
   D-52 absorbe D-23, D-24, D-25, D-34, D-35, D-48 y D-51. Total: 52 
   registros.
