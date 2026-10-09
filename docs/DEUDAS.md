@@ -108,7 +108,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
 | D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con el correo del admin demo `[REDACTED]` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
 | D-40 | **RESUELTA (2026-10-08).** Eliminado el `useState` con la password conocida y el input manual del panel super-admin; el backend ahora genera password aleatoria de 16 caracteres con `generarPassword()` y la devuelve una sola vez para mostrarla en modal. Negocios ya creados mantienen password vieja (cubierto por D-41) | 🔴 Crítica | ✅ Resuelta | `ad5a334` · 2026-10-08 |
-| D-41 | **RESUELTA (2026-10-08).** Rotadas las passwords de las **2 cuentas reales** de la DB (`owner@barberflow.com`, `admin@zebulum.com`). **Corrección de alcance:** las cuentas fantasma `super@barberflow.com` (D-39) y `admin@vikingo.com` (D-53) **no existen en la DB**, no se rotaron. **Nota:** el "login fallido tras rotar" fue causado por el **autofill del navegador** (ver §6.5), no por los hashes | 🔴 Crítica | ✅ Resuelta | `[hash nuevo]` · 2026-10-08 |
+| D-41 | **RESUELTA (2026-10-08).** Rotadas las passwords de las **2 cuentas reales** de la DB (`owner@barberflow.com`, `admin@zebulum.com`). **Corrección de alcance:** las cuentas fantasma `super@barberflow.com` (D-39) y `admin@vikingo.com` (D-53) **no existen en la DB**, no se rotaron. **Nota:** el "login fallido tras rotar" fue causado por el **autofill del navegador** (ver §6.5), no por los hashes | 🔴 Crítica | ✅ Resuelta | `eb0c01d` · 2026-10-08 |
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | Abierta | Fase 7.4 |
@@ -148,7 +148,7 @@ password conocida y el input manual de `components/super-admin/panel.tsx`. Ahora
 para cerrar limpio) y recarga la tabla al cerrar. **Negocios ya creados 
 conservan la password vieja → cubierto por D-41.**
 
-**D-41 — RESUELTA el 2026-10-08 (`[hash nuevo]`).** Rotación de passwords en la 
+**D-41 — RESUELTA el 2026-10-08 (`eb0c01d`).** Rotación de passwords en la 
 DB. Rotadas **solo las 2 cuentas reales**: `owner@barberflow.com` (super_admin) 
 y `admin@zebulum.com` (admin_negocio). Fantasmas `super@barberflow.com` y 
 `admin@vikingo.com` **no existen en la DB** (verificado). **Bug aparente durante 
