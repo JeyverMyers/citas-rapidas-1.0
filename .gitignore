@@ -33,3 +33,5 @@ force-password.mjs
 
 reset-users-d41.mjs
 passwords-d41-v2.txt
+
+set-dev-password.mjs
