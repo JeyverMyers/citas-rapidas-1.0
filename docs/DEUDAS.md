@@ -46,12 +46,12 @@
 
 | Severidad | Abiertas | IDs |
 |---|---|---|
-| 🔴 Crítica | 2 | D-40, D-41 |
+| 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 13 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52**, **D-56**, **D-59** |
-| 🟡 Media | 10 | D-03, D-08, D-25, D-46, D-49, D-50, D-51, **D-57**, **D-58**, **D-60** |
-| 🟢 Baja | 22 | 22 deudas (ver tabla) |
+| 🟡 Media | 11 | D-03, D-08, D-25, D-46, D-49, D-50, D-51, **D-57**, **D-58**, **D-60**, **D-63** |
+| 🟢 Baja | 23 | 23 deudas (ver tabla) |
 
-**Total:** 61 registros · 47 abiertas · 11 resueltas ·
+**Total:** 63 registros · 47 abiertas · 13 resueltas ·
 3 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -107,8 +107,8 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-37 | Test IDOR del Fix 1 (DELETE servicios) con un 2º tenant | — | ⚪ Absorbida | Fase 1 → D-42 |
 | D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
 | D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con el correo del admin demo `[REDACTED]` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
-| D-40 | **CONFIRMADO 2026-10-07.** Password por defecto del panel (`[REDACTED]`, 13 chars) prellenada 2 veces en `components/super-admin/panel.tsx:41,73`. Cada negocio nuevo nace con una clave conocida | 🔴 Crítica | Abierta | Fase 1 (Fix 4.1) / 6.7.1 · Confirmada 2026-10-07 |
-| D-41 | **CONFIRMADO 2026-10-07.** Password del admin de Zebulum (correo `[REDACTED]` / 9 dígitos) documentada en el CHANGELOG (commit `516f9df`). El correo del super admin `[REDACTED]` tiene password desconocido (verificado contra bcrypt). **Solución real:** rotar passwords en la DB; editar el CHANGELOG no borra el historial de git. Cuentas a rotar: las cuentas admin/super documentadas en D-08/D-39 (y la que expuso D-53, ya resuelta) + las del seed | 🔴 Crítica | Abierta | Fase 3 / 6.7.1 · Confirmada 2026-10-07 |
+| D-40 | **RESUELTA (2026-10-08).** Eliminado el `useState` con la password conocida y el input manual del panel super-admin; el backend ahora genera password aleatoria de 16 caracteres con `generarPassword()` y la devuelve una sola vez para mostrarla en modal. Negocios ya creados mantienen password vieja (cubierto por D-41) | 🔴 Crítica | ✅ Resuelta | `ad5a334` · 2026-10-08 |
+| D-41 | **RESUELTA (2026-10-08).** Rotadas las passwords de las **2 cuentas reales** de la DB (`owner@barberflow.com`, `admin@zebulum.com`). **Corrección de alcance:** las cuentas fantasma `super@barberflow.com` (D-39) y `admin@vikingo.com` (D-53) **no existen en la DB**, no se rotaron. **Nota:** el "login fallido tras rotar" fue causado por el **autofill del navegador** (ver §6.5), no por los hashes | 🔴 Crítica | ✅ Resuelta | `[hash nuevo]` · 2026-10-08 |
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | Abierta | Fase 7.4 |
@@ -129,6 +129,8 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-59 | **Centro de Ayuda (FAQ + Guías + Soporte).** Sistema de ayuda autoservicio escalonado en 3 niveles para el dueño del negocio: (a) **Preguntas frecuentes** — FAQ con búsqueda, respuestas cortas y videos de 30-60 seg; (b) **Guías paso a paso** — documentación navegable para configuración inicial, agenda, clientes, servicios, profesionales, reportes; (c) **Contactar soporte** — canal único (WhatsApp con horario comercial L-V 9am-6pm) al que solo llega el ~5% de consultas que FAQ y guías no resuelven. **Accesible desde el dashboard del negocio** (botón "? Ayuda"). **Crítico para escalar con precio bajo:** sin este sistema, el 100% del soporte cae en el fundador y consume el margen. Ejecutar antes de vender los primeros 20 negocios. Ver detalle en sección 4 | 🟠 Alta | Abierta | Detectada 2026-10-08 · pre-venta |
 | D-60 | **Vista previa del dashboard en la landing pública.** Mostrar el dashboard del dueño del negocio en la landing principal (D-56): (a) sección dedicada con preview visual; o (b) modal/popup al hacer clic en "Para Negocios". Opciones técnicas: screenshot estático de alta calidad, video loop de 10-15 seg, o iframe con datos demo. Recomendado empezar con screenshot o video; evitar iframe por mantenimiento. Objetivo: "show, don't tell" para conversión. **Depende de D-56 + D-57.** Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 · post-D-57 |
 | D-61 | **Redes sociales + videos de onboarding (post-venta).** (a) **Reservar handles** `@citasrapidas` en Instagram, TikTok, X aunque no se usen todavía (evita que terceros los tomen); (b) **Contenido post-venta:** videos cortos de onboarding para el dueño del negocio, tips y casos de uso, testimonios de primeros clientes. **Postergable:** primero vender, después hacer contenido. Evaluar después de los primeros clientes con casos reales. Ver detalle en sección 4 | 🟢 Baja | Abierta | Detectada 2026-10-08 · post-venta |
+| D-62 | **Drift schema↔DB en `Usuario.id`.** El schema declara `id String @id @default(uuid())` pero la DB real tiene IDs numéricos (`1003072526`, `1003072527`). Probablemente insertados por SQL manual en fases tempranas. No afecta el login (se filtra por `email`), pero es inconsistencia estructural. Revisar en sesión dedicada a sanear la DB. Ver detalle en sección 4 | 🟢 Baja | Abierta | Detectada 2026-10-08 |
+| D-63 | **Recuperación de contraseña (self-service).** Feature "¿Olvidaste tu contraseña?" para dueños y super-admin. Requiere: (a) servicio de email transaccional (Resend / SendGrid / Postmark); (b) modelo Prisma `PasswordResetToken` con TTL 1h + single-use; (c) endpoints `/api/auth/forgot-password` y `/api/auth/reset-password`; (d) páginas `/recuperar` + `/recuperar/[token]`; (e) rate limiting (D-45); (f) templates HTML de email. **Alternativa para dev:** usar `set-dev-password.mjs`. Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 |
 
 ---
 
@@ -136,7 +138,23 @@ Wompi (Fase 7.2–7.6) → Deploy.
 
 > Incluye resueltas recientes con contexto histórico (D-39, D-53, D-54) y las abiertas.
 
-### 🔴 Críticas
+### 🔴 Críticas (todas resueltas)
+
+**D-40 — RESUELTA el 2026-10-08 (`ad5a334`).** Se eliminó el `useState` con la 
+password conocida y el input manual de `components/super-admin/panel.tsx`. Ahora 
+`lib/utils.ts` exporta `generarPassword()` (16 chars, alfabeto sin 
+`0/O/1/l/I/+/=`); `route.ts` la usa al crear el negocio y devuelve 
+`{ negocio, adminPassword }`; el panel la muestra en modal (con `DialogClose` 
+para cerrar limpio) y recarga la tabla al cerrar. **Negocios ya creados 
+conservan la password vieja → cubierto por D-41.**
+
+**D-41 — RESUELTA el 2026-10-08 (`[hash nuevo]`).** Rotación de passwords en la 
+DB. Rotadas **solo las 2 cuentas reales**: `owner@barberflow.com` (super_admin) 
+y `admin@zebulum.com` (admin_negocio). Fantasmas `super@barberflow.com` y 
+`admin@vikingo.com` **no existen en la DB** (verificado). **Bug aparente durante 
+el cierre:** los intentos iniciales fallaban con `bcrypt.compare: false` por 
+**autofill del navegador**, que rellenaba con la password vieja — no por 
+problema real de hash. Ver §6.5.
 
 **D-53 (✅ Resuelta el 2026-10-08) — Credenciales demo en el README.** 
 `README.md:26-30` exponía el correo del admin demo, el del super admin y 2 
@@ -627,6 +645,13 @@ para vender, pero ayuda a la conversión y reduce soporte.
 
 **Estimado:** variable, post-venta
 
+**D-62 — Drift schema↔DB en `Usuario.id`.** Detectado durante D-41: 
+`SELECT id FROM Usuario` devuelve `1003072526` / `1003072527` (numéricos) pero 
+el schema declara `id String @id @default(uuid())` ([prisma/schema.prisma:82](prisma/schema.prisma#L82)). 
+No bloquea nada hoy (todas las queries filtran por `email`), pero hay que sanear 
+la DB en sesión dedicada. Probablemente resabio de inserts manuales en fases 
+tempranas.
+
 **D-54 (✅ Resuelta el 2026-10-08) — Auto-exposición del registro de deudas.** 
 Este archivo prohíbe escribir secretos (líneas 21-22) pero citaba credenciales 
 en texto claro:
@@ -645,6 +670,11 @@ manteniendo el contexto (`archivo:línea` + tipo de credencial). Es un fix
 puramente documental: **no revoca ninguna credencial**. Las exposiciones 
 reales siguen en `README.md` (D-53), en el historial de git y en la DB 
 → el remedio real es **D-41**.
+
+**D-63 — Recuperación de contraseña self-service.** Ver fila en §3 para 
+requisitos completos. **Alternativa temporal:** usar `set-dev-password.mjs` 
+(script parametrizado sin credenciales hardcodeadas). **Depende de:** D-45 
+(rate limit) + servicio de email transaccional.
 
 ---
 
@@ -668,6 +698,8 @@ reales siguen en `README.md` (D-53), en el historial de git y en la DB
 | Nueva (2026-10-08) | — | `D-59` (Centro de Ayuda: FAQ + Guías + Soporte) |
 | Nueva (2026-10-08) | — | `D-60` (vista previa dashboard en landing) |
 | Nueva (2026-10-08) | — | `D-61` (redes sociales + videos) |
+| Nueva (2026-10-08) | — | `D-62` (drift Usuario.id) |
+| Nueva (2026-10-08) | — | `D-63` (recuperación de contraseña) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -756,10 +788,40 @@ y protegidas", pero hoy son 12+ (7 en `app/login/page.tsx`, 2 en
 sensación de cobertura. Revisar y actualizar en la limpieza del CHANGELOG 
 (ver `docs/CHANGELOG-PLAN.md`).
 
+### 6.5. Autofill del navegador al rotar passwords
+
+Al rotar passwords en la DB (D-41), el navegador puede autocompletar el formulario 
+con la password VIEJA en lugar de la nueva. **Síntoma:** en los logs de `authorize` 
+llega una longitud de password que **no coincide** con la real (ej. 8 chars cuando 
+la nueva tiene 16) y `bcrypt.compare: false` sin causa aparente.
+
+**Diagnóstico:**
+- DevTools → Network → `callback/credentials` → Payload → campo `password`
+- El navegador envió la vieja aunque hayas tipeado la nueva
+
+**Fix:**
+1. Chrome/Edge: `chrome://settings/passwords` → buscar `localhost` → eliminar entradas
+2. Borrar historial de navegación para `localhost:3000`
+3. Reabrir en incógnito, tipear la password a mano (sin autocompletar)
+
+**Alternativa temporal (workaround):** `autoComplete="new-password"` en el form 
+evita el autofill, pero **rompe la UX** para usuarios reales (pierden el guardado). 
+**NO aplicar permanente.** Para dev alcanza con usar incógnito.
+
+### 6.6. Passwords de desarrollo
+
+En desarrollo local se permite usar passwords memorables (ej. `citas2026`) 
+para facilitar validaciones visuales rápidas. Se setean con `set-dev-password.mjs` 
+(script parametrizado, sin hardcodear valores).
+
+**NO aplica en producción.** Antes del deploy (Fase 8) rotar a passwords 
+aleatorias de 16+ caracteres.
+
 ---
 
 ## 7. Historial de este documento
 
+- **2026-10-08** — **D-40 y D-41 cerradas.** Rotadas passwords de las 2 cuentas reales. Añadidas **D-62** (drift `Usuario.id`) y **D-63** (recuperación de contraseña). Nuevas notas operativas §6.5 (autofill) y §6.6 (passwords dev). Total: 63 registros · 0 críticas.
 - **2026-10-08** — Añadidas **D-58** (theming por negocio + branding obligatorio), **D-59** (Centro de Ayuda: FAQ + Guías + Soporte), **D-60** (vista previa dashboard), **D-61** (redes sociales + videos). Total: 61 registros.
 - **2026-10-08** — Añadidas **D-56** (landing rediseñada + CTA directorio de negocios) y **D-57** (mejoras visuales integrales con Claude Pro + ECC). D-56 cierra D-26 cuando se implemente. Total: 57 registros.
 - **2026-10-08** — **D-53 resuelta** (Opción C-2): eliminada la sección 

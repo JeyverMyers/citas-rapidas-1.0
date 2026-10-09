@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [Fase 6.8.5] — 2026-10-08 — Seguridad: rotación de passwords + hardening
+
+### Cambios
+- **D-40**: eliminar password default (`[REDACTED]`) del panel super-admin.
+  Backend genera password aleatoria con `generarPassword()` (`lib/utils.ts`) y la
+  muestra una sola vez en modal. Se eliminó el input manual de password.
+- **D-41**: rotar passwords de las 2 cuentas reales de la DB
+  (`owner@barberflow.com`, `admin@zebulum.com`) con passwords aleatorias de 16 chars.
+- **Login**: revertido `autoComplete="new-password"` a `current-password`
+  (el workaround ya no es necesario una vez limpiado el autofill del navegador).
+- Añadido script `set-dev-password.mjs` para setear passwords de desarrollo
+  (parametrizado, sin hardcodear valores).
+
+### Deudas
+- Cerradas: D-40, D-41
+- Abiertas: D-62 (drift `Usuario.id`), D-63 (recuperación de contraseña)
+
+### Notas operativas nuevas
+- §6.5 (DEUDAS.md): autofill del navegador al rotar passwords
+- §6.6 (DEUDAS.md): passwords de desarrollo
+
 ## [Fase 6.8.4] — 2026-10-07 — fix(seguridad): endurecer aislamiento multi-tenant en PATCH /api/citas/[id]
 
 ### Cambios
@@ -232,7 +253,7 @@ Commits Fase 3 (más reciente primero, `git log --oneline -15`):
 ### Fix 6 — `adminPassword` min(8) con mensaje ES
 - **Archivo:** `lib/validations.ts` (+1/-1). Commit `364644a`.
 - **Cambio (Opción B):** `superAdminBarberiaSchema.adminPassword` de `min(6)` a `min(8, "Mínimo 8 caracteres")`. NO se tocó `loginSchema` (min 4), ni `prisma/seed.ts`, ni `app/login/page.tsx`.
-- **Compatibilidad:** el default del panel ya era "barberflow2026" (14 chars) gracias al Fix 4.1. El seed escribe vía Prisma directo, sin pasar por el schema.
+- **Compatibilidad:** el default del panel ya era `[REDACTED]` (14 chars) gracias al Fix 4.1. El seed escribe vía Prisma directo, sin pasar por el schema.
 - **Verificación manual (usuario):** password 7 chars → 400 ✅; password ≥ 8 → crea ✅.
 
 ### Fix 5 — Pre-check de slug único en super-admin POST
@@ -242,7 +263,7 @@ Commits Fase 3 (más reciente primero, `git log --oneline -15`):
 
 ### Fix 4.1 — Panel super-admin: toasts con mensaje específico del backend
 - **Archivo:** `components/super-admin/panel.tsx` (+20/-5). Commit `b23017d`.
-- **Cambios:** password por defecto del form "123456" → "barberflow2026"; `createShop` y `toggleEstado` leen `data.error` del JSON y lo muestran en el toast; el form se limpia tras crear con éxito; el input slug normaliza en vivo (`toLowerCase().replace(/[^a-z0-9-]/g, "")`, coherente con el regex `^[a-z0-9-]+$` del schema).
+- **Cambios:** password por defecto del form "123456" → `[REDACTED]`; `createShop` y `toggleEstado` leen `data.error` del JSON y lo muestran en el toast; el form se limpia tras crear con éxito; el input slug normaliza en vivo (`toLowerCase().replace(/[^a-z0-9-]/g, "")`, coherente con el regex `^[a-z0-9-]+$` del schema).
 - **Verificación manual (usuario):** los 3 casos del Fix 4 muestran el toast específico ✅; normalización en vivo "Test Slug!!" → "testslug" ✅.
 - **Nota:** el archivo quedó sin newline final (cosmético).
 
@@ -347,7 +368,7 @@ bb496ff docs: mapa de refactor Fase 6 (multi-nicho)
 - **`/profesionales` → 200**: h1 "Barberos", botón "Nuevo" abre el modal.
 - **`/c/Zebulum-Barber` → 200**: footer con la marca nueva. `/reservar` → 200, stepper "Barbero".
 - **PWA**: `manifest.webmanifest` → 200 con `name: "Citas Rápidas — Reservas para negocios"`, `short_name: "Citas Rápidas"`. Los 3 PNGs de icono y `icon.svg` → 200.
-- **Grep de marca**: solo quedan 3 apariciones de `barberflow`, las 3 **intencionales y protegidas**: password default `barberflow2026` (`components/super-admin/panel.tsx:41,73`) y credencial demo `super@barberflow.com` (`app/login/page.tsx:109`).
+- **Grep de marca**: solo quedan 3 apariciones de `barberflow`, las 3 **intencionales y protegidas**: password default `[REDACTED]` (`components/super-admin/panel.tsx:41,73`) y credencial demo `super@barberflow.com` (`app/login/page.tsx:109`).
 - **Grep de `barberia`**: 8 líneas, **todas intencionales** — keys del enum `TipoNegocio` + tabla `NICHO_LABELS` (ver deuda #27).
 
 ### Estado post-Fase 6
@@ -361,5 +382,5 @@ bb496ff docs: mapa de refactor Fase 6 (multi-nicho)
 
 ### Pendiente no resuelto (detectado en 6.7.1)
 
-- El usuario `super@barberflow.com` tiene un **password desconocido** (no es `123456789`, `123456`, `barberflow2026`, `admin123` ni `password` — verificado contra el hash bcrypt de la DB). Por eso `/super-admin` **no se pudo verificar por HTML renderizado con sesión**; el cambio de marca ahí se validó por `tsc=0` + diff. Hay que resetear ese password para poder testear el panel de super-admin.
+- El usuario `super@barberflow.com` tiene un **password desconocido** (no es `123456789`, `123456`, `[REDACTED]`, `admin123` ni `password` — verificado contra el hash bcrypt de la DB). Por eso `/super-admin` **no se pudo verificar por HTML renderizado con sesión**; el cambio de marca ahí se validó por `tsc=0` + diff. Hay que resetear ese password para poder testear el panel de super-admin.
 

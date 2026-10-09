@@ -23,3 +23,13 @@ dump_real.sql
 
 # Archivo de limpieza (2026-10-08)
 .archive/
+# D-41 - rotación de passwords
+backup_pre_d41_*.sql
+passwords-d41.txt
+rotate-d41.mjs
+update-d41.sql
+
+force-password.mjs
+
+reset-users-d41.mjs
+passwords-d41-v2.txt

@@ -53,13 +53,15 @@ export default function LoginPage() {
 
         {/* Card */}
         <div className="rounded-2xl border border-white/8 bg-[#141414] p-8">
-          <form className="space-y-5" onSubmit={onSubmit}>
+          <form className="space-y-5" onSubmit={onSubmit} autoComplete="off">
             <div className="space-y-2">
               <Label htmlFor="login-email">Email</Label>
               <Input
                 id="login-email"
+                name="email_citas"
                 type="email"
                 autoComplete="email"
+                placeholder="tu@correo.com"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 required
@@ -70,6 +72,7 @@ export default function LoginPage() {
               <Label htmlFor="login-password">Contraseña</Label>
               <Input
                 id="login-password"
+                name="password_citas"
                 type="password"
                 autoComplete="current-password"
                 value={password}
