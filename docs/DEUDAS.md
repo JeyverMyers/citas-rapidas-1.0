@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 8 | D-01, D-12, D-15, D-42, D-45, D-47, **D-56**, **D-59** |
-| 🟡 Media | 9 | D-03, D-08, D-46, D-49, D-50, **D-57**, **D-58**, **D-60**, **D-63** |
-| 🟢 Baja | 21 | 21 deudas (ver tabla) |
+| 🟠 Alta | 8 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59**, **D-66** |
+| 🟡 Media | 10 | D-03, D-08, D-46, D-49, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65** |
+| 🟢 Baja | 22 | 22 deudas (ver tabla) |
 
-**Total:** 64 registros · 38 abiertas · 16 resueltas ·
+**Total:** 67 registros · 40 abiertas · 17 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -112,7 +112,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | ✅ Resuelta | Fase 4.1 · `1e471a1` · 2026-10-13 |
-| D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | Abierta | Fase 4 (saltada) |
+| D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | ✅ Resuelta | Fase 4.2 · `4ea0797` · 2026-10-13 |
 | D-46 | Checklist de seguridad Wompi en sandbox. Incluye: checkout con firma de integridad en el servidor; webhook validado con checksum y respondido rápido; idempotencia por referencia única; re-consulta de la transacción; manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING; decidir cobro manual vs automático; período de gracia; probar en sandbox antes de producción. **Sub-tarea:** eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env` y `.env.example` cuando Fase 7.2 implemente el checkout firmado | 🟡 Media | Abierta | Fase 7.2–7.6 |
 | D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada) | 🟠 Alta | Abierta | Antes de abrir al público (Fase 8) |
 | D-48 | Baseline de migraciones nuevo para un deploy limpio en Linux (ver D-24, D-34, D-35). **Se ejecuta como parte de D-52** (baseline PostgreSQL) | — | ⚪ Absorbida | Fase 7.0 → D-52 (baseline `0_init_postgres`) |
@@ -132,6 +132,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-62 | **Drift schema↔DB en `Usuario.id`.** El schema declara `id String @id @default(uuid())` pero la DB real tiene IDs numéricos (`1003072526`, `1003072527`). Probablemente insertados por SQL manual en fases tempranas. No afecta el login (se filtra por `email`), pero es inconsistencia estructural. Revisar en sesión dedicada a sanear la DB. Ver detalle en sección 4. **RESUELTA (2026-10-13):** al migrar a Supabase se regeneraron todos los ids como uuid | 🟢 Baja | ✅ Resuelta | Fase 7.0 · 2026-10-13 (con D-52) |
 | D-63 | **Recuperación de contraseña (self-service).** Feature "¿Olvidaste tu contraseña?" para dueños y super-admin. Requiere: (a) servicio de email transaccional (Resend / SendGrid / Postmark); (b) modelo Prisma `PasswordResetToken` con TTL 1h + single-use; (c) endpoints `/api/auth/forgot-password` y `/api/auth/reset-password`; (d) páginas `/recuperar` + `/recuperar/[token]`; (e) rate limiting (D-45); (f) templates HTML de email. **Alternativa para dev:** usar `set-dev-password.mjs`. Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 |
 | D-64 | **Actualización de Prisma pendiente.** El CLI avisa `5.22.0 → 8.0.0-rc.22`. Es un salto de 3 versiones mayores y además release candidate: **no actualizar** hasta que haya versión estable y una sesión dedicada con pruebas (cliente, migraciones, `directUrl`, tipos `Decimal`/`Json`) | 🟢 Baja | Abierta | Detectada 2026-10-13 |
+| D-65 | **`GET /api/negocios/[slug]` público, sin uso y con fuga de campos internos.** Ningún componente lo llama, pero responde sin autenticación con la fila completa de `Negocio` (plan, `estadoSuscripcion`, `fechaVencimiento`) y de cada `Profesional` (incluida `comision`). Solución: borrar el endpoint, o devolver solo campos públicos con `select` explícito. Revisar también `middleware.ts`, que lista `/api/negocios` como API pública | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-45) |
+| D-66 | **`POST /api/citas` acepta `abonoPagado` y `metodoPago` del cliente** (`app/api/citas/route.ts`). Una reserva pública puede declararse como ya pagada. Solución: en reservas públicas forzar `abonoPagado = 0` en el servidor y dejar que solo el webhook de pago o un usuario autenticado del negocio registre abonos. **Resolver antes de Wompi (Fase 7.2)** | 🟠 Alta | Abierta | Detectada 2026-10-13 (auditoría D-45) |
+| D-67 | **Latencia del rate limit.** Cada chequeo es una escritura en la DB. Medido el 2026-10-13 desde la máquina de desarrollo (Colombia → us-east-1): ~0,5 s por llamada, incluyendo abrir la conexión (no se midió por separado). Medir en el deploy con la app cerca de la DB; si pesa, bajar a un chequeo por request en el login (hoy son 2) o migrar el contador a Redis/Upstash (es reemplazar `checkRateLimit`) | 🟢 Baja | Abierta | Detectada 2026-10-13 · medir en Fase 8 |
 
 ---
 
@@ -253,7 +256,21 @@ por suscripción vencida: eso es Fase 7.4 (`requireSuscripcionActiva`).
 confía en el JWT, un negocio suspendido sigue operando hasta que el token 
 expire. **Bloquea la Fase 7.4.**
 
-**D-45 — Rate limiting.** Login, reservas públicas y tracking sin límite. 
+**D-45 — RESUELTA el 2026-10-13 (Fase 4.2, `4ea0797`).** Opción elegida: contador 
+en una tabla de Supabase (`RateLimit`, migración `2_rate_limit` con RLS), sin 
+dependencias nuevas. `lib/rate-limit.ts` exporta `checkRateLimit` (ventana fija, 
+una sola sentencia atómica `INSERT ... ON CONFLICT`; fail-open con log si la DB 
+falla), `getClientIp` y `rateLimitResponse`. Límites: login 10 / 15 min por IP y 
+por email (dentro de `authorize()`, porque el middleware corre en edge y no puede 
+usar Prisma); `POST /api/citas` 30 / hora; `GET /api/disponibilidad` 120 / min. 
+**Costos aceptados:** (a) limitar por email permite que un tercero bloquee el 
+login de una cuenta 15 min con 10 intentos; (b) la IP sale de `x-forwarded-for`, 
+confiable solo detrás del proxy de la plataforma; (c) una escritura extra por 
+request protegido (ver D-67). **Fuera de alcance:** `/api/negocios/[slug]` 
+(→ D-65). **Fix relacionado (`a858bda`):** negocios en `pausada`, `suspendida` 
+o `cancelada` no pueden loguearse ni mantener sesiones abiertas (ver §6.11).
+
+**D-45 — Rate limiting (descripción original).** Login, reservas públicas y tracking sin límite. 
 En serverless, el límite en memoria no sirve: usar Redis o la DB. 
 **Supabase** tiene rate limiting nativo que puede simplificar esto.
 
@@ -726,6 +743,9 @@ requisitos completos. **Alternativa temporal:** usar `set-dev-password.mjs`
 | Nueva (2026-10-08) | — | `D-62` (drift Usuario.id) |
 | Nueva (2026-10-08) | — | `D-63` (recuperación de contraseña) |
 | Nueva (2026-10-13) | — | `D-64` (actualización de Prisma pendiente) |
+| Nueva (2026-10-13) | — | `D-65` (`/api/negocios/[slug]` expone campos internos) |
+| Nueva (2026-10-13) | — | `D-66` (`abonoPagado` desde el cliente) |
+| Nueva (2026-10-13) | — | `D-67` (latencia del rate limit) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -895,10 +915,35 @@ El 2026-10-13 la password de una cuenta super_admin quedó en el log de
 antes del deploy (Fase 8)**, junto con las passwords memorables de dev (6.6). 
 Al pegar logs en un chat o documento, enmascarar siempre las credenciales.
 
+### 6.11. Operación del rate limit y del corte por suscripción
+
+- **Destrabar el login** (por ejemplo tras pruebas; en local todos comparten IP): 
+  `DELETE FROM "RateLimit" WHERE key LIKE 'login-%';`. Sin eso, la ventana vence 
+  sola a los 15 min.
+- **Claves:** `<scope>:<ip|email>` con scopes `login-ip`, `login-email`, `citas`, 
+  `disponibilidad`. Las filas vencidas se purgan en ~1 de cada 100 llamadas, así 
+  que la tabla puede mostrar filas viejas o aparecer vacía: es normal.
+- **Si el log muestra `[rate-limit] falló el contador`**, el límite está dejando 
+  pasar por un fallo de DB: investigar.
+- **Estados que cortan el acceso** (`ESTADOS_SUSCRIPCION_BLOQUEADOS` en 
+  `lib/auth.ts`): `pausada`, `suspendida`, `cancelada`. El botón "Pausar/Activar" 
+  del panel alterna `activa` ↔ `pausada`. `pendiente` y `vencida` **no** cortan: 
+  el dueño debe poder entrar a pagar (Fase 7.3/7.4). La landing pública de un 
+  negocio pausado sigue abierta hasta la Fase 7.4.
+
+### 6.12. Saltos de línea en archivos de migración
+
+Git en esta máquina convierte LF → CRLF al hacer checkout (`core.autocrlf`). 
+Prisma guarda un checksum de cada migración aplicada: si un checkout reescribe 
+el `.sql` con CRLF, puede reportar la migración como modificada. **Pendiente de 
+decisión:** agregar `.gitattributes` con 
+`prisma/migrations/**/*.sql text eol=lf`.
+
 ---
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-45 resuelta (Fase 4.2, `4ea0797`)** + corte de acceso a negocios pausados/suspendidos/cancelados (`a858bda`). Añadidas **D-65** (`/api/negocios/[slug]` expone campos internos), **D-66** (`abonoPagado` desde el cliente) y **D-67** (latencia del rate limit). Nuevas notas §6.11 y §6.12. Total: 67 registros · 40 abiertas · 17 resueltas.
 - **2026-10-13** — **D-44 resuelta (Fase 4.1, `1e471a1`).** Nuevas notas operativas §6.7 (procesos Node huérfanos), §6.8 (Prisma 10054), §6.9 (`method="post"`) y §6.10 (passwords expuestas en dev). Total: 64 registros · 38 abiertas · 16 resueltas.
 
 - **2026-10-13** — **D-52 resuelta (Fase 7.0, migración a Supabase/PostgreSQL).** Absorbidas D-23, D-24, D-25, D-34, D-35, D-48 y D-51; **D-62 resuelta** (ids regenerados como uuid). Añadida **D-64** (actualización de Prisma pendiente). §6.1 pasa a histórico; §6.2 suma reglas de RLS, BOM, pooler y mayúsculas. Total: 64 registros · 39 abiertas · 15 resueltas.

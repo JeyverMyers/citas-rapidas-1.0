@@ -216,7 +216,7 @@ barberflow/
 
 ## 7. ESTADO ACTUAL (actualizar al cierre de cada fase)
 
-**Último commit conocido:** `9b2b7e1` — Fase 4.1 (auth hardening, D-44)
+**Último commit conocido:** `a858bda` — Fase 4.2 (rate limiting, D-45)
 **Working tree:** limpio
 **tsc --noEmit:** 0 errores
 
@@ -225,13 +225,13 @@ barberflow/
 - 1 — 8 fixes de seguridad
 - 2 — Modelo de datos completo
 - 3 — Features core (reservas, horarios, upload, UX)
-- 4 — parcial: 4.1 auth hardening (D-44) hecho; faltan D-45, D-42, D-49, D-01
+- 4 — parcial: 4.1 auth hardening (D-44) y 4.2 rate limiting (D-45) hechos; faltan D-42, D-49, D-01
 - 5 — PWA
 - 6.0 a 6.8.5 — Refactor multi-nicho + rebrand + seguridad multi-tenant
 - 7.0 — Migración a Supabase/PostgreSQL (D-52)
 - 7.1 — Modelos Wompi (PlanSuscripcion, Suscripcion, Pago)
 
-**Fase actual:** post-4.1 (DB en Supabase, auth endurecida); sigue el resto de Fase 4 (D-45, D-42, D-49) y 7.2–7.6 (Wompi)
+**Fase actual:** post-4.2 (DB en Supabase, auth endurecida, rate limiting); sigue el resto de Fase 4 (D-42, D-49), D-66 y 7.2–7.6 (Wompi)
 **Próximas:**
 - 6.9 — Bug responsive residual /configuracion mobile 393px
 - 7 (Wompi)

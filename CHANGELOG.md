@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## [Fase 4.2] — 2026-10-13 — Rate limiting (D-45) + corte de acceso a negocios pausados
+
+### Cambios
+- Tabla `RateLimit` (migración `2_rate_limit`, con RLS) y `lib/rate-limit.ts`:
+  contador de ventana fija en una sola sentencia atómica (`INSERT ... ON CONFLICT`).
+  Si la DB falla, deja pasar y loguea (commit `4ea0797`).
+- Límites: login 10 / 15 min por IP y por email (en `authorize()`);
+  `POST /api/citas` 30 / hora por IP; `GET /api/disponibilidad` 120 / min por IP.
+  Al exceder en los endpoints: 429 con `Retry-After`. En el login: rechazo genérico.
+- `lib/auth.ts` y `lib/tenant.ts`: un negocio con `estadoSuscripcion` en `pausada`,
+  `suspendida` o `cancelada` no puede iniciar sesión y pierde las sesiones abiertas
+  (commit `a858bda`). `pendiente` y `vencida` siguen entrando (deben poder pagar).
+
+### Verificación
+- `tsc --noEmit`: 0 errores.
+- Automática: 12 llamadas seguidas (10 pasan), 20 simultáneas (10 pasan), ventana vencida reinicia.
+- Manual: reserva completa; bloqueo de login al superar 10 intentos (por email y por IP);
+  destrabe; pausar negocio → el admin cae al login y no puede volver a entrar; reactivar → entra.
+
+### Deudas
+- Cerradas: D-45
+- Abiertas: D-65 (`/api/negocios/[slug]` expone campos internos), D-66 (`abonoPagado`
+  desde el cliente), D-67 (latencia del rate limit)
+
+### Notas operativas nuevas (docs/DEUDAS.md)
+- §6.11 operación del rate limit · §6.12 saltos de línea en migraciones
+
 ## [Fase 4.1] — 2026-10-13 — Auth hardening (D-44)
 
 ### Cambios
