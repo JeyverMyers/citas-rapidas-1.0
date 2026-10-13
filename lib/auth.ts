@@ -1,12 +1,17 @@
 import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
+import { EstadoSuscripcion } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations";
 
 const LOGIN_MAX_ATTEMPTS = 10;
 const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+
+// Estados que el super-admin fija a mano y cortan el acceso. `pendiente` y `vencida`
+// deben poder entrar para pagar (Fase 7.3/7.4).
+export const ESTADOS_SUSCRIPCION_BLOQUEADOS: EstadoSuscripcion[] = ["pausada", "suspendida", "cancelada"];
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
@@ -39,7 +44,7 @@ export const authOptions: NextAuthOptions = {
             activo: true,
             negocioId: true,
             password: true,
-            negocio: { select: { slug: true, activo: true } },
+            negocio: { select: { slug: true, activo: true, estadoSuscripcion: true } },
           },
         });
         if (!user) return null;
@@ -50,6 +55,7 @@ export const authOptions: NextAuthOptions = {
         // D-44: después del compare, para no revelar qué cuentas están desactivadas.
         if (!user.activo) return null;
         if (user.negocio && !user.negocio.activo) return null;
+        if (user.negocio && ESTADOS_SUSCRIPCION_BLOQUEADOS.includes(user.negocio.estadoSuscripcion)) return null;
 
         return {
           id: user.id,

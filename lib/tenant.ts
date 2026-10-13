@@ -1,6 +1,6 @@
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
-import { authOptions } from "@/lib/auth";
+import { authOptions, ESTADOS_SUSCRIPCION_BLOQUEADOS } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 
 // El middleware borra la cookie de sesión al ver este parámetro (evita el loop /login <-> /dashboard).
@@ -36,7 +36,7 @@ export async function requireSession() {
       activo: true,
       rol: true,
       negocioId: true,
-      negocio: { select: { activo: true, slug: true } },
+      negocio: { select: { activo: true, slug: true, estadoSuscripcion: true } },
     },
   });
   if (!user || !user.activo) {
@@ -44,6 +44,9 @@ export async function requireSession() {
   }
   if (user.negocio && !user.negocio.activo) {
     throw new TenantError("Negocio inactivo", 403);
+  }
+  if (user.negocio && ESTADOS_SUSCRIPCION_BLOQUEADOS.includes(user.negocio.estadoSuscripcion)) {
+    throw new TenantError("Negocio suspendido", 403);
   }
   return {
     ...session.user,
