@@ -479,14 +479,7 @@ export function BookingWizard({
               >
                 ✅ Confirmar por WhatsApp
               </Button>
-              <Button
-                variant="outline"
-                className="w-full gap-2"
-                disabled={loading || !nombre || !telefono}
-                onClick={() => void confirmCita("wompi")}
-              >
-                💳 Pagar abono con Wompi (30%)
-              </Button>
+              {/* D-66: el botón de abono con Wompi vuelve en la Fase 7.2, con checkout firmado en el servidor. */}
               <Button variant="ghost" className="w-full" onClick={() => setStep(3)}>
                 <ChevronLeft className="mr-1 h-4 w-4" /> Atrás
               </Button>
