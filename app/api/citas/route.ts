@@ -3,9 +3,13 @@ import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getBusyIntervals, getHorarioEfectivo, pickAnyProfesional } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { crearCitaSchema } from "@/lib/validations";
 import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
+
+const CITAS_MAX_PER_WINDOW = 30;
+const CITAS_WINDOW_MS = 60 * 60 * 1000;
 
 export async function GET(req: NextRequest) {
   try {
@@ -42,6 +46,11 @@ export async function GET(req: NextRequest) {
 
 export async function POST(req: NextRequest) {
   try {
+    // D-45: endpoint público; límite por IP.
+    const ip = getClientIp(req.headers.get("x-forwarded-for"));
+    const limit = await checkRateLimit("citas", ip, CITAS_MAX_PER_WINDOW, CITAS_WINDOW_MS);
+    if (!limit.allowed) return rateLimitResponse(limit);
+
     const json: unknown = await req.json();
     const parsed = crearCitaSchema.safeParse(json);
     if (!parsed.success) {

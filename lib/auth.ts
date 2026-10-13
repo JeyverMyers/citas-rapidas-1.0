@@ -2,7 +2,11 @@ import { NextAuthOptions } from "next-auth";
 import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { prisma } from "@/lib/prisma";
+import { checkRateLimit, getClientIp } from "@/lib/rate-limit";
 import { loginSchema } from "@/lib/validations";
+
+const LOGIN_MAX_ATTEMPTS = 10;
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
@@ -14,12 +18,19 @@ export const authOptions: NextAuthOptions = {
         email: { label: "Email", type: "email" },
         password: { label: "Password", type: "password" },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const parsed = loginSchema.safeParse(credentials);
         if (!parsed.success) return null;
+        const email = parsed.data.email.toLowerCase();
+
+        // D-45: cuenta todos los intentos (fallidos o no), por IP y por email.
+        const ip = getClientIp(req?.headers?.["x-forwarded-for"]);
+        const byIp = await checkRateLimit("login-ip", ip, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS);
+        const byEmail = await checkRateLimit("login-email", email, LOGIN_MAX_ATTEMPTS, LOGIN_WINDOW_MS);
+        if (!byIp.allowed || !byEmail.allowed) return null;
 
         const user = await prisma.usuario.findUnique({
-          where: { email: parsed.data.email.toLowerCase() },
+          where: { email },
           select: {
             id: true,
             email: true,

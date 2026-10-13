@@ -1,9 +1,18 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { computeFreeSlots, holdSlot, pickAnyProfesional } from "@/lib/availability";
+import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { disponibilidadQuerySchema } from "@/lib/validations";
 
+const DISPONIBILIDAD_MAX_PER_WINDOW = 120;
+const DISPONIBILIDAD_WINDOW_MS = 60 * 1000;
+
 export async function GET(req: NextRequest) {
+  // D-45: endpoint público; límite por IP.
+  const ip = getClientIp(req.headers.get("x-forwarded-for"));
+  const limit = await checkRateLimit("disponibilidad", ip, DISPONIBILIDAD_MAX_PER_WINDOW, DISPONIBILIDAD_WINDOW_MS);
+  if (!limit.allowed) return rateLimitResponse(limit);
+
   const parsed = disponibilidadQuerySchema.safeParse(Object.fromEntries(req.nextUrl.searchParams));
   if (!parsed.success) {
     return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });

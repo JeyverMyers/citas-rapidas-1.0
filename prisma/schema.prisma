@@ -280,3 +280,13 @@ model Pago {
   @@index([citaId])
   @@index([suscripcionId])
 }
+
+// D-45: contador de rate limiting (ventana fija). Sin negocioId a propósito:
+// las claves son IP/email de visitantes anónimos, no datos de un tenant.
+model RateLimit {
+  key     String   @id // "<scope>:<ip|email>"
+  count   Int      @default(1)
+  resetAt DateTime
+
+  @@index([resetAt])
+}
