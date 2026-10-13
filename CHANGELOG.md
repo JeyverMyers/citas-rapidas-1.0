@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [Fase 4.7] — 2026-10-13 — fix(citas): carrera en la reserva pública (D-01)
+
+### Cambios
+- `app/api/citas/route.ts`: el `POST` crea la cita dentro de una transacción con un
+  candado por profesional y día (`pg_advisory_xact_lock`) y relee los choques con
+  el candado tomado. Dos reservas simultáneas ya no pueden leer "libre" a la vez.
+- `lib/availability.ts`: `getBusyIntervals` acepta opcionalmente el cliente de la
+  transacción.
+- Nuevo `scripts/test-booking-race.mts`: dispara reservas simultáneas por HTTP.
+
+### Verificación
+- Antes del fix: 8 de 8 reservas simultáneas aceptadas, 6 pares solapados.
+- Después: 1 aceptada y 3 con 409 por grupo (misma hora y horarios solapados), 0 solapes.
+- Regresión: `scripts/test-tenant-isolation.mts` 30/30 · `tsc --noEmit` 0 errores.
+
+### Deudas
+- Cerradas: D-01. Con esto la Fase 4 (hardening) queda completa.
+
 ## [Fase 4.6] — 2026-10-13 — Batería de aislamiento multi-tenant (D-42)
 
 ### Cambios

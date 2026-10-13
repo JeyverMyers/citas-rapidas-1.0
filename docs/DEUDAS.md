@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 6 | D-01, D-12, D-15, D-47, **D-56**, **D-59** |
+| 🟠 Alta | 5 | D-12, D-15, D-47, **D-56**, **D-59** |
 | 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
 | 🟢 Baja | 23 | 23 deudas (ver tabla) |
 
-**Total:** 71 registros · 40 abiertas · 21 resueltas ·
+**Total:** 71 registros · 39 abiertas · 22 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -68,7 +68,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 
 | ID | Deuda | Severidad | Estado | Fase/Commit |
 |---|---|---|---|---|
-| D-01 | Slots solapados por `STEP_MIN=15` (9:00 y 9:15). El `@@unique` no cubre 540 vs 555; el guard real es `POST /api/citas` con `getBusyIntervals`. Queda la carrera entre GET slots y POST | 🟠 Alta | Abierta | Fase 3 → Fase 4 (locks) |
+| D-01 | Slots solapados por `STEP_MIN=15` (9:00 y 9:15). El `@@unique` no cubre 540 vs 555; el guard real es `POST /api/citas` con `getBusyIntervals`. Queda la carrera entre GET slots y POST. **RESUELTA (2026-10-13):** el `POST` toma un candado por profesional y día (`pg_advisory_xact_lock`) dentro de una transacción y relee los choques antes de crear | 🟠 Alta | ✅ Resuelta | Fase 4.7 · 2026-10-13 |
 | D-02 | `extractErrorMessage` es local al wizard (`booking-wizard.tsx`); moverla a `lib/utils.ts` | 🟢 Baja | Abierta | Fase 3 |
 | D-03 | Bug B: 6 endpoints devuelven `parsed.error.flatten()` como objeto y `panel.tsx` / `profesionales-crud.tsx` lo renderizan como React child | 🟡 Media | Abierta | Fase 1 / Fase 3 |
 | D-04 | Nota de Fase 1 sobre horario fijo 9–19 en el refine de Zod | — | ⚪ Obsoleta | Eliminada en 3.4c; dinámica en 3.4d |
@@ -216,7 +216,22 @@ histórico, sin afirmar equivalencia entre ambos valores.
 
 ### 🟠 Altas
 
-**D-01 — Carrera en la reserva.** El guard actual recalcula colisiones en 
+**D-01 — RESUELTA el 2026-10-13 (Fase 4.7).** Reproducida con 
+`scripts/test-booking-race.mts`: antes del fix, 4 reservas simultáneas al mismo 
+horario se aceptaban las 4, y 4 más repartidas entre 11:00 y 11:15 también 
+(8 citas, 6 pares solapados). Fix en `POST /api/citas`: transacción con 
+`pg_advisory_xact_lock(hashtext('cita:<profesionalId>:<fecha>'))`, relectura de 
+choques con el candado tomado (`getBusyIntervals` acepta el cliente de la 
+transacción) y recién ahí alta de cliente y cita. Después del fix: 1 aceptada y 
+3 con 409 en cada grupo, 0 solapes. El candado se libera al terminar la 
+transacción; funciona con el pooler en modo transacción. **Resto aceptado:** 
+`PATCH /api/citas/[id]` no revisa choques al reactivar una cita cancelada sobre 
+un horario que se volvió a ocupar. **Nota:** el índice único 
+`(profesionalId, fecha, slotKey)` sigue sin uso (el endpoint no llena 
+`slotKey`); solo cubriría la misma hora de inicio, no solapes. **Correr 
+`npx tsx scripts/test-booking-race.mts` después de tocar la reserva.**
+
+**D-01 — Carrera en la reserva (descripción original).** El guard actual recalcula colisiones en 
 el POST, pero dos POST simultáneos pueden pasar ambos el chequeo. 
 *Solución:* transacción con bloqueo (por ejemplo `SELECT … FOR UPDATE` 
 sobre el profesional) en la Fase 4. **PostgreSQL** permite mejor 
@@ -976,6 +991,7 @@ a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-01 resuelta (Fase 4.7):** candado por profesional y día en `POST /api/citas`; prueba `scripts/test-booking-race.mts`. Con esto la Fase 4 queda completa. Total: 71 registros · 39 abiertas · 22 resueltas.
 - **2026-10-13** — **D-42 resuelta (Fase 4.6):** batería `scripts/test-tenant-isolation.mts`, 30/30 casos. Total: 71 registros · 40 abiertas · 21 resueltas.
 - **2026-10-13** — **D-68 resuelta (Fase 4.5, `74ea908`):** `/api/disponibilidad` valida el profesional contra el negocio, toma la duración del hold de la DB y limita holds por IP. Resto aceptado: hold por GET y tope solo por IP. Total: 71 registros · 41 abiertas · 20 resueltas.
 - **2026-10-13** — **D-49 resuelta (Fase 4.4, `e6eb729`):** cerrada una escritura entre negocios en `PATCH /api/profesionales` + `negocioId` en todos los `update`/`delete`. Añadidas **D-68** (holds sobre cualquier negocio), **D-69** (`PATCH` super-admin sin Zod) y **D-70** (doble incremento de visitas). D-42 sigue abierta: hubo una prueba cruzada manual, falta la batería formal. Añadida también **D-71** (saltos de línea de migraciones vs. checksum de Prisma). Total: 71 registros · 42 abiertas · 19 resueltas.
