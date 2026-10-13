@@ -10,7 +10,7 @@ export default function HomePage() {
           El sistema de citas white-label para negocios que sí cobran.
         </h1>
         <p className="max-w-xl text-lg text-white/70">
-          Agenda, ocupación, WhatsApp y abonos con Wompi. Multi-tenant sobre MySQL.
+          Agenda, ocupación, WhatsApp y abonos con Wompi. Multi-tenant sobre PostgreSQL.
         </p>
         <div className="flex flex-wrap gap-3">
           <Button asChild variant="gold" size="lg">

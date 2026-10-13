@@ -12,7 +12,7 @@ export async function GET(req: NextRequest) {
         negocioId,
         OR: q
           ? [
-              { nombre: { contains: q } },
+              { nombre: { contains: q, mode: "insensitive" } },
               { telefono: { contains: q } },
             ]
           : undefined,
