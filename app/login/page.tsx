@@ -53,7 +53,8 @@ export default function LoginPage() {
 
         {/* Card */}
         <div className="rounded-2xl border border-white/8 bg-[#141414] p-8">
-          <form className="space-y-5" onSubmit={onSubmit} autoComplete="off">
+          {/* method="post": si el form se envía antes de hidratar, las credenciales no van a la URL. */}
+          <form className="space-y-5" method="post" onSubmit={onSubmit} autoComplete="off">
             <div className="space-y-2">
               <Label htmlFor="login-email">Email</Label>
               <Input
