@@ -1,18 +1,14 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServerSession } from "next-auth";
 import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
-import { authOptions } from "@/lib/auth";
+import { getSessionOrNull } from "@/lib/tenant";
 import { superAdminNegocioSchema } from "@/lib/validations";
 import { generarPassword, parseTimeToDate } from "@/lib/utils";
 
 async function requireSuper() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user || session.user.rol !== "super_admin") {
-    return null;
-  }
-  return session.user;
+  const user = await getSessionOrNull();
+  return user?.rol === "super_admin" ? user : null;
 }
 
 export async function GET() {
