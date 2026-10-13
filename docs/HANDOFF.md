@@ -42,6 +42,7 @@ Requieren `npm run dev` corriendo en otra terminal. Crean datos temporales en Su
 | `npx tsx scripts/test-booking-race.mts` | Reservas simultáneas: una sola cita por franja |
 | `npx tsx scripts/test-wompi-signature.mts` | Firmas de Wompi (no usa DB ni red; no necesita `npm run dev`) |
 | `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | Activación de suscripciones con pagos simulados (no necesita `npm run dev`) |
+| `npx tsx --tsconfig tsconfig.json scripts/test-acceso-suscripcion.mts` | Regla de acceso por vencimiento y días de gracia (función pura) |
 
 Correr la primera después de tocar cualquier endpoint de `app/api`, y la segunda después de tocar la reserva.
 
@@ -62,8 +63,8 @@ Correr la primera después de tocar cualquier endpoint de `app/api`, y la segund
 
 | # | Tarea | Notas |
 |---|---|---|
-| 1 | **Wompi 7.2 — checkpoints** | Backend escrito y probado con datos simulados (`scripts/test-wompi-*.mts`). **Bloqueado:** `.env` tiene llaves de PRODUCCIÓN con `WOMPI_ENV="sandbox"`; el usuario debe cargar las de sandbox. Después: configurar la URL del webhook en Wompi (túnel) y pagar con tarjeta de prueba. Confirmar ahí el checksum del webhook y la respuesta de `GET /transactions/{id}` |
-| 1b | **Wompi 7.3–7.6** | 7.3 pantallas `/configuracion/suscripcion` (+ resultado). 7.4 regla decidida: `activa` → acceso total; `vencida` días 1–5 → acceso total + banner "renovar"; día 6+ → solo `/configuracion/suscripcion`; `pausada`/`suspendida`/`cancelada` → bloqueado (ya está). Cobro manual mensual. Plan único: "Plan Básico", $34.900, 30 días |
+| 1 | **Wompi — cerrar la prueba en sandbox** | 7.2, 7.3 y 7.4 escritas. `.env` ya tiene llaves de sandbox y el túnel ngrok (`NEXT_PUBLIC_APP_URL` y `NEXTAUTH_URL` apuntan al túnel; entrar a la app por el túnel). El checkout ya llega a Wompi y crea la transacción. **Falta:** un pago APROBADO con datos de prueba (Nequi `3991111111` o tarjeta `4242 4242 4242 4242`; no usa cuentas reales), ver la página de resultado, y confirmar el webhook con un evento real (URL de eventos en Wompi: `<túnel>/api/wompi/webhook`). Sin confirmar todavía: checksum del webhook y forma de la respuesta de `GET /transactions/{id}` |
+| 1b | **Wompi 7.5–7.6** | 7.5: job que marque `vencida` al pasar la fecha (hoy la regla de acceso usa la fecha directamente, así que no es urgente). 7.6: checklist de sandbox. Decidido: cobro manual mensual, 5 días de gracia, plan único "Plan Básico" $34.900 / 30 días. Pendiente de D-46: quitar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env.example`, agregar ahí las variables de Wompi y borrar el código muerto de Wompi en el wizard |
 | 3 | **D-71** — saltos de línea de migraciones vs. checksum de Prisma | Antes del deploy. No forzar LF a ciegas: `1_enable_rls` se aplicó con CRLF |
 | 4 | **D-65** — `/api/negocios/[slug]` público, sin uso, expone campos internos | Borrar o acotar con `select` |
 | 5 | **D-15** — uploads en disco local | Antes del deploy; evaluar Supabase Storage |

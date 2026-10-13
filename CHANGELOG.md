@@ -1,5 +1,46 @@
 # CHANGELOG
 
+## [Fase 7.4] — 2026-10-13 — Acceso según la suscripción (vencimiento + 5 días de gracia)
+
+### Regla
+- `activa` → acceso total. Vencida días 1–5 → acceso total + banner "Renovar ahora".
+  Vencida día 6+ (o `pendiente`) → solo `/configuracion/suscripcion`.
+  `pausada`/`suspendida`/`cancelada` → bloqueado (desde Fase 4.2).
+- Vencida = estado `vencida` o `fechaVencimiento` pasada (hasta que exista el job de 7.5,
+  la fecha es la fuente de verdad).
+- Negocio no operativo (inactivo, bloqueado o vencido sin gracia): su página pública muestra
+  "Servicio temporalmente no disponible" y no recibe reservas.
+
+### Cambios
+- `lib/suscripciones.ts`: `getAccesoSuscripcion()` y `negocioAtiendePublico()`.
+- `lib/tenant.ts`: `requireSession()` devuelve `acceso`; `requireTenantAccess()` responde
+  402 "Suscripción vencida" en `solo_pago`. Mismo corte en `PATCH /api/citas/[id]`.
+- `lib/dashboard.ts`: las páginas del panel redirigen a la pantalla de suscripción en
+  `solo_pago`; el layout muestra el banner de gracia.
+- `/c/[slug]`, `/c/[slug]/reservar`, `POST /api/citas`, `GET /api/disponibilidad`: corte
+  para negocios no operativos. Nuevo `components/booking/negocio-no-disponible.tsx`.
+- El checkout de Wompi sigue permitido en `solo_pago`.
+
+### Verificación
+- `scripts/test-acceso-suscripcion.mts`: 16/16 (función pura).
+- `scripts/test-tenant-isolation.mts`: 37/37, con 7 casos nuevos por HTTP (gracia → 200;
+  día 11 → 402 en el panel, 403 en la reserva pública, checkout accesible).
+- `scripts/test-booking-race.mts`: 5/5 · `tsc --noEmit`: 0 errores.
+- Sin verificar en pantalla: el banner de gracia y la página "no disponible".
+
+## [Fase 7.3] — 2026-10-13 — Pantallas de suscripción
+
+### Cambios
+- `/configuracion/suscripcion`: estado, plan, botón de pago y últimos pagos.
+- `/configuracion/suscripcion/resultado`: retorno desde Wompi; si el webhook no llegó,
+  confirma la transacción directamente con Wompi (idempotente, solo suscripciones propias).
+- `lib/wompi.ts`: `getAppUrl()` valida y limpia la URL de retorno. Aprendido en sandbox:
+  el firewall de Wompi responde 403 si la `redirect-url` contiene `localhost`, y Wompi
+  rechaza como "URL inválida" una dirección con espacios.
+
+### Pendiente
+- Completar en sandbox un pago aprobado y confirmar el webhook con un evento real.
+
 ## [Fase 7.2] — 2026-10-13 — Wompi backend: checkout firmado y webhook (sin verificar en sandbox)
 
 ### Cambios
