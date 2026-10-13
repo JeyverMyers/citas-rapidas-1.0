@@ -376,12 +376,12 @@ export function BookingWizard({
                         key={s.horaInicio}
                         onClick={() => {
                           setHora(s.horaInicio);
-                          if (profesionalId !== ANY) {
+                          if (profesionalId !== ANY && servicio) {
                             const qs = new URLSearchParams({
                               negocioId: negocio.id,
                               profesionalId,
                               fecha,
-                              duracion: String(servicio?.duracion ?? 40),
+                              servicioId: servicio.id,
                               hold: "true",
                               slot: s.horaInicio,
                             });
