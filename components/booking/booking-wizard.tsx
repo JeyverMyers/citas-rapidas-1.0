@@ -104,7 +104,6 @@ export function BookingWizard({
         nombre,
         telefono,
         metodoPago: mode === "wompi" ? "wompi" : "efectivo",
-        abonoPagado: mode === "wompi" ? Math.round(servicio.precio * 0.3) : 0,
       }),
     });
     const cita = await res.json().catch(() => null);

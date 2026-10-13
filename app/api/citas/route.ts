@@ -152,7 +152,7 @@ export async function POST(req: NextRequest) {
         horaFin: minutesToTimeDate(endMin),
         estado: EstadoCita.pendiente,
         precioFinal: servicio.precio,
-        abonoPagado: data.abonoPagado,
+        // D-66: abonoPagado queda en su default (0); solo un pago verificado lo modifica.
         metodoPago: data.metodoPago,
       },
       include: { profesional: true, servicio: true, cliente: true, negocio: true },

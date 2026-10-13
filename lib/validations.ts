@@ -25,8 +25,9 @@ export const crearCitaSchema = z.object({
     .regex(/^\d{2}:\d{2}$/, "Formato HH:MM"),
   nombre: z.string().min(2),
   telefono: z.string().min(7),
+  // D-66: metodoPago es solo la intención del cliente. El abono NO se acepta desde
+  // el navegador: lo registra el servidor cuando hay un pago verificado.
   metodoPago: z.enum(["wompi", "nequi", "efectivo"]).default("efectivo"),
-  abonoPagado: z.coerce.number().min(0).default(0),
   cualquierProfesional: z.boolean().optional(),
 });
 
