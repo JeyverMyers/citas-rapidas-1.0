@@ -26,8 +26,8 @@ Leer, en este orden y nada más al inicio:
 - **Hecho el 2026-10-13:**
   - Fase 7.0 — migración a Supabase (D-52; absorbió D-23, D-24, D-25, D-34, D-35, D-48, D-51; cerró D-62).
   - Fase 4 completa — D-44 (sesión releída de la DB), D-45 (rate limiting), D-66 (abonos solo desde el servidor), D-49 (aislamiento en escrituras), D-68 (holds), D-42 (batería multi-tenant), D-01 (carrera en la reserva).
-  - D-12 — horario real en la landing del negocio.
-- **Deudas:** 72 registros · 39 abiertas · 0 críticas · 5 altas (D-15, D-47, D-56, D-59, D-72).
+  - D-12 y D-72 — la landing del negocio muestra el horario real y ya no tiene calificación ni "más popular" inventados.
+- **Deudas:** 72 registros · 38 abiertas · 0 críticas · 4 altas (D-15, D-47, D-56, D-59).
 - **Próximo hito:** Wompi (Fases 7.2–7.6, checklist en D-46).
 
 ---
@@ -60,8 +60,7 @@ Correr la primera después de tocar cualquier endpoint de `app/api`, y la segund
 
 | # | Tarea | Notas |
 |---|---|---|
-| 1 | **D-72** — calificación y "más popular" inventados en la landing | Pendiente de decisión del usuario (quitar o no) |
-| 2 | **Wompi 7.2–7.6** | Verificar antes las llaves de sandbox en `.env`. D-66 ya resuelta. El botón de abono del wizard está oculto hasta 7.2 |
+| 1 | **Wompi 7.2–7.6** | Verificar antes las llaves de sandbox en `.env`. D-66 ya resuelta. El botón de abono del wizard está oculto hasta 7.2 |
 | 3 | **D-71** — saltos de línea de migraciones vs. checksum de Prisma | Antes del deploy. No forzar LF a ciegas: `1_enable_rls` se aplicó con CRLF |
 | 4 | **D-65** — `/api/negocios/[slug]` público, sin uso, expone campos internos | Borrar o acotar con `select` |
 | 5 | **D-15** — uploads en disco local | Antes del deploy; evaluar Supabase Storage |

@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [D-72] — 2026-10-13 — La landing del negocio ya no muestra datos inventados
+
+### Cambios
+- `app/(public)/c/[slug]/page.tsx`: se quitaron la calificación fija "4.9 · 128 reseñas"
+  (igual para todos los negocios; no existe un sistema de reseñas) y la etiqueta
+  "más popular", que se ponía siempre al servicio más barato.
+
+### Deudas
+- Cerradas: D-72. La verificación del caché estático de esa página queda en D-11.
+
 ## [D-12] — 2026-10-13 — La landing del negocio muestra el horario real
 
 ### Cambios
