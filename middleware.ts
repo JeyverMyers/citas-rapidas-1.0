@@ -42,6 +42,14 @@ export async function middleware(req: NextRequest) {
   }
 
   if (pathname === "/login" && token) {
+    // D-44: la página vio en DB que la sesión ya no es válida. Sin borrar la cookie,
+    // este middleware (que solo ve el JWT) devolvería al dashboard en un loop.
+    if (searchParams.get("sesion") === "expirada") {
+      const res = NextResponse.next();
+      res.cookies.delete("next-auth.session-token");
+      res.cookies.delete("__Secure-next-auth.session-token");
+      return res;
+    }
     if (token.rol === "super_admin") {
       return NextResponse.redirect(new URL("/super-admin", req.url));
     }

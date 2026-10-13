@@ -1,18 +1,17 @@
 import { redirect } from "next/navigation";
-import { getServerSession } from "next-auth";
-import { authOptions } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getSessionOrNull, SESION_EXPIRADA_URL } from "@/lib/tenant";
 
 export async function getDashboardContext() {
-  const session = await getServerSession(authOptions);
-  if (!session?.user) redirect("/login");
-  if (session.user.rol === "super_admin") redirect("/super-admin");
-  if (!session.user.negocioId) redirect("/login");
+  const user = await getSessionOrNull();
+  if (!user) redirect(SESION_EXPIRADA_URL);
+  if (user.rol === "super_admin") redirect("/super-admin");
+  if (!user.negocioId) redirect(SESION_EXPIRADA_URL);
 
   const negocio = await prisma.negocio.findUnique({
-    where: { id: session.user.negocioId },
+    where: { id: user.negocioId },
   });
-  if (!negocio) redirect("/login");
+  if (!negocio) redirect(SESION_EXPIRADA_URL);
 
-  return { session: session.user, negocio };
+  return { session: user, negocio };
 }

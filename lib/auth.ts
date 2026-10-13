@@ -28,13 +28,17 @@ export const authOptions: NextAuthOptions = {
             activo: true,
             negocioId: true,
             password: true,
-            negocio: { select: { slug: true } },
+            negocio: { select: { slug: true, activo: true } },
           },
         });
         if (!user) return null;
 
         const ok = await bcrypt.compare(parsed.data.password, user.password);
         if (!ok) return null;
+
+        // D-44: después del compare, para no revelar qué cuentas están desactivadas.
+        if (!user.activo) return null;
+        if (user.negocio && !user.negocio.activo) return null;
 
         return {
           id: user.id,
