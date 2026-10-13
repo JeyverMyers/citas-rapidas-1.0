@@ -1,6 +1,6 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { MapPin, Star, Instagram, Clock, ChevronRight, Phone } from "lucide-react";
+import { MapPin, Instagram, Clock, ChevronRight, Phone } from "lucide-react";
 import { getResumenHorarioNegocio } from "@/lib/availability";
 import { prisma } from "@/lib/prisma";
 import { formatCOP } from "@/lib/utils";
@@ -62,19 +62,6 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
               {negocio.nombre.charAt(0).toUpperCase()}
             </div>
           )}
-
-          {/* Rating */}
-          <div className="mb-4 inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-sm backdrop-blur-sm">
-            {[1, 2, 3, 4, 5].map((i) => (
-              <Star
-                key={i}
-                className={`h-3.5 w-3.5 ${i <= 4 ? "fill-current" : "fill-none"}`}
-                style={{ color }}
-              />
-            ))}
-            <span className="font-semibold" style={{ color }}>4.9</span>
-            <span className="text-white/50">· 128 reseñas</span>
-          </div>
 
           {/* Title */}
           <h1
@@ -145,7 +132,7 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
       <section className="mx-auto max-w-2xl px-5 pb-12">
         <h2 className="mb-6 font-display text-3xl uppercase">Servicios</h2>
         <div className="grid gap-3">
-          {negocio.servicios.map((s, idx) => (
+          {negocio.servicios.map((s) => (
             <div
               key={s.id}
               className="group relative flex items-center justify-between overflow-hidden rounded-2xl border border-white/8 bg-[#161616] p-5 transition-all hover:border-white/20 hover:bg-[#1c1c1c]"
@@ -163,9 +150,6 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
                 <p className="font-display text-xl" style={{ color }}>
                   {formatCOP(Number(s.precio))}
                 </p>
-                {idx === 0 && (
-                  <span className="text-xs text-white/30">más popular</span>
-                )}
               </div>
             </div>
           ))}
