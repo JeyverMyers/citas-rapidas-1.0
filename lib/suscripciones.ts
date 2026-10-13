@@ -1,4 +1,5 @@
 import { EstadoSuscripcion, Prisma } from "@prisma/client";
+import { ESTADOS_SUSCRIPCION_BLOQUEADOS } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { WOMPI_CURRENCY, type WompiTransaction } from "@/lib/wompi";
 
@@ -16,6 +17,50 @@ export type ResultadoPago =
   | "duplicado" // el mismo evento ya se había procesado
   | "referencia_desconocida" // la referencia no es de una suscripción nuestra
   | "monto_invalido"; // aprobado, pero el monto o la moneda no coinciden con el plan
+
+export type AccesoSuscripcion =
+  | "total" // suscripción al día
+  | "total_con_aviso" // vencida, dentro de los días de gracia: todo funciona + banner "renovar"
+  | "solo_pago" // vencida y sin gracia: solo la pantalla de suscripción
+  | "bloqueado"; // pausada, suspendida o cancelada por el super-admin
+
+export interface EstadoAcceso {
+  acceso: AccesoSuscripcion;
+  /** Días de gracia que quedan; solo tiene valor en "total_con_aviso". */
+  diasDeGraciaRestantes: number | null;
+}
+
+/**
+ * Qué puede hacer un negocio según su suscripción (Fase 7.4). Función pura.
+ * Vencida = estado "vencida" o fecha de vencimiento pasada (hasta que exista el job de 7.5,
+ * la fecha es la fuente de verdad). Día 1 a 5 después del vencimiento: gracia; día 6+: solo pago.
+ * Sin fecha de vencimiento no hay desde cuándo contar la gracia: una "vencida" sin fecha va a solo pago.
+ */
+export function getAccesoSuscripcion(
+  negocio: { estadoSuscripcion: EstadoSuscripcion; fechaVencimiento: Date | null },
+  ahora: Date = new Date(),
+): EstadoAcceso {
+  const { estadoSuscripcion, fechaVencimiento } = negocio;
+  if (ESTADOS_SUSCRIPCION_BLOQUEADOS.includes(estadoSuscripcion)) {
+    return { acceso: "bloqueado", diasDeGraciaRestantes: null };
+  }
+  if (estadoSuscripcion === "pendiente") {
+    return { acceso: "solo_pago", diasDeGraciaRestantes: null };
+  }
+
+  const fechaPasada = fechaVencimiento !== null && ahora > fechaVencimiento;
+  if (estadoSuscripcion !== "vencida" && !fechaPasada) {
+    return { acceso: "total", diasDeGraciaRestantes: null };
+  }
+  if (fechaVencimiento === null) {
+    return { acceso: "solo_pago", diasDeGraciaRestantes: null };
+  }
+
+  const diasVencido = Math.max(0, Math.floor((ahora.getTime() - fechaVencimiento.getTime()) / MS_POR_DIA));
+  return diasVencido < DIAS_DE_GRACIA
+    ? { acceso: "total_con_aviso", diasDeGraciaRestantes: DIAS_DE_GRACIA - diasVencido }
+    : { acceso: "solo_pago", diasDeGraciaRestantes: null };
+}
 
 export function precioEnCentavos(precio: Prisma.Decimal | number | string): number {
   return Math.round(Number(precio) * 100);
