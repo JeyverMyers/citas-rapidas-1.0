@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [Fase 7.0] — 2026-10-13 — Migración a Supabase/PostgreSQL (D-52)
+
+### Cambios
+- `prisma/schema.prisma`: `provider = "postgresql"` + `directUrl = env("DIRECT_URL")`.
+  Sin cambios de tipos (`Timestamptz` queda para D-50).
+- Historial de migraciones MySQL reemplazado por baseline `0_init_postgres`
+  (el historial viejo queda en git, commit `833e963`).
+- Migración `1_enable_rls`: RLS sin policies en las 14 tablas de `public`
+  (bloquea la API REST de Supabase; Prisma conecta como `postgres` y no se ve afectado).
+- Datos: migrada la configuración base (1 negocio, 2 usuarios, 3 profesionales,
+  3 servicios, 7 horarios) con `scripts/migrate-mariadb-to-supabase.mjs`.
+  Ids regenerados como uuid y passwords rotadas. Clientes y citas de prueba no se migraron.
+- `app/api/clientes/route.ts`: búsqueda por nombre con `mode: "insensitive"`
+  (PostgreSQL distingue mayúsculas; MariaDB no).
+- Textos "MySQL" en `app/error.tsx` y `app/page.tsx`; `.env.example` con URLs de Supabase.
+
+### Verificación
+- `migrate status`: up to date · `tsc --noEmit`: 0 errores.
+- Manual: login de ambas cuentas, alta de negocio, dashboard, landing pública,
+  reserva completa y búsqueda de clientes.
+
+### Deudas
+- Cerradas: D-52, D-62
+- Absorbidas por D-52: D-23, D-24, D-25, D-34, D-35, D-48, D-51
+- Abiertas: D-64 (Prisma 5.22 → 8.x pendiente)
+
 ## [Fase 6.8.5] — 2026-10-08 — Seguridad: rotación de passwords + hardening
 
 ### Cambios

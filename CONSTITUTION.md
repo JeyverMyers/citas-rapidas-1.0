@@ -57,7 +57,7 @@ Ahora: plataforma que sirve a cualquier negocio de citas.
 | Framework | Next.js (App Router) | 14.2 |
 | Lenguaje | TypeScript (strict) | 5.6 |
 | ORM | Prisma | 5.22 |
-| DB | MariaDB (XAMPP local) | 10.4 |
+| DB | PostgreSQL (Supabase) | gestionado |
 | Auth | NextAuth (JWT + CredentialsProvider) | 4.24 |
 | Hash | bcryptjs | 2.4 |
 | Validación | Zod | 3.23 |
@@ -101,7 +101,7 @@ INTERNET
            │
            ▼
 ┌──────────────────────┐
-│ MariaDB (XAMPP)      │
+│ PostgreSQL (Supabase)│
 │ 11+ tablas           │
 │ Migraciones version. │
 └──────────────────────┘
@@ -216,7 +216,7 @@ barberflow/
 
 ## 7. ESTADO ACTUAL (actualizar al cierre de cada fase)
 
-**Último commit conocido:** `edc72ee` — Fase 6.8.4
+**Último commit conocido:** `2dbc766` — Fase 7.0 (Supabase/PostgreSQL)
 **Working tree:** limpio
 **tsc --noEmit:** 0 errores
 
@@ -227,9 +227,11 @@ barberflow/
 - 3 — Features core (reservas, horarios, upload, UX)
 - 4 — (pendiente)
 - 5 — PWA
-- 6.0 a 6.8.4 — Refactor multi-nicho + rebrand + seguridad multi-tenant
+- 6.0 a 6.8.5 — Refactor multi-nicho + rebrand + seguridad multi-tenant
+- 7.0 — Migración a Supabase/PostgreSQL (D-52)
+- 7.1 — Modelos Wompi (PlanSuscripcion, Suscripcion, Pago)
 
-**Fase actual:** transición post-6.8.4 (auditoría de seguridad cerrada)
+**Fase actual:** post-7.0 (DB en Supabase); sigue Fase 4 (hardening) y 7.2–7.6 (Wompi)
 **Próximas:**
 - 6.9 — Bug responsive residual /configuracion mobile 393px
 - 7 (Wompi)
@@ -646,7 +648,7 @@ Para cada tarea, respondé con esta estructura:
 
 - **OmniRoute**: http://localhost:20128/v1 (en depuración)
 - **Kimi K3 free**: fallback cuando OmniRoute no funciona
-- **MariaDB**: XAMPP, puerto 3306, user root sin password
+- **DB**: Supabase PostgreSQL (`DATABASE_URL` pooler 6543 · `DIRECT_URL` 5432). MariaDB/XAMPP queda solo como respaldo histórico
 
 ### 15.5. Túnel HTTPS para desarrollo
 

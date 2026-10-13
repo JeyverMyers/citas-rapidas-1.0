@@ -8,7 +8,7 @@
 ## Qué es este proyecto
 
 **Citas Rápidas** — SaaS multi-nicho de gestión de citas para barberías, uñas, 
-spa, tatuajes y similares. Next.js 14 (App Router) fullstack + Prisma + MariaDB. 
+spa, tatuajes y similares. Next.js 14 (App Router) fullstack + Prisma + PostgreSQL (Supabase). 
 Multi-tenant con `negocioId` en todas las tablas. Suscripciones vía Wompi (Colombia).
 
 - **Usuario:** Jeyver Ballesteros Aguas
@@ -84,7 +84,7 @@ npx prisma generate           # Regenerar cliente (matar node antes si EPERM)
 
 **Backup DB:**
 ```powershell
-& "C:\xampp\mysql\bin\mysqldump.exe" -u root barberflow > backup_$(Get-Date -Format 'yyyyMMdd-HHmmss').sql
+# Supabase Dashboard → Database → Backups (o pg_dump con DIRECT_URL)
 ```
 
 **Túnel HTTPS para Wompi/Meta:**
@@ -92,7 +92,7 @@ npx prisma generate           # Regenerar cliente (matar node antes si EPERM)
 ngrok http 3000
 ```
 
-**Prisma en este proyecto:** `migrate dev` falla con P3006. Usar 
+**Prisma en este proyecto (PostgreSQL/Supabase):** las migraciones van por `DIRECT_URL` y cada tabla nueva lleva `ENABLE ROW LEVEL SECURITY`. Flujo: 
 `migrate diff --script --output <archivo>` + `migrate deploy`. Ver §6 de 
 `docs/DEUDAS.md`.
 

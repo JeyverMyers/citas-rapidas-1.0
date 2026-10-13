@@ -1,6 +1,6 @@
 # DEUDAS.md — Registro único de deudas técnicas · Citas Rápidas
 
-> **Última actualización:** 2026-10-08
+> **Última actualización:** 2026-10-13
 > **Fuente única** de deudas. `CONSTITUTION.md` (§8) y `CHANGELOG.md` solo
 > citan IDs; el detalle vive aquí.
 
@@ -42,23 +42,23 @@
 
 ---
 
-## 2. Resumen (al 2026-10-08)
+## 2. Resumen (al 2026-10-13)
 
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 13 | D-01, D-12, D-15, D-24, D-34, D-42, D-44, D-45, D-47, D-48, **D-52**, **D-56**, **D-59** |
-| 🟡 Media | 11 | D-03, D-08, D-25, D-46, D-49, D-50, D-51, **D-57**, **D-58**, **D-60**, **D-63** |
-| 🟢 Baja | 23 | 23 deudas (ver tabla) |
+| 🟠 Alta | 9 | D-01, D-12, D-15, D-42, D-44, D-45, D-47, **D-56**, **D-59** |
+| 🟡 Media | 9 | D-03, D-08, D-46, D-49, D-50, **D-57**, **D-58**, **D-60**, **D-63** |
+| 🟢 Baja | 21 | 21 deudas (ver tabla) |
 
-**Total:** 63 registros · 47 abiertas · 13 resueltas ·
-3 obsoletas, absorbidas o notas.
+**Total:** 64 registros · 39 abiertas · 15 resueltas ·
+10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
 pero la credencial **sigue expuesta** en el historial de git. **D-53 también 
 quedó resuelta** ese mismo día (README). El remedio real de ambas es **D-41**.
 
-**Camino crítico hacia producción:** resolver D-40/D-41 → D-52 (Supabase) 
+**Camino crítico hacia producción:** ~~D-40/D-41~~ ✅ → ~~D-52 (Supabase)~~ ✅ 
 → D-24/D-34/D-35/D-48 (absorben) → D-42/D-44/D-45 (Fase 4) → 
 Wompi (Fase 7.2–7.6) → Deploy.
 
@@ -90,9 +90,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-20 | Marca "BarberFlow" / "para barberías" en home y metadata raíz | — | ✅ Resuelta | 6.6.1 |
 | D-21 | Copy inconsistente en el resumen del wizard: "Profesional" vs "Cualquiera disponible" (`booking-wizard.tsx:429`) | 🟢 Baja | Abierta | Fase 6.4 |
 | D-22 | Enum `Rol` con claves `admin_barberia` / `barbero` desalineado con el schema | — | ✅ Resuelta | 6.5 |
-| D-23 | Fila duplicada de `20260922235259_fase3_1_horario_default_barberia` en `_prisma_migrations` (una con `finished_at` NULL). Obsoleta si D-52 se ejecuta (nueva DB limpia) | 🟢 Baja | Abierta | Fase 3.1 → absorbible por D-52 |
-| D-24 | `migrate dev` falla con P3006: el historial no se puede reproducir desde cero (`20260925_fase6_1_rename`, errno 150 en `_profesionaltoservicio`). **Reclasificada: bloquea el deploy.** Solución definitiva en D-52 (nuevo baseline PostgreSQL) | 🟠 Alta | Abierta | Fase 6.1 → absorber por D-52 |
-| D-25 | DDL no transaccional en MariaDB: `migrate deploy` puede dejar `finished_at = NULL`; ninguna migración es re-ejecutable (sin `IF NOT EXISTS`). Obsoleta si D-52 se ejecuta | 🟡 Media | Abierta | Fase 6.6.2a → absorbible por D-52 |
+| D-23 | Fila duplicada de `20260922235259_fase3_1_horario_default_barberia` en `_prisma_migrations` (una con `finished_at` NULL). Obsoleta si D-52 se ejecuta (nueva DB limpia) | — | ⚪ Absorbida | Fase 7.0 → D-52 (DB nueva) |
+| D-24 | `migrate dev` falla con P3006: el historial no se puede reproducir desde cero (`20260925_fase6_1_rename`, errno 150 en `_profesionaltoservicio`). **Reclasificada: bloquea el deploy.** Solución definitiva en D-52 (nuevo baseline PostgreSQL) | — | ⚪ Absorbida | Fase 7.0 → D-52 (baseline `0_init_postgres`) |
+| D-25 | DDL no transaccional en MariaDB: `migrate deploy` puede dejar `finished_at = NULL`; ninguna migración es re-ejecutable (sin `IF NOT EXISTS`). Obsoleta si D-52 se ejecuta | — | ⚪ Absorbida | Fase 7.0 → D-52 (PostgreSQL tiene DDL transaccional) |
 | D-26 | CTA "Ver demo" en `app/page.tsx:17` hardcodea `/c/Zebulum-Barber`. **Se cierra con D-56** (la nueva landing elimina ese CTA) | 🟢 Baja | Abierta | Fase 6.6 → absorber por D-56 |
 | D-27 | Nota de proceso: al grepear la marca, las keys de `TipoNegocio` y `NICHO_LABELS` contienen "barberia" a propósito; el scope de búsqueda debe cubrir todo `app/` y `components/` | — | 📝 Nota | 6.7.1 (vigente) |
 | D-28 | Sidebar con `w-64` hardcodeado causaba desborde horizontal en mobile | — | ✅ Resuelta | 6.8.1 |
@@ -101,8 +101,8 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-31 | Accesibilidad del `Sidebar`: faltan `aria-label`, `aria-current` y gestión de foco en el drawer | 🟢 Baja | Abierta | 6.8.2 |
 | D-32 | `Horario`: un solo turno por día y profesional (`@@unique`); la pausa de almuerzo requiere refactor | 🟢 Baja | Abierta | Fase 2 |
 | D-33 | `Usuario.email` es `@unique` global; no se puede reutilizar entre negocios | 🟢 Baja | Abierta | Fase 2 |
-| D-34 | Case sensitivity: tablas antiguas en minúsculas y nuevas en PascalCase; funciona en Windows, puede romper en Linux. **Obsoleta si D-52 se ejecuta** (PostgreSQL no distingue) | 🟠 Alta | Abierta | Fase 2 → absorber por D-52 |
-| D-35 | Bloque idempotente de `slotKey` usa `ADD COLUMN IF NOT EXISTS` (válido en MariaDB 10.4, no en MySQL 8). Obsoleta con D-52 | 🟢 Baja | Abierta | Fase 2 → absorbible por D-52 |
+| D-34 | Case sensitivity: tablas antiguas en minúsculas y nuevas en PascalCase; funciona en Windows, puede romper en Linux. **Obsoleta si D-52 se ejecuta** (PostgreSQL no distingue) | — | ⚪ Absorbida | Fase 7.0 → D-52 |
+| D-35 | Bloque idempotente de `slotKey` usa `ADD COLUMN IF NOT EXISTS` (válido en MariaDB 10.4, no en MySQL 8). Obsoleta con D-52 | — | ⚪ Absorbida | Fase 7.0 → D-52 |
 | D-36 | Migración no reproducible en DB fresca (resuelta con el baseline `0_init`; reabierta como D-24) | — | ✅ Resuelta | 2026-09-22 (Fase 2) |
 | D-37 | Test IDOR del Fix 1 (DELETE servicios) con un 2º tenant | — | ⚪ Absorbida | Fase 1 → D-42 |
 | D-38 | `panel.tsx` sin newline final (cosmético) | 🟢 Baja | Abierta | Fase 1 |
@@ -115,11 +115,11 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-46 | Checklist de seguridad Wompi en sandbox. Incluye: checkout con firma de integridad en el servidor; webhook validado con checksum y respondido rápido; idempotencia por referencia única; re-consulta de la transacción; manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING; decidir cobro manual vs automático; período de gracia; probar en sandbox antes de producción. **Sub-tarea:** eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env` y `.env.example` cuando Fase 7.2 implemente el checkout firmado | 🟡 Media | Abierta | Fase 7.2–7.6 |
 | D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada) | 🟠 Alta | Abierta | Antes de abrir al público (Fase 8) |
-| D-48 | Baseline de migraciones nuevo para un deploy limpio en Linux (ver D-24, D-34, D-35). **Se ejecuta como parte de D-52** (baseline PostgreSQL) | 🟠 Alta | Abierta | Antes de Fase 8 → absorberse en D-52 |
+| D-48 | Baseline de migraciones nuevo para un deploy limpio en Linux (ver D-24, D-34, D-35). **Se ejecuta como parte de D-52** (baseline PostgreSQL) | — | ⚪ Absorbida | Fase 7.0 → D-52 (baseline `0_init_postgres`) |
 | D-49 | Defensa en profundidad: `update`/`delete` por `id` sin `negocioId` en el `where` (seguimiento de D-29). Nota: `updateMany` puede romper `include`; validar `negocioId` antes del `update` como alternativa | 🟡 Media | Abierta | 6.8.4 |
 | D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
-| D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | 🟡 Media | Abierta | Propuesta del auditor · absorber por D-52 |
-| **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | Abierta | Pre-Fase 8 (Fase 8.5) |
+| D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | — | ⚪ Absorbida | Fase 7.0 → D-52 (se abandona MariaDB) |
+| **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | ✅ Resuelta | Fase 7.0 · `ef740ea` · 2026-10-13 |
 | D-53 | Credenciales demo expuestas en `README.md:26-30` (sección "Cuentas demo (seed)"). **RESUELTA (2026-10-08):** sección eliminada y reemplazada por un hint de 2 líneas sin credenciales (el seed imprime las cuentas en consola). **La credencial del super admin sigue viva en el historial de git** → el remedio real es D-41. El resto de obsolescencias del README quedan en D-55 | 🔴 Crítica | ✅ Resuelta | `d503cb6` · 2026-10-08 |
 | **D-54** | **Auto-exposición del registro de deudas.** `docs/DEUDAS.md` citaba en texto claro credenciales reales: la **password por defecto del panel** (D-40) y los **correos de las cuentas admin/super** (D-08, D-39, D-41, D-53), violando su propia regla de las líneas 21-22. **SANITIZADO el 2026-10-08:** todas las citas usan `[REDACTED]` conservando `archivo:línea` + tipo de credencial. No hubo fuga fuera del repo: el historial de git ya contenía estas cadenas (ver D-41, D-53) | 🟡 Media | ✅ Resuelta | 2026-10-08 (sanitización aplicada) |
 | D-55 | README desactualizado: título `BarberFlow` (marca cambió a Citas Rápidas), `MySQL 8` (es MariaDB 10.4), `npx prisma db push` (flujo incorrecto — usar migrate diff + deploy). Revisar cuando se limpie CHANGELOG/CONSTITUTION | 🟢 Baja | Abierta | Detectada 2026-10-08 |
@@ -129,8 +129,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-59 | **Centro de Ayuda (FAQ + Guías + Soporte).** Sistema de ayuda autoservicio escalonado en 3 niveles para el dueño del negocio: (a) **Preguntas frecuentes** — FAQ con búsqueda, respuestas cortas y videos de 30-60 seg; (b) **Guías paso a paso** — documentación navegable para configuración inicial, agenda, clientes, servicios, profesionales, reportes; (c) **Contactar soporte** — canal único (WhatsApp con horario comercial L-V 9am-6pm) al que solo llega el ~5% de consultas que FAQ y guías no resuelven. **Accesible desde el dashboard del negocio** (botón "? Ayuda"). **Crítico para escalar con precio bajo:** sin este sistema, el 100% del soporte cae en el fundador y consume el margen. Ejecutar antes de vender los primeros 20 negocios. Ver detalle en sección 4 | 🟠 Alta | Abierta | Detectada 2026-10-08 · pre-venta |
 | D-60 | **Vista previa del dashboard en la landing pública.** Mostrar el dashboard del dueño del negocio en la landing principal (D-56): (a) sección dedicada con preview visual; o (b) modal/popup al hacer clic en "Para Negocios". Opciones técnicas: screenshot estático de alta calidad, video loop de 10-15 seg, o iframe con datos demo. Recomendado empezar con screenshot o video; evitar iframe por mantenimiento. Objetivo: "show, don't tell" para conversión. **Depende de D-56 + D-57.** Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 · post-D-57 |
 | D-61 | **Redes sociales + videos de onboarding (post-venta).** (a) **Reservar handles** `@citasrapidas` en Instagram, TikTok, X aunque no se usen todavía (evita que terceros los tomen); (b) **Contenido post-venta:** videos cortos de onboarding para el dueño del negocio, tips y casos de uso, testimonios de primeros clientes. **Postergable:** primero vender, después hacer contenido. Evaluar después de los primeros clientes con casos reales. Ver detalle en sección 4 | 🟢 Baja | Abierta | Detectada 2026-10-08 · post-venta |
-| D-62 | **Drift schema↔DB en `Usuario.id`.** El schema declara `id String @id @default(uuid())` pero la DB real tiene IDs numéricos (`1003072526`, `1003072527`). Probablemente insertados por SQL manual en fases tempranas. No afecta el login (se filtra por `email`), pero es inconsistencia estructural. Revisar en sesión dedicada a sanear la DB. Ver detalle en sección 4 | 🟢 Baja | Abierta | Detectada 2026-10-08 |
+| D-62 | **Drift schema↔DB en `Usuario.id`.** El schema declara `id String @id @default(uuid())` pero la DB real tiene IDs numéricos (`1003072526`, `1003072527`). Probablemente insertados por SQL manual en fases tempranas. No afecta el login (se filtra por `email`), pero es inconsistencia estructural. Revisar en sesión dedicada a sanear la DB. Ver detalle en sección 4. **RESUELTA (2026-10-13):** al migrar a Supabase se regeneraron todos los ids como uuid | 🟢 Baja | ✅ Resuelta | Fase 7.0 · 2026-10-13 (con D-52) |
 | D-63 | **Recuperación de contraseña (self-service).** Feature "¿Olvidaste tu contraseña?" para dueños y super-admin. Requiere: (a) servicio de email transaccional (Resend / SendGrid / Postmark); (b) modelo Prisma `PasswordResetToken` con TTL 1h + single-use; (c) endpoints `/api/auth/forgot-password` y `/api/auth/reset-password`; (d) páginas `/recuperar` + `/recuperar/[token]`; (e) rate limiting (D-45); (f) templates HTML de email. **Alternativa para dev:** usar `set-dev-password.mjs`. Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 |
+| D-64 | **Actualización de Prisma pendiente.** El CLI avisa `5.22.0 → 8.0.0-rc.22`. Es un salto de 3 versiones mayores y además release candidate: **no actualizar** hasta que haya versión estable y una sesión dedicada con pruebas (cliente, migraciones, `directUrl`, tipos `Decimal`/`Json`) | 🟢 Baja | Abierta | Detectada 2026-10-13 |
 
 ---
 
@@ -246,7 +247,16 @@ wizard, política de tratamiento de datos y términos para los negocios (el
 negocio es responsable de los datos de sus clientes; la plataforma actúa 
 como encargada). No es asesoría legal: revisar con un profesional.
 
-**D-52 — Migración a Supabase/PostgreSQL.** 
+**D-52 — RESUELTA el 2026-10-13 (Fase 7.0).** Provider `postgresql` + `directUrl`; 
+baseline `0_init_postgres` (sin cambios de tipos); migración `1_enable_rls` (RLS 
+sin policies en las 14 tablas); configuración base migrada con 
+`scripts/migrate-mariadb-to-supabase.mjs` (ids regenerados como uuid → cierra 
+D-62; passwords rotadas; clientes y citas de prueba descartados). Cambio de 
+comportamiento atendido: búsqueda de clientes con `mode: "insensitive"`. 
+Pendiente relacionado: el slug ahora distingue mayúsculas (ver D-07). El plan 
+original se conserva abajo como referencia.
+
+**D-52 — Migración a Supabase/PostgreSQL (plan original).** 
 
 **Motivación:** La base de datos local MariaDB (XAMPP) impide un 
 despliegue limpio y presenta problemas de compatibilidad (case-sensitivity 
@@ -700,6 +710,7 @@ requisitos completos. **Alternativa temporal:** usar `set-dev-password.mjs`
 | Nueva (2026-10-08) | — | `D-61` (redes sociales + videos) |
 | Nueva (2026-10-08) | — | `D-62` (drift Usuario.id) |
 | Nueva (2026-10-08) | — | `D-63` (recuperación de contraseña) |
+| Nueva (2026-10-13) | — | `D-64` (actualización de Prisma pendiente) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -724,7 +735,7 @@ se delega a este documento, resolviendo la contradicción.
 
 ## 6. Notas operativas (no son deudas)
 
-### 6.1. Flujo de migraciones — ACTUAL (MariaDB, pre-D-52)
+### 6.1. Flujo de migraciones — HISTÓRICO (MariaDB, pre-D-52)
 
 Verificado el 2026-10-07 (Fase 7.1):
 
@@ -764,6 +775,22 @@ Una vez migrado a Supabase:
 - Prisma bypasea RLS (conecta como `postgres`): el aislamiento 
   multi-tenant sigue siendo responsabilidad de la app
 - Supabase Studio permite ver tablas, ejecutar queries, gestionar usuarios
+
+**Reglas verificadas el 2026-10-13 (Fase 7.0):**
+- **Flujo probado:** `migrate diff --script --output <carpeta>/migration.sql` + 
+  `migrate deploy`. `migrate dev` sobre Supabase **aún no se probó**; verificarlo 
+  antes de adoptarlo como flujo.
+- **RLS obligatorio:** toda tabla nueva lleva `ALTER TABLE "X" ENABLE ROW LEVEL 
+  SECURITY;` en la misma migración. Sin eso queda expuesta por la API REST de 
+  Supabase a quien tenga la anon key. No se crean policies: Prisma conecta como 
+  `postgres` y no las necesita.
+- **BOM:** VS Code en Windows puede guardar el `.sql` con BOM UTF-8. Verificar con 
+  `ReadAllBytes` que los primeros bytes sean `45,45,32` (`-- `) antes de 
+  `migrate deploy`.
+- **`DATABASE_URL`** (pooler, 6543) debe llevar `?pgbouncer=true`.
+- **Mayúsculas:** PostgreSQL compara texto distinguiendo mayúsculas. Las búsquedas 
+  con `contains` necesitan `mode: "insensitive"`; el slug y el email se comparan 
+  exactos (el login ya normaliza el email a minúsculas).
 
 ### 6.3. Otros aprendizajes
 
@@ -821,6 +848,7 @@ aleatorias de 16+ caracteres.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-52 resuelta (Fase 7.0, migración a Supabase/PostgreSQL).** Absorbidas D-23, D-24, D-25, D-34, D-35, D-48 y D-51; **D-62 resuelta** (ids regenerados como uuid). Añadida **D-64** (actualización de Prisma pendiente). §6.1 pasa a histórico; §6.2 suma reglas de RLS, BOM, pooler y mayúsculas. Total: 64 registros · 39 abiertas · 15 resueltas.
 - **2026-10-08** — **D-40 y D-41 cerradas.** Rotadas passwords de las 2 cuentas reales. Añadidas **D-62** (drift `Usuario.id`) y **D-63** (recuperación de contraseña). Nuevas notas operativas §6.5 (autofill) y §6.6 (passwords dev). Total: 63 registros · 0 críticas.
 - **2026-10-08** — Añadidas **D-58** (theming por negocio + branding obligatorio), **D-59** (Centro de Ayuda: FAQ + Guías + Soporte), **D-60** (vista previa dashboard), **D-61** (redes sociales + videos). Total: 61 registros.
 - **2026-10-08** — Añadidas **D-56** (landing rediseñada + CTA directorio de negocios) y **D-57** (mejoras visuales integrales con Claude Pro + ECC). D-56 cierra D-26 cuando se implemente. Total: 57 registros.
