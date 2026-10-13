@@ -225,13 +225,13 @@ barberflow/
 - 1 — 8 fixes de seguridad
 - 2 — Modelo de datos completo
 - 3 — Features core (reservas, horarios, upload, UX)
-- 4 — parcial: 4.1 auth hardening (D-44), 4.2 rate limiting (D-45), 4.3 abonos (D-66), 4.4 aislamiento en escrituras (D-49) y 4.5 holds (D-68) hechos; faltan D-42 y D-01
+- 4 — parcial: 4.1 auth hardening (D-44), 4.2 rate limiting (D-45), 4.3 abonos (D-66), 4.4 aislamiento en escrituras (D-49), 4.5 holds (D-68) y 4.6 batería multi-tenant (D-42) hechos; falta D-01 (locks en la reserva)
 - 5 — PWA
 - 6.0 a 6.8.5 — Refactor multi-nicho + rebrand + seguridad multi-tenant
 - 7.0 — Migración a Supabase/PostgreSQL (D-52)
 - 7.1 — Modelos Wompi (PlanSuscripcion, Suscripcion, Pago)
 
-**Fase actual:** post-4.3 (DB en Supabase, auth endurecida, rate limiting, abonos solo desde el servidor); sigue el resto de Fase 4 (D-42, D-01) y 7.2–7.6 (Wompi)
+**Fase actual:** post-4.3 (DB en Supabase, auth endurecida, rate limiting, abonos solo desde el servidor); sigue D-01 (última de Fase 4) y 7.2–7.6 (Wompi)
 **Próximas:**
 - 6.9 — Bug responsive residual /configuracion mobile 393px
 - 7 (Wompi)

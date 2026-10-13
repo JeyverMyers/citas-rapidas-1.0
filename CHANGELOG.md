@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [Fase 4.6] — 2026-10-13 — Batería de aislamiento multi-tenant (D-42)
+
+### Cambios
+- Nuevo `scripts/test-tenant-isolation.mts`: crea dos negocios temporales, inicia
+  sesión por HTTP como admin de uno y verifica que no puede leer ni escribir datos
+  del otro, que sí puede operar los suyos y que la DB del otro queda intacta.
+  Borra todo lo que crea.
+
+### Verificación
+- Corrida del 2026-10-13: 30/30 casos (1 sin sesión, 17 ataques, 6 controles,
+  6 comprobaciones en DB). Sin restos `test-iso-*` en la base.
+
+### Uso
+- `npm run dev` en otra terminal y `npx tsx scripts/test-tenant-isolation.mts`.
+  Correrla después de tocar cualquier endpoint de `app/api`.
+
+### Deudas
+- Cerradas: D-42
+
 ## [Fase 4.5] — 2026-10-13 — fix(seguridad): holds y aislamiento en disponibilidad (D-68)
 
 ### Cambios

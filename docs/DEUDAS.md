@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 7 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59** |
+| 🟠 Alta | 6 | D-01, D-12, D-15, D-47, **D-56**, **D-59** |
 | 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
 | 🟢 Baja | 23 | 23 deudas (ver tabla) |
 
-**Total:** 71 registros · 41 abiertas · 20 resueltas ·
+**Total:** 71 registros · 40 abiertas · 21 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -109,7 +109,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-39 | Credenciales demo visibles en el login público (`app/login/page.tsx:105-110`). **RESUELTA en la UI (2026-10-08):** bloque 105-110 eliminado + `useState` iniciales limpiados (líneas 13-14: el formulario nacía prellenado con el correo del admin demo `[REDACTED]` y la password). **D-41 (rotar passwords en la DB) sigue abierta como remedio real:** la credencial sigue viva en el historial de git y persiste en `README.md:26-30` (→ D-53) | 🔴 Crítica | ✅ Resuelta | `1847864` · 2026-10-08 |
 | D-40 | **RESUELTA (2026-10-08).** Eliminado el `useState` con la password conocida y el input manual del panel super-admin; el backend ahora genera password aleatoria de 16 caracteres con `generarPassword()` y la devuelve una sola vez para mostrarla en modal. Negocios ya creados mantienen password vieja (cubierto por D-41) | 🔴 Crítica | ✅ Resuelta | `ad5a334` · 2026-10-08 |
 | D-41 | **RESUELTA (2026-10-08).** Rotadas las passwords de las **2 cuentas reales** de la DB (`owner@barberflow.com`, `admin@zebulum.com`). **Corrección de alcance:** las cuentas fantasma `super@barberflow.com` (D-39) y `admin@vikingo.com` (D-53) **no existen en la DB**, no se rotaron. **Nota:** el "login fallido tras rotar" fue causado por el **autofill del navegador** (ver §6.5), no por los hashes | 🔴 Crítica | ✅ Resuelta | `eb0c01d` · 2026-10-08 |
-| D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
+| D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37. **RESUELTA (2026-10-13):** batería repetible `scripts/test-tenant-isolation.mts` (30 casos por HTTP contra el servidor de desarrollo) | 🟠 Alta | ✅ Resuelta | Fase 4.6 · 2026-10-13 |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | ✅ Resuelta | Fase 4.1 · `1e471a1` · 2026-10-13 |
 | D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | ✅ Resuelta | Fase 4.2 · `4ea0797` · 2026-10-13 |
@@ -236,7 +236,19 @@ falla en una base vacía (`20260925_fase6_1_rename`) y las mayúsculas de
 tablas no se han probado en Linux. *Solución definitiva:* migrar a 
 PostgreSQL en Supabase (D-52) y generar un nuevo baseline.
 
-**D-42 — Sin tests con un 2º tenant.** El aislamiento multi-tenant solo se 
+**D-42 — RESUELTA el 2026-10-13 (Fase 4.6).** `scripts/test-tenant-isolation.mts` 
+crea dos negocios temporales (A y B, slug `test-iso-…`, cuentas con password 
+aleatoria generada en el script), inicia sesión por HTTP como admin de A y 
+ejecuta 30 casos: 1 sin sesión (401), 17 ataques contra datos de B (lecturas y 
+altas → 403; edición/borrado con ids de B → 404; vincular servicios de B → 400; 
+disponibilidad cruzada → 404; super-admin → 403), 6 controles sobre datos propios 
+(200) y 6 comprobaciones en la DB de que B quedó intacto. Borra todo al terminar. 
+Resultado del 2026-10-13: 30/30. **Correrla después de tocar cualquier endpoint:** 
+`npm run dev` en otra terminal y `npx tsx scripts/test-tenant-isolation.mts`. 
+**No cubre:** `/api/upload` y `/api/horarios` (usan solo el negocio de la sesión, 
+no aceptan `negocioId` del cliente), ni el rol `profesional`.
+
+**D-42 — Sin tests con un 2º tenant (descripción original).** El aislamiento multi-tenant solo se 
 ha verificado leyendo código. *Solución:* crear un tenant B en una DB de 
 pruebas y escribir pruebas de acceso cruzado por endpoint sensible.
 
@@ -964,6 +976,7 @@ a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-42 resuelta (Fase 4.6):** batería `scripts/test-tenant-isolation.mts`, 30/30 casos. Total: 71 registros · 40 abiertas · 21 resueltas.
 - **2026-10-13** — **D-68 resuelta (Fase 4.5, `74ea908`):** `/api/disponibilidad` valida el profesional contra el negocio, toma la duración del hold de la DB y limita holds por IP. Resto aceptado: hold por GET y tope solo por IP. Total: 71 registros · 41 abiertas · 20 resueltas.
 - **2026-10-13** — **D-49 resuelta (Fase 4.4, `e6eb729`):** cerrada una escritura entre negocios en `PATCH /api/profesionales` + `negocioId` en todos los `update`/`delete`. Añadidas **D-68** (holds sobre cualquier negocio), **D-69** (`PATCH` super-admin sin Zod) y **D-70** (doble incremento de visitas). D-42 sigue abierta: hubo una prueba cruzada manual, falta la batería formal. Añadida también **D-71** (saltos de línea de migraciones vs. checksum de Prisma). Total: 71 registros · 42 abiertas · 19 resueltas.
 - **2026-10-13** — **D-66 resuelta (Fase 4.3, `b6abda4`):** la reserva pública ya no acepta `abonoPagado` del cliente; botón de Wompi oculto hasta la Fase 7.2. Total: 67 registros · 39 abiertas · 18 resueltas.
