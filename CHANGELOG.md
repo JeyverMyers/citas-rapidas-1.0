@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [Fase 4.4] — 2026-10-13 — fix(seguridad): aislamiento por negocio en escrituras (D-49)
+
+### Cambios
+- `app/api/profesionales/route.ts`: `PATCH` verificaba el `negocioId` del body pero
+  actualizaba solo por `id` → se podía editar un profesional de otro negocio. Ahora
+  lee con `{ id, negocioId }` (404 si no es del negocio) y valida que los
+  `servicioIds` pertenezcan al negocio (`POST` y `PATCH`).
+- `update`/`delete` con `where: { id, negocioId }` en profesionales, servicios y
+  `citas/[id]`.
+
+### Verificación
+- `tsc --noEmit`: 0 errores.
+- Manual: `PATCH` cruzado desde la sesión de otro negocio → 404 y registro intacto;
+  edición normal de profesional, servicio y estado de cita sin cambios.
+
+### Deudas
+- Cerradas: D-49
+- Abiertas: D-68 (holds sobre cualquier negocio vía `/api/disponibilidad`),
+  D-69 (`PATCH` super-admin sin Zod), D-70 (doble incremento de `totalVisitas`)
+
 ## [Fase 4.3] — 2026-10-13 — La reserva pública no acepta abonos del cliente (D-66)
 
 ### Cambios

@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 7 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59** |
-| 🟡 Media | 10 | D-03, D-08, D-46, D-49, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65** |
-| 🟢 Baja | 22 | 22 deudas (ver tabla) |
+| 🟠 Alta | 8 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59**, **D-68** |
+| 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
+| 🟢 Baja | 23 | 23 deudas (ver tabla) |
 
-**Total:** 67 registros · 39 abiertas · 18 resueltas ·
+**Total:** 71 registros · 42 abiertas · 19 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -116,7 +116,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-46 | Checklist de seguridad Wompi en sandbox. Incluye: checkout con firma de integridad en el servidor; webhook validado con checksum y respondido rápido; idempotencia por referencia única; re-consulta de la transacción; manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING; decidir cobro manual vs automático; período de gracia; probar en sandbox antes de producción. **Sub-tarea:** eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env` y `.env.example` cuando Fase 7.2 implemente el checkout firmado | 🟡 Media | Abierta | Fase 7.2–7.6 |
 | D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada) | 🟠 Alta | Abierta | Antes de abrir al público (Fase 8) |
 | D-48 | Baseline de migraciones nuevo para un deploy limpio en Linux (ver D-24, D-34, D-35). **Se ejecuta como parte de D-52** (baseline PostgreSQL) | — | ⚪ Absorbida | Fase 7.0 → D-52 (baseline `0_init_postgres`) |
-| D-49 | Defensa en profundidad: `update`/`delete` por `id` sin `negocioId` en el `where` (seguimiento de D-29). Nota: `updateMany` puede romper `include`; validar `negocioId` antes del `update` como alternativa | 🟡 Media | Abierta | 6.8.4 |
+| D-49 | Defensa en profundidad: `update`/`delete` por `id` sin `negocioId` en el `where` (seguimiento de D-29). Nota: `updateMany` puede romper `include`; validar `negocioId` antes del `update` como alternativa | 🟡 Media | ✅ Resuelta | Fase 4.4 · `e6eb729` · 2026-10-13 |
 | D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
 | D-51 | MariaDB 10.4 (XAMPP) ya no tiene soporte; en producción usar 10.11 LTS u 11.4 LTS. **Obsoleta con D-52** (se abandona MariaDB) | — | ⚪ Absorbida | Fase 7.0 → D-52 (se abandona MariaDB) |
 | **D-52** | **Migración a Supabase/PostgreSQL.** Reemplazar MariaDB por PostgreSQL gestionado en Supabase para eliminar el bloqueo de despliegue (D-24, D-34) y preparar el entorno de producción. **Absorbe D-23, D-24, D-25, D-34, D-35, D-48, D-51.** Aprovecha que la DB actual está prácticamente vacía (solo 1 negocio). Detalle completo en sección 4. | 🟠 Alta | ✅ Resuelta | Fase 7.0 · `ef740ea` · 2026-10-13 |
@@ -135,6 +135,10 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-65 | **`GET /api/negocios/[slug]` público, sin uso y con fuga de campos internos.** Ningún componente lo llama, pero responde sin autenticación con la fila completa de `Negocio` (plan, `estadoSuscripcion`, `fechaVencimiento`) y de cada `Profesional` (incluida `comision`). Solución: borrar el endpoint, o devolver solo campos públicos con `select` explícito. Revisar también `middleware.ts`, que lista `/api/negocios` como API pública | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-45) |
 | D-66 | **`POST /api/citas` acepta `abonoPagado` y `metodoPago` del cliente** (`app/api/citas/route.ts`). Una reserva pública puede declararse como ya pagada. Solución: en reservas públicas forzar `abonoPagado = 0` en el servidor y dejar que solo el webhook de pago o un usuario autenticado del negocio registre abonos. **Resolver antes de Wompi (Fase 7.2).** **RESUELTA (2026-10-13):** `crearCitaSchema` ya no acepta `abonoPagado`, el `POST` no lo escribe (la cita nace con el default 0) y el wizard no lo envía. `metodoPago` queda solo como intención del cliente. El botón "Pagar abono con Wompi (30%)" se ocultó hasta la Fase 7.2: abría un checkout sin firma de integridad (ver D-46) | 🟠 Alta | ✅ Resuelta | Fase 4.3 · `b6abda4` · 2026-10-13 |
 | D-67 | **Latencia del rate limit.** Cada chequeo es una escritura en la DB. Medido el 2026-10-13 desde la máquina de desarrollo (Colombia → us-east-1): ~0,5 s por llamada, incluyendo abrir la conexión (no se midió por separado). Medir en el deploy con la app cerca de la DB; si pesa, bajar a un chequeo por request en el login (hoy son 2) o migrar el contador a Redis/Upstash (es reemplazar `checkRateLimit`) | 🟢 Baja | Abierta | Detectada 2026-10-13 · medir en Fase 8 |
+| D-68 | **`GET /api/disponibilidad` (público) no valida que el `profesionalId` pertenezca al `negocioId`, y con `hold=true` crea un hold por GET.** Cualquiera puede bloquear horarios de cualquier negocio durante el TTL del hold (5 min) y repetirlo: en el peor caso, **DoS completo de la reserva de un negocio** (todos los slots bloqueados de forma continua). El rate limit de 120/min por IP (D-45) lo mitiga pero no lo elimina. Solución: validar `{ id: profesionalId, negocioId, activo: true }` antes de calcular slots; mover la creación del hold a un `POST`; limitar holds simultáneos por IP. Relacionada con D-06 (`computeFreeSlots` sin `negocioId`) y D-01 | 🟠 Alta | Abierta | Detectada 2026-10-13 (auditoría D-49) |
+| D-69 | **`PATCH /api/super-admin/negocios` sin validación Zod.** El body se castea a un tipo TS; un `plan` o `estadoSuscripcion` inválido llega a Prisma y termina en error 500 sin `try/catch`. Solo lo alcanza un super_admin autenticado. Solución: schema Zod con los enums reales (los 6 estados) + respuesta 400 | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-49) |
+| D-70 | **`PATCH /api/citas/[id]`: marcar "completada" dos veces incrementa `totalVisitas` dos veces.** No compara con el estado anterior. Solución: incrementar solo si `existing.estado !== "completada"` (y decidir si se descuenta al revertir) | 🟢 Baja | Abierta | Detectada 2026-10-13 (auditoría D-49) |
+| D-71 | **Saltos de línea de las migraciones vs. checksum de Prisma.** `prisma/migrations/1_enable_rls/migration.sql` se creó y se aplicó con CRLF, pero git lo guarda con LF (`core.autocrlf=true`): en un clon limpio o en el deploy el archivo tendrá otro contenido que el aplicado, y Prisma guarda un checksum por migración. **Sin verificar** qué hace Prisma 5.22 ante esa diferencia (se cree que `migrate deploy` solo avisa y `migrate dev` pide reset). Plan: (1) confirmarlo en la documentación de Prisma; (2) probar `migrate status` en un clon limpio; (3) decidir entre `.gitattributes` con `-text` para `prisma/migrations/` o corregir el checksum en `_prisma_migrations`. Hoy `migrate status` da "up to date" en la máquina de desarrollo. Reemplaza la nota §6.12 | 🟡 Media | Abierta | Detectada 2026-10-13 · antes de Fase 8 |
 
 ---
 
@@ -492,7 +496,21 @@ se revirtió a propósito → `resolve --rolled-back`. `resolve --applied` no
 actualiza la fila fallida: inserta una nueva, y hay que limpiar las filas 
 sobrantes junto con D-23.
 
-**D-49 — Defensa en profundidad.** `update`/`delete` con `negocioId` en el 
+**D-49 — RESUELTA el 2026-10-13 (Fase 4.4, `e6eb729`).** La auditoría encontró más 
+que defensa en profundidad: **`PATCH /api/profesionales` permitía escritura entre 
+negocios.** Validaba que el `negocioId` del body fuera el del usuario, pero 
+actualizaba el profesional solo por `id`, sin comprobar que ese registro fuera 
+de ese negocio. Además `POST`/`PATCH` aceptaban `servicioIds` de otros negocios. 
+D-43 no lo detectó porque buscaba el patrón de spread condicional; **este es 
+otro patrón: validar el `negocioId` que manda el cliente en vez del `negocioId` 
+del registro.** Fix: lectura previa con `{ id, negocioId }` + 404; validación de 
+`servicioIds` contra el negocio; y `where: { id, negocioId }` en todos los 
+`update`/`delete` de profesionales, servicios y citas (Prisma 5 lo admite en 
+`update`/`delete`, sin `updateMany` ni romper `include`). Verificado con un 
+`PATCH` cruzado real desde la sesión del segundo negocio: 404 y el registro 
+intacto. Hallazgos derivados: D-68, D-69, D-70.
+
+**D-49 — Defensa en profundidad (descripción original).** `update`/`delete` con `negocioId` en el 
 `where` (`updateMany`/`deleteMany`), como ya se hace en el borrado de 
 servicios. Nota: `updateMany` puede romper `include`; validar `negocioId` 
 antes del `update` como alternativa.
@@ -746,6 +764,10 @@ requisitos completos. **Alternativa temporal:** usar `set-dev-password.mjs`
 | Nueva (2026-10-13) | — | `D-65` (`/api/negocios/[slug]` expone campos internos) |
 | Nueva (2026-10-13) | — | `D-66` (`abonoPagado` desde el cliente) |
 | Nueva (2026-10-13) | — | `D-67` (latencia del rate limit) |
+| Nueva (2026-10-13) | — | `D-68` (holds sobre cualquier negocio vía `/api/disponibilidad`) |
+| Nueva (2026-10-13) | — | `D-69` (`PATCH` super-admin sin Zod) |
+| Nueva (2026-10-13) | — | `D-70` (doble incremento de `totalVisitas`) |
+| Nueva (2026-10-13) | — | `D-71` (saltos de línea de migraciones vs. checksum) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -935,14 +957,14 @@ Al pegar logs en un chat o documento, enmascarar siempre las credenciales.
 
 Git en esta máquina convierte LF → CRLF al hacer checkout (`core.autocrlf`). 
 Prisma guarda un checksum de cada migración aplicada: si un checkout reescribe 
-el `.sql` con CRLF, puede reportar la migración como modificada. **Pendiente de 
-decisión:** agregar `.gitattributes` con 
-`prisma/migrations/**/*.sql text eol=lf`.
+el `.sql` con CRLF, puede reportar la migración como modificada. **No forzar LF 
+a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ---
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-49 resuelta (Fase 4.4, `e6eb729`):** cerrada una escritura entre negocios en `PATCH /api/profesionales` + `negocioId` en todos los `update`/`delete`. Añadidas **D-68** (holds sobre cualquier negocio), **D-69** (`PATCH` super-admin sin Zod) y **D-70** (doble incremento de visitas). D-42 sigue abierta: hubo una prueba cruzada manual, falta la batería formal. Añadida también **D-71** (saltos de línea de migraciones vs. checksum de Prisma). Total: 71 registros · 42 abiertas · 19 resueltas.
 - **2026-10-13** — **D-66 resuelta (Fase 4.3, `b6abda4`):** la reserva pública ya no acepta `abonoPagado` del cliente; botón de Wompi oculto hasta la Fase 7.2. Total: 67 registros · 39 abiertas · 18 resueltas.
 - **2026-10-13** — **D-45 resuelta (Fase 4.2, `4ea0797`)** + corte de acceso a negocios pausados/suspendidos/cancelados (`a858bda`). Añadidas **D-65** (`/api/negocios/[slug]` expone campos internos), **D-66** (`abonoPagado` desde el cliente) y **D-67** (latencia del rate limit). Nuevas notas §6.11 y §6.12. Total: 67 registros · 40 abiertas · 17 resueltas.
 - **2026-10-13** — **D-44 resuelta (Fase 4.1, `1e471a1`).** Nuevas notas operativas §6.7 (procesos Node huérfanos), §6.8 (Prisma 10054), §6.9 (`method="post"`) y §6.10 (passwords expuestas en dev). Total: 64 registros · 38 abiertas · 16 resueltas.
