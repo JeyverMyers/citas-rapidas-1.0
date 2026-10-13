@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 8 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59**, **D-68** |
+| 🟠 Alta | 7 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59** |
 | 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
 | 🟢 Baja | 23 | 23 deudas (ver tabla) |
 
-**Total:** 71 registros · 42 abiertas · 19 resueltas ·
+**Total:** 71 registros · 41 abiertas · 20 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -135,7 +135,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-65 | **`GET /api/negocios/[slug]` público, sin uso y con fuga de campos internos.** Ningún componente lo llama, pero responde sin autenticación con la fila completa de `Negocio` (plan, `estadoSuscripcion`, `fechaVencimiento`) y de cada `Profesional` (incluida `comision`). Solución: borrar el endpoint, o devolver solo campos públicos con `select` explícito. Revisar también `middleware.ts`, que lista `/api/negocios` como API pública | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-45) |
 | D-66 | **`POST /api/citas` acepta `abonoPagado` y `metodoPago` del cliente** (`app/api/citas/route.ts`). Una reserva pública puede declararse como ya pagada. Solución: en reservas públicas forzar `abonoPagado = 0` en el servidor y dejar que solo el webhook de pago o un usuario autenticado del negocio registre abonos. **Resolver antes de Wompi (Fase 7.2).** **RESUELTA (2026-10-13):** `crearCitaSchema` ya no acepta `abonoPagado`, el `POST` no lo escribe (la cita nace con el default 0) y el wizard no lo envía. `metodoPago` queda solo como intención del cliente. El botón "Pagar abono con Wompi (30%)" se ocultó hasta la Fase 7.2: abría un checkout sin firma de integridad (ver D-46) | 🟠 Alta | ✅ Resuelta | Fase 4.3 · `b6abda4` · 2026-10-13 |
 | D-67 | **Latencia del rate limit.** Cada chequeo es una escritura en la DB. Medido el 2026-10-13 desde la máquina de desarrollo (Colombia → us-east-1): ~0,5 s por llamada, incluyendo abrir la conexión (no se midió por separado). Medir en el deploy con la app cerca de la DB; si pesa, bajar a un chequeo por request en el login (hoy son 2) o migrar el contador a Redis/Upstash (es reemplazar `checkRateLimit`) | 🟢 Baja | Abierta | Detectada 2026-10-13 · medir en Fase 8 |
-| D-68 | **`GET /api/disponibilidad` (público) no valida que el `profesionalId` pertenezca al `negocioId`, y con `hold=true` crea un hold por GET.** Cualquiera puede bloquear horarios de cualquier negocio durante el TTL del hold (5 min) y repetirlo: en el peor caso, **DoS completo de la reserva de un negocio** (todos los slots bloqueados de forma continua). El rate limit de 120/min por IP (D-45) lo mitiga pero no lo elimina. Solución: validar `{ id: profesionalId, negocioId, activo: true }` antes de calcular slots; mover la creación del hold a un `POST`; limitar holds simultáneos por IP. Relacionada con D-06 (`computeFreeSlots` sin `negocioId`) y D-01 | 🟠 Alta | Abierta | Detectada 2026-10-13 (auditoría D-49) |
+| D-68 | **`GET /api/disponibilidad` (público) no valida que el `profesionalId` pertenezca al `negocioId`, y con `hold=true` crea un hold por GET.** Cualquiera puede bloquear horarios de cualquier negocio durante el TTL del hold (5 min) y repetirlo: en el peor caso, **DoS completo de la reserva de un negocio** (todos los slots bloqueados de forma continua). El rate limit de 120/min por IP (D-45) lo mitiga pero no lo elimina. Solución: validar `{ id: profesionalId, negocioId, activo: true }` antes de calcular slots; mover la creación del hold a un `POST`; limitar holds simultáneos por IP. Relacionada con D-06 (`computeFreeSlots` sin `negocioId`) y D-01. **RESUELTA (2026-10-13):** el endpoint valida `{ id: profesionalId, negocioId, activo }` (404 si no coincide); para apartar exige `servicioId`, así la duración del hold sale de la DB y no del cliente (antes aceptaba hasta 240 min); tope de 10 holds / 5 min por IP. **Resto aceptado:** el hold se sigue creando con GET (pasarlo a POST cambia el contrato wizard↔API) y el tope es por IP, así que un atacante con muchas IPs aún puede apartar en masa | 🟠 Alta | ✅ Resuelta | Fase 4.5 · `74ea908` · 2026-10-13 |
 | D-69 | **`PATCH /api/super-admin/negocios` sin validación Zod.** El body se castea a un tipo TS; un `plan` o `estadoSuscripcion` inválido llega a Prisma y termina en error 500 sin `try/catch`. Solo lo alcanza un super_admin autenticado. Solución: schema Zod con los enums reales (los 6 estados) + respuesta 400 | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-49) |
 | D-70 | **`PATCH /api/citas/[id]`: marcar "completada" dos veces incrementa `totalVisitas` dos veces.** No compara con el estado anterior. Solución: incrementar solo si `existing.estado !== "completada"` (y decidir si se descuenta al revertir) | 🟢 Baja | Abierta | Detectada 2026-10-13 (auditoría D-49) |
 | D-71 | **Saltos de línea de las migraciones vs. checksum de Prisma.** `prisma/migrations/1_enable_rls/migration.sql` se creó y se aplicó con CRLF, pero git lo guarda con LF (`core.autocrlf=true`): en un clon limpio o en el deploy el archivo tendrá otro contenido que el aplicado, y Prisma guarda un checksum por migración. **Sin verificar** qué hace Prisma 5.22 ante esa diferencia (se cree que `migrate deploy` solo avisa y `migrate dev` pide reset). Plan: (1) confirmarlo en la documentación de Prisma; (2) probar `migrate status` en un clon limpio; (3) decidir entre `.gitattributes` con `-text` para `prisma/migrations/` o corregir el checksum en `_prisma_migrations`. Hoy `migrate status` da "up to date" en la máquina de desarrollo. Reemplaza la nota §6.12 | 🟡 Media | Abierta | Detectada 2026-10-13 · antes de Fase 8 |
@@ -943,7 +943,7 @@ Al pegar logs en un chat o documento, enmascarar siempre las credenciales.
   `DELETE FROM "RateLimit" WHERE key LIKE 'login-%';`. Sin eso, la ventana vence 
   sola a los 15 min.
 - **Claves:** `<scope>:<ip|email>` con scopes `login-ip`, `login-email`, `citas`, 
-  `disponibilidad`. Las filas vencidas se purgan en ~1 de cada 100 llamadas, así 
+  `disponibilidad`, `holds`. Las filas vencidas se purgan en ~1 de cada 100 llamadas, así 
   que la tabla puede mostrar filas viejas o aparecer vacía: es normal.
 - **Si el log muestra `[rate-limit] falló el contador`**, el límite está dejando 
   pasar por un fallo de DB: investigar.
@@ -964,6 +964,7 @@ a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-68 resuelta (Fase 4.5, `74ea908`):** `/api/disponibilidad` valida el profesional contra el negocio, toma la duración del hold de la DB y limita holds por IP. Resto aceptado: hold por GET y tope solo por IP. Total: 71 registros · 41 abiertas · 20 resueltas.
 - **2026-10-13** — **D-49 resuelta (Fase 4.4, `e6eb729`):** cerrada una escritura entre negocios en `PATCH /api/profesionales` + `negocioId` en todos los `update`/`delete`. Añadidas **D-68** (holds sobre cualquier negocio), **D-69** (`PATCH` super-admin sin Zod) y **D-70** (doble incremento de visitas). D-42 sigue abierta: hubo una prueba cruzada manual, falta la batería formal. Añadida también **D-71** (saltos de línea de migraciones vs. checksum de Prisma). Total: 71 registros · 42 abiertas · 19 resueltas.
 - **2026-10-13** — **D-66 resuelta (Fase 4.3, `b6abda4`):** la reserva pública ya no acepta `abonoPagado` del cliente; botón de Wompi oculto hasta la Fase 7.2. Total: 67 registros · 39 abiertas · 18 resueltas.
 - **2026-10-13** — **D-45 resuelta (Fase 4.2, `4ea0797`)** + corte de acceso a negocios pausados/suspendidos/cancelados (`a858bda`). Añadidas **D-65** (`/api/negocios/[slug]` expone campos internos), **D-66** (`abonoPagado` desde el cliente) y **D-67** (latencia del rate limit). Nuevas notas §6.11 y §6.12. Total: 67 registros · 40 abiertas · 17 resueltas.

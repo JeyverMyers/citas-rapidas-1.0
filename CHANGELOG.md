@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [Fase 4.5] — 2026-10-13 — fix(seguridad): holds y aislamiento en disponibilidad (D-68)
+
+### Cambios
+- `app/api/disponibilidad/route.ts`: valida que el `profesionalId` sea del `negocioId`
+  (404 si no); para apartar un horario exige `servicioId` (la duración sale de la DB,
+  antes el cliente podía pedir hasta 240 min); tope de 10 holds / 5 min por IP (429).
+- `components/booking/booking-wizard.tsx`: al tocar un horario envía `servicioId`
+  en vez de `duracion`.
+
+### Verificación
+- `tsc --noEmit`: 0 errores.
+- Manual: consulta con profesional de otro negocio → 404; reserva con profesional
+  concreto y con "Cualquiera disponible" sin cambios.
+
+### Deudas
+- Cerradas: D-68 (resto aceptado: el hold sigue siendo GET; el tope es por IP)
+
 ## [Fase 4.4] — 2026-10-13 — fix(seguridad): aislamiento por negocio en escrituras (D-49)
 
 ### Cambios
