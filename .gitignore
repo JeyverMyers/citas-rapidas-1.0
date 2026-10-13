@@ -35,3 +35,6 @@ reset-users-d41.mjs
 passwords-d41-v2.txt
 
 set-dev-password.mjs
+
+# Backup pre-Supabase
+backup_pre_supabase_*.sql
