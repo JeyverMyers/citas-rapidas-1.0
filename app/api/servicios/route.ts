@@ -45,7 +45,7 @@ export async function PATCH(req: NextRequest) {
     const existing = await prisma.servicio.findFirst({ where: { id, negocioId: parsed.data.negocioId } });
     if (!existing) return NextResponse.json({ error: "No encontrado" }, { status: 404 });
     const servicio = await prisma.servicio.update({
-      where: { id },
+      where: { id, negocioId: parsed.data.negocioId },
       data: parsed.data,
     });
     return NextResponse.json({ ...servicio, precio: Number(servicio.precio) });
@@ -68,7 +68,7 @@ export async function DELETE(req: NextRequest) {
       return NextResponse.json({ error: "No encontrado" }, { status: 404 });
     }
 
-    await prisma.servicio.delete({ where: { id } });
+    await prisma.servicio.delete({ where: { id, negocioId } });
     return NextResponse.json({ ok: true });
   } catch (error) {
     return tenantErrorResponse(error);

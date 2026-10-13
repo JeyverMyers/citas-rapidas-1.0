@@ -33,7 +33,7 @@ export async function PATCH(
     }
 
     const cita = await prisma.cita.update({
-      where: { id: params.id },
+      where, // D-49: mismo filtro de tenant que la lectura previa
       data: { estado: parsed.data.estado as EstadoCita },
       include: { cliente: true },
     });
