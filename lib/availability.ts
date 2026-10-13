@@ -76,6 +76,42 @@ export async function getHorarioEfectivo(
   return { openMin: OPEN_MIN, closeMin: CLOSE_MIN, source: "fallback" };
 }
 
+const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];
+const ORDEN_SEMANA = [1, 2, 3, 4, 5, 6, 0]; // la semana se muestra de lunes a domingo
+
+/**
+ * Horario default del negocio agrupado en tramos de días consecutivos con las mismas horas
+ * (para la landing pública, D-12). Misma semántica que getHorarioEfectivo: fila inactiva =
+ * cerrado (se omite); día sin fila = fallback 09:00-19:00.
+ */
+export async function getResumenHorarioNegocio(negocioId: string): Promise<{ dias: string; horas: string }[]> {
+  const filas = await prisma.horario.findMany({
+    where: { negocioId, profesionalId: null },
+    orderBy: { id: "asc" },
+  });
+  const horasPorDia = ORDEN_SEMANA.map((dia) => {
+    const fila = filas.find((f) => f.diaSemana === dia);
+    if (fila && !fila.activo) return null;
+    const open = fila ? toMinutes(fila.horaInicio) : OPEN_MIN;
+    const close = fila ? toMinutes(fila.horaFin) : CLOSE_MIN;
+    return `${formatTimeLabel(minutesToTimeDate(open))} – ${formatTimeLabel(minutesToTimeDate(close))}`;
+  });
+  const nombreDia = (idx: number) => DIAS_CORTOS[ORDEN_SEMANA[idx]];
+  return horasPorDia
+    .reduce<{ desde: number; hasta: number; horas: string }[]>((tramos, horas, idx) => {
+      if (!horas) return tramos;
+      const ultimo = tramos[tramos.length - 1];
+      if (ultimo && ultimo.horas === horas && ultimo.hasta === idx - 1) {
+        return [...tramos.slice(0, -1), { ...ultimo, hasta: idx }];
+      }
+      return [...tramos, { desde: idx, hasta: idx, horas }];
+    }, [])
+    .map((t) => ({
+      dias: t.desde === t.hasta ? nombreDia(t.desde) : `${nombreDia(t.desde)} – ${nombreDia(t.hasta)}`,
+      horas: t.horas,
+    }));
+}
+
 export async function computeFreeSlots(params: {
   profesionalId: string;
   fecha: string;

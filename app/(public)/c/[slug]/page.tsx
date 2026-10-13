@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MapPin, Star, Instagram, Clock, ChevronRight, Phone } from "lucide-react";
+import { getResumenHorarioNegocio } from "@/lib/availability";
 import { prisma } from "@/lib/prisma";
 import { formatCOP } from "@/lib/utils";
 import Image from "next/image";
@@ -24,6 +25,7 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
   });
   if (!negocio) notFound();
 
+  const horario = await getResumenHorarioNegocio(negocio.id);
   const color = negocio.colorPrimario || "#C5A880";
 
   return (
@@ -89,10 +91,20 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
                 {negocio.direccion}
               </p>
             )}
-            <p className="flex items-center gap-2">
-              <Clock className="h-4 w-4 shrink-0" style={{ color }} />
-              Lun – Sáb · 09:00 – 19:00
-            </p>
+            <div className="flex items-start gap-2">
+              <Clock className="mt-0.5 h-4 w-4 shrink-0" style={{ color }} />
+              <div>
+                {horario.length === 0 ? (
+                  <p>Sin horario de atención publicado</p>
+                ) : (
+                  horario.map((tramo) => (
+                    <p key={tramo.dias}>
+                      {tramo.dias} · {tramo.horas}
+                    </p>
+                  ))
+                )}
+              </div>
+            </div>
             {negocio.whatsapp && (
               <a
                 href={`https://wa.me/${negocio.whatsapp.replace(/\D/g, "")}`}
