@@ -1,5 +1,34 @@
 # CHANGELOG
 
+## [Fase 4.1] — 2026-10-13 — Auth hardening (D-44)
+
+### Cambios
+- `lib/auth.ts`: `authorize()` rechaza usuario inactivo o negocio inactivo
+  (después del compare de bcrypt, para no revelar cuentas desactivadas).
+- `lib/tenant.ts`: `requireSession()` relee usuario, rol y tenant desde la DB en
+  cada request. Nuevos: `getSessionOrNull()` y `SESION_EXPIRADA_URL`.
+- `lib/dashboard.ts`: `getDashboardContext()` usa el chequeo nuevo.
+- `middleware.ts`: borra la cookie de sesión en `/login?sesion=expirada`
+  (corta el bucle `/login` ↔ `/dashboard` con sesión inválida).
+- `app/(superadmin)/super-admin/page.tsx` y `app/api/super-admin/negocios/route.ts`:
+  dejan de leer la sesión por fuera de `requireSession()`.
+- `app/login/page.tsx`: `method="post"` en el form (commit `9abbadb`); sin eso,
+  un envío previo a la hidratación ponía las credenciales en la URL.
+
+### Verificación
+- `tsc --noEmit`: 0 errores.
+- Manual: login normal; cuenta desactivada cae al login sin bucle y no puede
+  volver a entrar; reactivada entra; sesión previa a la migración cae al login.
+
+### Deudas
+- Cerradas: D-44
+- Pendiente operativo: rotar antes del deploy la password expuesta en logs de dev
+  (DEUDAS.md §6.10)
+
+### Notas operativas nuevas (docs/DEUDAS.md)
+- §6.7 procesos Node huérfanos · §6.8 Prisma 10054 · §6.9 `method="post"` ·
+  §6.10 passwords expuestas en dev
+
 ## [Fase 7.0] — 2026-10-13 — Migración a Supabase/PostgreSQL (D-52)
 
 ### Cambios

@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 9 | D-01, D-12, D-15, D-42, D-44, D-45, D-47, **D-56**, **D-59** |
+| 🟠 Alta | 8 | D-01, D-12, D-15, D-42, D-45, D-47, **D-56**, **D-59** |
 | 🟡 Media | 9 | D-03, D-08, D-46, D-49, D-50, **D-57**, **D-58**, **D-60**, **D-63** |
 | 🟢 Baja | 21 | 21 deudas (ver tabla) |
 
-**Total:** 64 registros · 39 abiertas · 15 resueltas ·
+**Total:** 64 registros · 38 abiertas · 16 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -111,7 +111,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-41 | **RESUELTA (2026-10-08).** Rotadas las passwords de las **2 cuentas reales** de la DB (`owner@barberflow.com`, `admin@zebulum.com`). **Corrección de alcance:** las cuentas fantasma `super@barberflow.com` (D-39) y `admin@vikingo.com` (D-53) **no existen en la DB**, no se rotaron. **Nota:** el "login fallido tras rotar" fue causado por el **autofill del navegador** (ver §6.5), no por los hashes | 🔴 Crítica | ✅ Resuelta | `eb0c01d` · 2026-10-08 |
 | D-42 | Sin tests multi-tenant con un 2º tenant (en la DB solo existe Zebulum). Absorbe D-37 | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-43 | Barrido del patrón fail-open multi-tenant en `app/api` + `lib` | — | ✅ Resuelta | 2026-10-07 (4 greps; 0 casos fuera de `edc72ee`) |
-| D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | Abierta | Fase 7.4 |
+| D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | ✅ Resuelta | Fase 4.1 · `1e471a1` · 2026-10-13 |
 | D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | Abierta | Fase 4 (saltada) |
 | D-46 | Checklist de seguridad Wompi en sandbox. Incluye: checkout con firma de integridad en el servidor; webhook validado con checksum y respondido rápido; idempotencia por referencia única; re-consulta de la transacción; manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING; decidir cobro manual vs automático; período de gracia; probar en sandbox antes de producción. **Sub-tarea:** eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env` y `.env.example` cuando Fase 7.2 implemente el checkout firmado | 🟡 Media | Abierta | Fase 7.2–7.6 |
 | D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada) | 🟠 Alta | Abierta | Antes de abrir al público (Fase 8) |
@@ -233,7 +233,22 @@ PostgreSQL en Supabase (D-52) y generar un nuevo baseline.
 ha verificado leyendo código. *Solución:* crear un tenant B en una DB de 
 pruebas y escribir pruebas de acceso cruzado por endpoint sensible.
 
-**D-44 — `requireSession()` y el estado en DB.** Verificar si relee 
+**D-44 — RESUELTA el 2026-10-13 (Fase 4.1, `1e471a1`).** `requireSession()` 
+(`lib/tenant.ts`) relee el usuario por id en cada request: `rol`, `negocioId` y 
+`negocioSlug` salen de la DB, no del JWT; 401 si el usuario no existe o está 
+inactivo, 403 si el negocio está inactivo. Hallazgos extra cerrados en el mismo 
+fix: (a) `authorize()` traía `activo` pero no lo revisaba — una cuenta 
+desactivada podía volver a loguearse; (b) 3 lecturas de sesión por fuera de 
+`requireSession()` (`lib/dashboard.ts`, página y route de super-admin) ahora 
+pasan por `getSessionOrNull()`; (c) bucle `/login` ↔ `/dashboard` con sesión 
+inválida (el middleware solo ve el JWT): las páginas redirigen a 
+`/login?sesion=expirada` y el middleware borra la cookie. Verificado en 
+navegador: desactivar cuenta → cae al login sin bucle; login rechazado; 
+reactivar → entra; sesión previa a la migración → cae al login. Costo: 1 
+consulta extra por request autenticado (sin caché). **No incluye** el bloqueo 
+por suscripción vencida: eso es Fase 7.4 (`requireSuscripcionActiva`).
+
+**D-44 — `requireSession()` y el estado en DB (descripción original).** Verificar si relee 
 `usuario.activo`, `negocio.activo` y la suscripción desde la DB; si solo 
 confía en el JWT, un negocio suspendido sigue operando hasta que el token 
 expire. **Bloquea la Fase 7.4.**
@@ -846,7 +861,45 @@ aleatorias de 16+ caracteres.
 
 ---
 
+### 6.7. Next.js dev en Windows — procesos Node huérfanos
+
+Tras varios reinicios de `npm run dev` pueden quedar procesos Node viejos que 
+siguen sirviendo **código anterior**. Síntoma: un cambio "no se aplica" o un 
+test falla aunque el código esté bien (pasó en D-44: el login de una cuenta 
+desactivada parecía funcionar).
+
+- **Diagnóstico:** `Get-Process node | Select-Object Id, ProcessName, StartTime` 
+  (procesos con `StartTime` de horas atrás).
+- **Fix:** `Get-Process node -ErrorAction SilentlyContinue | Stop-Process -Force` 
+  y arrancar `npm run dev` limpio. Mata **todos** los Node de la máquina.
+
+### 6.8. Prisma + pooler de Supabase — error 10054
+
+El log `prisma:error ... code: 10054, kind: ConnectionReset` aparece cuando el 
+pooler cierra conexiones inactivas y Prisma lo descubre. Observado el 2026-10-13 
+con todos los requests en 200: se trata como ruido de log (causa inferida, no 
+confirmada). **Si aparece junto a un 500, investigar.** `connection_limit=1` se 
+configura en el deploy serverless (Fase 8).
+
+### 6.9. `method="post"` en formularios con datos sensibles
+
+Si un `<form>` sin `method` se envía antes de que React hidrate, el navegador 
+hace GET nativo y pone los campos en la URL (queda en logs e historial). Pasó 
+con el login; fix en `9abbadb`. **Regla:** todo form con credenciales o datos 
+sensibles lleva `method="post"` explícito.
+
+### 6.10. Passwords expuestas durante desarrollo
+
+El 2026-10-13 la password de una cuenta super_admin quedó en el log de 
+`npm run dev` y en el historial del navegador (ver 6.9). **Pendiente: rotarla 
+antes del deploy (Fase 8)**, junto con las passwords memorables de dev (6.6). 
+Al pegar logs en un chat o documento, enmascarar siempre las credenciales.
+
+---
+
 ## 7. Historial de este documento
+
+- **2026-10-13** — **D-44 resuelta (Fase 4.1, `1e471a1`).** Nuevas notas operativas §6.7 (procesos Node huérfanos), §6.8 (Prisma 10054), §6.9 (`method="post"`) y §6.10 (passwords expuestas en dev). Total: 64 registros · 38 abiertas · 16 resueltas.
 
 - **2026-10-13** — **D-52 resuelta (Fase 7.0, migración a Supabase/PostgreSQL).** Absorbidas D-23, D-24, D-25, D-34, D-35, D-48 y D-51; **D-62 resuelta** (ids regenerados como uuid). Añadida **D-64** (actualización de Prisma pendiente). §6.1 pasa a histórico; §6.2 suma reglas de RLS, BOM, pooler y mayúsculas. Total: 64 registros · 39 abiertas · 15 resueltas.
 - **2026-10-08** — **D-40 y D-41 cerradas.** Rotadas passwords de las 2 cuentas reales. Añadidas **D-62** (drift `Usuario.id`) y **D-63** (recuperación de contraseña). Nuevas notas operativas §6.5 (autofill) y §6.6 (passwords dev). Total: 63 registros · 0 críticas.
