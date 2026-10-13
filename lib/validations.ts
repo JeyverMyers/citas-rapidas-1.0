@@ -82,6 +82,11 @@ export const horariosUpdateSchema = z.array(z.object({
     "La hora de cierre debe ser mayor a la de apertura"
   );
 
+// Fase 7.2: el cliente solo elige el plan; monto y referencia los pone el servidor.
+export const wompiCheckoutSchema = z.object({
+  planId: z.string().min(1),
+});
+
 export const superAdminNegocioSchema = z.object({
   nombre: z.string().min(2),
   slug: z.string().min(2).regex(/^[a-z0-9-]+$/),
