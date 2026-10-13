@@ -123,6 +123,30 @@ export function getWompiConfig(source: Record<string, string | undefined> = proc
   };
 }
 
+const HOSTS_LOCALES = ["localhost", "127.0.0.1", "[::1]"];
+
+/**
+ * Origen público de la app para la `redirect-url` del checkout. Falla con un mensaje claro si
+ * falta, no es una URL o es local: el firewall de Wompi responde 403 a cualquier checkout cuya
+ * dirección de retorno contenga `localhost` (verificado el 2026-10-13), y Wompi rechaza como
+ * "url inválida" una dirección con espacios.
+ */
+export function getAppUrl(source: Record<string, string | undefined> = process.env): string {
+  const raw = source.NEXT_PUBLIC_APP_URL?.trim();
+  if (!raw) throw new Error("Falta la variable NEXT_PUBLIC_APP_URL");
+
+  let url: URL;
+  try {
+    url = new URL(raw);
+  } catch {
+    throw new Error("NEXT_PUBLIC_APP_URL no es una URL válida");
+  }
+  if (url.protocol !== "https:" || HOSTS_LOCALES.includes(url.hostname)) {
+    throw new Error("NEXT_PUBLIC_APP_URL debe ser una URL pública https (Wompi bloquea localhost); usar el túnel o el dominio");
+  }
+  return url.origin;
+}
+
 /**
  * Consulta una transacción en Wompi con la llave privada (única forma soportada).
  * Se usa para no confiar solo en el cuerpo del webhook antes de activar una suscripción.

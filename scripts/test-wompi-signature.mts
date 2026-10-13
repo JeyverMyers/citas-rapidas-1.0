@@ -95,6 +95,16 @@ expect("Config: sandbox con secreto de eventos de producción → error", throws
 expect("Config: falta una variable → error", throws(() => wompi.getWompiConfig({ ...sandboxKeys, WOMPI_PRIVATE_KEY: "" })));
 expect("Config: WOMPI_ENV desconocido → error", throws(() => wompi.getWompiConfig({ ...sandboxKeys, WOMPI_ENV: "staging" })));
 
+// --- URL de retorno del checkout ---
+const appUrl = (value: string | undefined) => wompi.getAppUrl({ NEXT_PUBLIC_APP_URL: value });
+expect("URL: https pública → se usa el origen", appUrl("https://mi-tunel.ngrok-free.dev") === "https://mi-tunel.ngrok-free.dev");
+expect("URL: espacios y barra final se limpian", appUrl("  https://mi-tunel.ngrok-free.dev/ ") === "https://mi-tunel.ngrok-free.dev");
+expect("URL: localhost → error", throws(() => appUrl("http://localhost:3000")));
+expect("URL: https://localhost → error", throws(() => appUrl("https://localhost:3000")));
+expect("URL: http público → error", throws(() => appUrl("http://midominio.com")));
+expect("URL: vacía → error", throws(() => appUrl("   ")));
+expect("URL: texto que no es URL → error", throws(() => appUrl("midominio")));
+
 console.table(results);
 const failed = results.filter((r) => !r.ok);
 console.log(failed.length === 0 ? `PRUEBA OK — ${results.length} casos` : `PRUEBA FALLIDA — ${failed.length} de ${results.length} casos`);

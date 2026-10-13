@@ -5,7 +5,7 @@ import { checkRateLimit, rateLimitResponse } from "@/lib/rate-limit";
 import { precioEnCentavos } from "@/lib/suscripciones";
 import { requireSession, tenantErrorResponse } from "@/lib/tenant";
 import { wompiCheckoutSchema } from "@/lib/validations";
-import { buildIntegritySignature, getWompiConfig, WOMPI_CHECKOUT_URL, WOMPI_CURRENCY } from "@/lib/wompi";
+import { buildIntegritySignature, getAppUrl, getWompiConfig, WOMPI_CHECKOUT_URL, WOMPI_CURRENCY } from "@/lib/wompi";
 
 // Cada intento crea una Suscripcion pendiente: se acota por negocio.
 const CHECKOUT_MAX_PER_WINDOW = 10;
@@ -35,9 +35,9 @@ export async function POST(req: NextRequest) {
       return NextResponse.json({ error: "Plan no encontrado" }, { status: 404 });
     }
 
-    const appUrl = process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-    if (!appUrl) throw new Error("Falta la variable NEXT_PUBLIC_APP_URL");
-    // Antes de crear nada: falla si las llaves no son del ambiente declarado en WOMPI_ENV.
+    // Antes de crear nada: falla si la URL de retorno no sirve o si las llaves no son del
+    // ambiente declarado en WOMPI_ENV.
+    const appUrl = getAppUrl();
     const config = getWompiConfig();
 
     const reference = `sub_${randomUUID().replace(/-/g, "")}`;
