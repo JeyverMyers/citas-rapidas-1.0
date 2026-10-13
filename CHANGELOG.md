@@ -1,5 +1,36 @@
 # CHANGELOG
 
+## [Fase 7.2] — 2026-10-13 — Wompi backend: checkout firmado y webhook (sin verificar en sandbox)
+
+### Cambios
+- `lib/wompi.ts`: firma de integridad del checkout, validación del checksum de eventos
+  (lee `signature.properties` del evento; comparación con `timingSafeEqual`),
+  `getWompiConfig()` (exige que las 4 llaves sean del ambiente de `WOMPI_ENV`) y consulta
+  de transacción con llave privada.
+- `lib/suscripciones.ts`: `aplicarTransaccionWompi()` — registra el `Pago` (idempotente por
+  `wompiEventId = <id transacción>:<estado>`), valida monto y moneda contra el plan, activa
+  la suscripción y extiende `Negocio.fechaVencimiento`. `DIAS_DE_GRACIA = 5`.
+- `POST /api/wompi/checkout`: crea la suscripción `pendiente` y devuelve la URL del checkout
+  firmada; monto y referencia salen del servidor. 10 intentos / hora por negocio.
+- `POST /api/wompi/webhook`: checksum antes de tocar la DB, re-consulta a Wompi, aplica.
+- `lib/validations.ts`: `wompiCheckoutSchema`.
+- Plan cargado en la base: "Plan Básico", $34.900 COP, 30 días.
+
+### Verificación
+- `scripts/test-wompi-signature.mts`: 13/13 (la firma de integridad coincide con el ejemplo
+  de docs.wompi.co).
+- `scripts/test-wompi-suscripcion.mts`: 19/19 (activación, evento duplicado, monto alterado,
+  rechazo, renovación anticipada, negocio pausado).
+- `tsc --noEmit`: 0 errores.
+
+### Pendiente (bloqueado)
+- **`.env` tiene llaves de PRODUCCIÓN con `WOMPI_ENV="sandbox"`.** El código se niega a
+  operar así. Falta cargar las llaves de sandbox para los checkpoints: URL del webhook en
+  Wompi y pago con tarjeta de prueba.
+- Sin confirmar contra Wompi real: el checksum del webhook (el ejemplo de su documentación
+  es inconsistente) y la forma de la respuesta de `GET /transactions/{id}`.
+- Fases 7.3 (pantallas), 7.4 (acceso según vencimiento y días de gracia), 7.5, 7.6.
+
 ## [D-72] — 2026-10-13 — La landing del negocio ya no muestra datos inventados
 
 ### Cambios

@@ -230,6 +230,7 @@ barberflow/
 - 6.0 a 6.8.5 — Refactor multi-nicho + rebrand + seguridad multi-tenant
 - 7.0 — Migración a Supabase/PostgreSQL (D-52)
 - 7.1 — Modelos Wompi (PlanSuscripcion, Suscripcion, Pago)
+- 7.2 — Wompi backend (checkout firmado + webhook): escrito y probado con datos simulados; falta verificar en sandbox
 
 **Fase actual:** post-4.3 (DB en Supabase, auth endurecida, rate limiting, abonos solo desde el servidor); Fase 4 completa; sigue 7.2–7.6 (Wompi)
 **Próximas:**

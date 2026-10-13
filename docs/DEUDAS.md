@@ -993,6 +993,7 @@ a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **Fase 7.2 (Wompi backend) escrita; D-46 sigue abierta.** Cubierto del checklist de D-46: firma de integridad en el servidor, monto y referencia desde el servidor, checksum del webhook, idempotencia, re-consulta de la transacción, manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING, cobro manual, 5 días de gracia (decidido; lógica en 7.4). Falta: probar en sandbox (bloqueado: `.env` tiene llaves de producción), eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env.example` y el código muerto del wizard, y agregar las variables de Wompi a `.env.example`.
 - **2026-10-13** — **D-72 resuelta:** quitadas la calificación "4.9 · 128 reseñas" y la etiqueta "más popular" de la landing del negocio. La duda del caché estático pasa a D-11. Total: 72 registros · 38 abiertas · 24 resueltas.
 - **2026-10-13** — **D-12 resuelta:** la landing del negocio muestra el horario real. Añadida **D-72** (calificación y "más popular" inventados en esa misma landing). `docs/HANDOFF.md` reescrito. Total: 72 registros · 39 abiertas · 23 resueltas.
 - **2026-10-13** — **D-01 resuelta (Fase 4.7):** candado por profesional y día en `POST /api/citas`; prueba `scripts/test-booking-race.mts`. Con esto la Fase 4 queda completa. Total: 71 registros · 39 abiertas · 22 resueltas.

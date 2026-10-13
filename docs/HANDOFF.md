@@ -40,6 +40,8 @@ Requieren `npm run dev` corriendo en otra terminal. Crean datos temporales en Su
 |---|---|
 | `npx tsx scripts/test-tenant-isolation.mts` | 30 casos: un negocio no puede leer ni escribir datos de otro |
 | `npx tsx scripts/test-booking-race.mts` | Reservas simultáneas: una sola cita por franja |
+| `npx tsx scripts/test-wompi-signature.mts` | Firmas de Wompi (no usa DB ni red; no necesita `npm run dev`) |
+| `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | Activación de suscripciones con pagos simulados (no necesita `npm run dev`) |
 
 Correr la primera después de tocar cualquier endpoint de `app/api`, y la segunda después de tocar la reserva.
 
@@ -60,7 +62,8 @@ Correr la primera después de tocar cualquier endpoint de `app/api`, y la segund
 
 | # | Tarea | Notas |
 |---|---|---|
-| 1 | **Wompi 7.2–7.6** | Verificar antes las llaves de sandbox en `.env`. D-66 ya resuelta. El botón de abono del wizard está oculto hasta 7.2 |
+| 1 | **Wompi 7.2 — checkpoints** | Backend escrito y probado con datos simulados (`scripts/test-wompi-*.mts`). **Bloqueado:** `.env` tiene llaves de PRODUCCIÓN con `WOMPI_ENV="sandbox"`; el usuario debe cargar las de sandbox. Después: configurar la URL del webhook en Wompi (túnel) y pagar con tarjeta de prueba. Confirmar ahí el checksum del webhook y la respuesta de `GET /transactions/{id}` |
+| 1b | **Wompi 7.3–7.6** | 7.3 pantallas `/configuracion/suscripcion` (+ resultado). 7.4 regla decidida: `activa` → acceso total; `vencida` días 1–5 → acceso total + banner "renovar"; día 6+ → solo `/configuracion/suscripcion`; `pausada`/`suspendida`/`cancelada` → bloqueado (ya está). Cobro manual mensual. Plan único: "Plan Básico", $34.900, 30 días |
 | 3 | **D-71** — saltos de línea de migraciones vs. checksum de Prisma | Antes del deploy. No forzar LF a ciegas: `1_enable_rls` se aplicó con CRLF |
 | 4 | **D-65** — `/api/negocios/[slug]` público, sin uso, expone campos internos | Borrar o acotar con `select` |
 | 5 | **D-15** — uploads en disco local | Antes del deploy; evaluar Supabase Storage |
