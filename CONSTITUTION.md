@@ -216,7 +216,7 @@ barberflow/
 
 ## 7. ESTADO ACTUAL (actualizar al cierre de cada fase)
 
-**Último commit conocido:** `a858bda` — Fase 4.2 (rate limiting, D-45)
+**Último commit conocido:** `b6abda4` — Fase 4.3 (D-66)
 **Working tree:** limpio
 **tsc --noEmit:** 0 errores
 
@@ -231,7 +231,7 @@ barberflow/
 - 7.0 — Migración a Supabase/PostgreSQL (D-52)
 - 7.1 — Modelos Wompi (PlanSuscripcion, Suscripcion, Pago)
 
-**Fase actual:** post-4.2 (DB en Supabase, auth endurecida, rate limiting); sigue el resto de Fase 4 (D-42, D-49), D-66 y 7.2–7.6 (Wompi)
+**Fase actual:** post-4.3 (DB en Supabase, auth endurecida, rate limiting, abonos solo desde el servidor); sigue el resto de Fase 4 (D-49, D-42) y 7.2–7.6 (Wompi)
 **Próximas:**
 - 6.9 — Bug responsive residual /configuracion mobile 393px
 - 7 (Wompi)

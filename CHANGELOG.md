@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [Fase 4.3] — 2026-10-13 — La reserva pública no acepta abonos del cliente (D-66)
+
+### Cambios
+- `lib/validations.ts`: `crearCitaSchema` sin `abonoPagado`.
+- `app/api/citas/route.ts`: el `POST` ya no escribe `abonoPagado` (default 0 de la DB).
+- `components/booking/booking-wizard.tsx`: deja de enviar el campo y se oculta el botón
+  "Pagar abono con Wompi (30%)" hasta la Fase 7.2 (el checkout que abría no iba firmado).
+
+### Efecto
+- En Finanzas, el total de abonos de las citas nuevas es 0 hasta que Wompi registre
+  pagos verificados.
+
+### Deudas
+- Cerradas: D-66
+
 ## [Fase 4.2] — 2026-10-13 — Rate limiting (D-45) + corte de acceso a negocios pausados
 
 ### Cambios

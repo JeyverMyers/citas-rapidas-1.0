@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 8 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59**, **D-66** |
+| 🟠 Alta | 7 | D-01, D-12, D-15, D-42, D-47, **D-56**, **D-59** |
 | 🟡 Media | 10 | D-03, D-08, D-46, D-49, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65** |
 | 🟢 Baja | 22 | 22 deudas (ver tabla) |
 
-**Total:** 67 registros · 40 abiertas · 17 resueltas ·
+**Total:** 67 registros · 39 abiertas · 18 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -133,7 +133,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-63 | **Recuperación de contraseña (self-service).** Feature "¿Olvidaste tu contraseña?" para dueños y super-admin. Requiere: (a) servicio de email transaccional (Resend / SendGrid / Postmark); (b) modelo Prisma `PasswordResetToken` con TTL 1h + single-use; (c) endpoints `/api/auth/forgot-password` y `/api/auth/reset-password`; (d) páginas `/recuperar` + `/recuperar/[token]`; (e) rate limiting (D-45); (f) templates HTML de email. **Alternativa para dev:** usar `set-dev-password.mjs`. Ver detalle en sección 4 | 🟡 Media | Abierta | Detectada 2026-10-08 |
 | D-64 | **Actualización de Prisma pendiente.** El CLI avisa `5.22.0 → 8.0.0-rc.22`. Es un salto de 3 versiones mayores y además release candidate: **no actualizar** hasta que haya versión estable y una sesión dedicada con pruebas (cliente, migraciones, `directUrl`, tipos `Decimal`/`Json`) | 🟢 Baja | Abierta | Detectada 2026-10-13 |
 | D-65 | **`GET /api/negocios/[slug]` público, sin uso y con fuga de campos internos.** Ningún componente lo llama, pero responde sin autenticación con la fila completa de `Negocio` (plan, `estadoSuscripcion`, `fechaVencimiento`) y de cada `Profesional` (incluida `comision`). Solución: borrar el endpoint, o devolver solo campos públicos con `select` explícito. Revisar también `middleware.ts`, que lista `/api/negocios` como API pública | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-45) |
-| D-66 | **`POST /api/citas` acepta `abonoPagado` y `metodoPago` del cliente** (`app/api/citas/route.ts`). Una reserva pública puede declararse como ya pagada. Solución: en reservas públicas forzar `abonoPagado = 0` en el servidor y dejar que solo el webhook de pago o un usuario autenticado del negocio registre abonos. **Resolver antes de Wompi (Fase 7.2)** | 🟠 Alta | Abierta | Detectada 2026-10-13 (auditoría D-45) |
+| D-66 | **`POST /api/citas` acepta `abonoPagado` y `metodoPago` del cliente** (`app/api/citas/route.ts`). Una reserva pública puede declararse como ya pagada. Solución: en reservas públicas forzar `abonoPagado = 0` en el servidor y dejar que solo el webhook de pago o un usuario autenticado del negocio registre abonos. **Resolver antes de Wompi (Fase 7.2).** **RESUELTA (2026-10-13):** `crearCitaSchema` ya no acepta `abonoPagado`, el `POST` no lo escribe (la cita nace con el default 0) y el wizard no lo envía. `metodoPago` queda solo como intención del cliente. El botón "Pagar abono con Wompi (30%)" se ocultó hasta la Fase 7.2: abría un checkout sin firma de integridad (ver D-46) | 🟠 Alta | ✅ Resuelta | Fase 4.3 · `b6abda4` · 2026-10-13 |
 | D-67 | **Latencia del rate limit.** Cada chequeo es una escritura en la DB. Medido el 2026-10-13 desde la máquina de desarrollo (Colombia → us-east-1): ~0,5 s por llamada, incluyendo abrir la conexión (no se midió por separado). Medir en el deploy con la app cerca de la DB; si pesa, bajar a un chequeo por request en el login (hoy son 2) o migrar el contador a Redis/Upstash (es reemplazar `checkRateLimit`) | 🟢 Baja | Abierta | Detectada 2026-10-13 · medir en Fase 8 |
 
 ---
@@ -943,6 +943,7 @@ decisión:** agregar `.gitattributes` con
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-66 resuelta (Fase 4.3, `b6abda4`):** la reserva pública ya no acepta `abonoPagado` del cliente; botón de Wompi oculto hasta la Fase 7.2. Total: 67 registros · 39 abiertas · 18 resueltas.
 - **2026-10-13** — **D-45 resuelta (Fase 4.2, `4ea0797`)** + corte de acceso a negocios pausados/suspendidos/cancelados (`a858bda`). Añadidas **D-65** (`/api/negocios/[slug]` expone campos internos), **D-66** (`abonoPagado` desde el cliente) y **D-67** (latencia del rate limit). Nuevas notas §6.11 y §6.12. Total: 67 registros · 40 abiertas · 17 resueltas.
 - **2026-10-13** — **D-44 resuelta (Fase 4.1, `1e471a1`).** Nuevas notas operativas §6.7 (procesos Node huérfanos), §6.8 (Prisma 10054), §6.9 (`method="post"`) y §6.10 (passwords expuestas en dev). Total: 64 registros · 38 abiertas · 16 resueltas.
 
