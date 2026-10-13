@@ -62,6 +62,16 @@ export function getAccesoSuscripcion(
     : { acceso: "solo_pago", diasDeGraciaRestantes: null };
 }
 
+/** ¿El negocio puede mostrar su página pública y recibir reservas? (Fase 7.4) */
+export function negocioAtiendePublico(
+  negocio: { activo: boolean; estadoSuscripcion: EstadoSuscripcion; fechaVencimiento: Date | null },
+  ahora: Date = new Date(),
+): boolean {
+  if (!negocio.activo) return false;
+  const { acceso } = getAccesoSuscripcion(negocio, ahora);
+  return acceso === "total" || acceso === "total_con_aviso";
+}
+
 export function precioEnCentavos(precio: Prisma.Decimal | number | string): number {
   return Math.round(Number(precio) * 100);
 }

@@ -39,7 +39,7 @@ async function confirmarConWompi(negocioId: string, transactionId: string): Prom
 }
 
 export default async function ResultadoSuscripcionPage({ searchParams }: { searchParams: { id?: string } }) {
-  const { negocio } = await getDashboardContext();
+  const { negocio } = await getDashboardContext({ permitirSoloPago: true });
   const transactionId = searchParams.id?.trim();
 
   let estadoPago: string | null = null;

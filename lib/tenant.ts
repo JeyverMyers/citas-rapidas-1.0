@@ -2,6 +2,7 @@ import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
 import { authOptions, ESTADOS_SUSCRIPCION_BLOQUEADOS } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { getAccesoSuscripcion } from "@/lib/suscripciones";
 
 // El middleware borra la cookie de sesión al ver este parámetro (evita el loop /login <-> /dashboard).
 export const SESION_EXPIRADA_URL = "/login?sesion=expirada";
@@ -36,7 +37,7 @@ export async function requireSession() {
       activo: true,
       rol: true,
       negocioId: true,
-      negocio: { select: { activo: true, slug: true, estadoSuscripcion: true } },
+      negocio: { select: { activo: true, slug: true, estadoSuscripcion: true, fechaVencimiento: true } },
     },
   });
   if (!user || !user.activo) {
@@ -53,6 +54,8 @@ export async function requireSession() {
     rol: user.rol,
     negocioId: user.negocioId,
     negocioSlug: user.negocio?.slug ?? null,
+    // Fase 7.4: nivel de acceso según la suscripción (el super_admin no tiene negocio).
+    acceso: user.negocio ? getAccesoSuscripcion(user.negocio).acceso : ("total" as const),
   };
 }
 
@@ -71,6 +74,10 @@ export async function requireTenantAccess(negocioId: string) {
   if (user.rol === "super_admin") return user;
   if (!user.negocioId || user.negocioId !== negocioId) {
     throw new TenantError("Acceso denegado a este negocio", 403);
+  }
+  // Fase 7.4: vencida y sin días de gracia → solo puede pagar (el checkout usa requireSession).
+  if (user.acceso === "solo_pago") {
+    throw new TenantError("Suscripción vencida", 402);
   }
   return user;
 }

@@ -1,8 +1,10 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MapPin, Instagram, Clock, ChevronRight, Phone } from "lucide-react";
+import { NegocioNoDisponible } from "@/components/booking/negocio-no-disponible";
 import { getResumenHorarioNegocio } from "@/lib/availability";
 import { prisma } from "@/lib/prisma";
+import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { formatCOP } from "@/lib/utils";
 import Image from "next/image";
 
@@ -24,6 +26,7 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
     },
   });
   if (!negocio) notFound();
+  if (!negocioAtiendePublico(negocio)) return <NegocioNoDisponible nombre={negocio.nombre} />;
 
   const horario = await getResumenHorarioNegocio(negocio.id);
   const color = negocio.colorPrimario || "#C5A880";

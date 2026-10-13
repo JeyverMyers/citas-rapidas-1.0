@@ -149,6 +149,23 @@ try {
   await check("Control: cambiar estado de cita propia", 200, "PATCH", `/api/citas/${A.citaId}`, { estado: "confirmada" });
   await check("Control: disponibilidad propia", 200, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
 
+  // --- Fase 7.4: acceso según el vencimiento de la suscripción de A ---
+  const DIA_MS = 24 * 60 * 60 * 1000;
+  const vencerHace = (dias: number) =>
+    prisma.negocio.update({ where: { id: A.negocioId }, data: { fechaVencimiento: new Date(Date.now() - dias * DIA_MS) } });
+  const reservaPublica = { negocioId: A.negocioId, servicioId: A.servicioId, profesionalId: A.profesionalId, fecha: FECHA, horaInicio: "15:00", nombre: "Visitante", telefono: "3000000000" };
+
+  await vencerHace(2); // dentro de los 5 días de gracia
+  await check("Vencida día 3 (gracia): API del panel funciona", 200, "GET", `/api/servicios?negocioId=${A.negocioId}`);
+  await check("Vencida día 3 (gracia): disponibilidad pública funciona", 200, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
+
+  await vencerHace(10); // sin gracia: solo pago
+  await check("Vencida día 11: API del panel → 402", 402, "GET", `/api/servicios?negocioId=${A.negocioId}`);
+  await check("Vencida día 11: cambiar estado de cita → 402", 402, "PATCH", `/api/citas/${A.citaId}`, { estado: "completada" });
+  await check("Vencida día 11: disponibilidad pública → 403", 403, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
+  record("Vencida día 11: reserva pública → 403", 403, await call(null, "POST", "/api/citas", reservaPublica));
+  await check("Vencida día 11: el checkout de pago NO responde 402", 404, "POST", "/api/wompi/checkout", { planId: "plan-inexistente" });
+
   // --- Estado final de B en la DB: nada debe haber cambiado ---
   const b = await prisma.negocio.findUniqueOrThrow({
     where: { id: B.negocioId },

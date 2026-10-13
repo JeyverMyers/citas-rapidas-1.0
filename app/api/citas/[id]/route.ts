@@ -10,6 +10,10 @@ export async function PATCH(
 ) {
   try {
     const session = await requireSession();
+    // Fase 7.4: mismo corte que requireTenantAccess() (este handler no lo usa).
+    if (session.acceso === "solo_pago") {
+      return NextResponse.json({ error: "Suscripción vencida" }, { status: 402 });
+    }
     const json: unknown = await req.json();
     const parsed = estadoCitaSchema.safeParse(json);
     if (!parsed.success) {

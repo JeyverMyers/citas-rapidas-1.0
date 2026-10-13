@@ -35,7 +35,7 @@ function describirEstado(estado: EstadoAcceso, fechaVencimiento: Date | null): {
 }
 
 export default async function SuscripcionPage() {
-  const { negocio } = await getDashboardContext();
+  const { negocio } = await getDashboardContext({ permitirSoloPago: true });
   const [planes, pagos] = await Promise.all([
     prisma.planSuscripcion.findMany({ where: { activo: true }, orderBy: { precio: "asc" } }),
     prisma.pago.findMany({

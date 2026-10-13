@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { computeFreeSlots, holdSlot, pickAnyProfesional } from "@/lib/availability";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { disponibilidadQuerySchema } from "@/lib/validations";
 
 const DISPONIBILIDAD_MAX_PER_WINDOW = 120;
@@ -41,6 +42,10 @@ export async function GET(req: NextRequest) {
   const tenant = await prisma.negocio.findUnique({ where: { id: negocioId } });
   if (!tenant) {
     return NextResponse.json({ error: "Negocio no encontrado" }, { status: 404 });
+  }
+  // Fase 7.4: un negocio inactivo, pausado o vencido sin gracia no ofrece horarios.
+  if (!negocioAtiendePublico(tenant)) {
+    return NextResponse.json({ error: "Este negocio no está recibiendo reservas en este momento" }, { status: 403 });
   }
 
   if (!profesionalId || profesionalId === "any") {

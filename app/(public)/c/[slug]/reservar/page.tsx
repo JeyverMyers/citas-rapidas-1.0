@@ -1,6 +1,8 @@
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { BookingWizard } from "@/components/booking/booking-wizard";
+import { NegocioNoDisponible } from "@/components/booking/negocio-no-disponible";
+import { negocioAtiendePublico } from "@/lib/suscripciones";
 
 export default async function ReservarPage({ params }: { params: { slug: string } }) {
   const negocio = await prisma.negocio.findUnique({
@@ -11,6 +13,7 @@ export default async function ReservarPage({ params }: { params: { slug: string 
     },
   });
   if (!negocio) notFound();
+  if (!negocioAtiendePublico(negocio)) return <NegocioNoDisponible nombre={negocio.nombre} />;
 
   return (
     <BookingWizard

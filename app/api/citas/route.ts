@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getBusyIntervals, getHorarioEfectivo, pickAnyProfesional } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { crearCitaSchema } from "@/lib/validations";
 import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
@@ -61,6 +62,14 @@ export async function POST(req: NextRequest) {
     }
 
     const data = parsed.data;
+    // Fase 7.4: un negocio inactivo, pausado o vencido sin gracia no recibe reservas.
+    const negocio = await prisma.negocio.findUnique({
+      where: { id: data.negocioId },
+      select: { activo: true, estadoSuscripcion: true, fechaVencimiento: true },
+    });
+    if (!negocio || !negocioAtiendePublico(negocio)) {
+      return NextResponse.json({ error: "Este negocio no está recibiendo reservas en este momento" }, { status: 403 });
+    }
     const servicio = await prisma.servicio.findFirst({
       where: { id: data.servicioId, negocioId: data.negocioId, activo: true },
     });
