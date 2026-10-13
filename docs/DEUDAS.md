@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 5 | D-12, D-15, D-47, **D-56**, **D-59** |
+| 🟠 Alta | 5 | D-15, D-47, **D-56**, **D-59**, **D-72** |
 | 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
 | 🟢 Baja | 23 | 23 deudas (ver tabla) |
 
-**Total:** 71 registros · 39 abiertas · 22 resueltas ·
+**Total:** 72 registros · 39 abiertas · 23 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -79,7 +79,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-09 | Futuro: reemplazar `deleteMany+createMany` de `api/horarios` por índice funcional + upsert (resuelto por D-52 al pasar a PostgreSQL) | 🟢 Baja | Abierta | Fase 3 (backlog) → absorbible por D-52 |
 | D-10 | Warning "Dynamic server usage" en `/api/clientes`: falta `export const dynamic = 'force-dynamic'` | 🟢 Baja | Abierta | Fase 3 |
 | D-11 | Caché obsoleta en `/configuracion` pese a Ctrl+Shift+R (incógnito OK). Re-verificar tras el fix del SW (D-19) | 🟢 Baja | Abierta | Fase 3 |
-| D-12 | Landing `/c/[slug]` muestra horarios hardcoded 09:00–19:00; debe usar `getHorarioEfectivo()` | 🟠 Alta | Abierta | Detectada en 3.7a |
+| D-12 | Landing `/c/[slug]` muestra horarios hardcoded 09:00–19:00; debe usar `getHorarioEfectivo()`. **RESUELTA (2026-10-13):** la landing usa `getResumenHorarioNegocio()` (`lib/availability.ts`), que lee el horario default del negocio y lo agrupa por tramos de días (p. ej. "Lun – Sáb · 12:00 – 22:00"); los días cerrados se omiten | 🟠 Alta | ✅ Resuelta | 2026-10-13 |
 | D-13 | Minutos no múltiplos de 30 (ej. 22:15) insertados por SQL dejan el `SelectValue` vacío | 🟢 Baja | Abierta | Fase 3 |
 | D-14 | Rango del Select de horarios limitado a múltiplos de 30 min (48 opciones). Relacionada con D-13 | 🟢 Baja | Abierta | Fase 3 |
 | D-15 | Upload local (`public/uploads/`) no persiste en serverless/contenedores. Migrar a storage externo (Cloudinary, R2 o S3) | 🟠 Alta | Abierta | Fase 3 → antes de Fase 8 |
@@ -139,6 +139,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-69 | **`PATCH /api/super-admin/negocios` sin validación Zod.** El body se castea a un tipo TS; un `plan` o `estadoSuscripcion` inválido llega a Prisma y termina en error 500 sin `try/catch`. Solo lo alcanza un super_admin autenticado. Solución: schema Zod con los enums reales (los 6 estados) + respuesta 400 | 🟡 Media | Abierta | Detectada 2026-10-13 (auditoría D-49) |
 | D-70 | **`PATCH /api/citas/[id]`: marcar "completada" dos veces incrementa `totalVisitas` dos veces.** No compara con el estado anterior. Solución: incrementar solo si `existing.estado !== "completada"` (y decidir si se descuenta al revertir) | 🟢 Baja | Abierta | Detectada 2026-10-13 (auditoría D-49) |
 | D-71 | **Saltos de línea de las migraciones vs. checksum de Prisma.** `prisma/migrations/1_enable_rls/migration.sql` se creó y se aplicó con CRLF, pero git lo guarda con LF (`core.autocrlf=true`): en un clon limpio o en el deploy el archivo tendrá otro contenido que el aplicado, y Prisma guarda un checksum por migración. **Sin verificar** qué hace Prisma 5.22 ante esa diferencia (se cree que `migrate deploy` solo avisa y `migrate dev` pide reset). Plan: (1) confirmarlo en la documentación de Prisma; (2) probar `migrate status` en un clon limpio; (3) decidir entre `.gitattributes` con `-text` para `prisma/migrations/` o corregir el checksum en `_prisma_migrations`. Hoy `migrate status` da "up to date" en la máquina de desarrollo. Reemplaza la nota §6.12 | 🟡 Media | Abierta | Detectada 2026-10-13 · antes de Fase 8 |
+| D-72 | **Datos inventados en la landing pública del negocio** (`app/(public)/c/[slug]/page.tsx`): calificación fija "4.9 · 128 reseñas" con 4 estrellas, igual para todos los negocios, y etiqueta "más popular" puesta siempre al servicio más barato. No existe ningún sistema de reseñas. Muestra información falsa a clientes reales (mismo problema de fondo que D-12). Solución mínima: quitar ambos elementos; un sistema real de reseñas sería una feature aparte. **Pendiente de decisión del usuario.** Verificar de paso si la landing queda cacheada como estática en producción (no exporta `dynamic` ni `revalidate`; relacionado con D-11) | 🟠 Alta | Abierta | Detectada 2026-10-13 (al resolver D-12) |
 
 ---
 
@@ -795,6 +796,7 @@ requisitos completos. **Alternativa temporal:** usar `set-dev-password.mjs`
 | Nueva (2026-10-13) | — | `D-69` (`PATCH` super-admin sin Zod) |
 | Nueva (2026-10-13) | — | `D-70` (doble incremento de `totalVisitas`) |
 | Nueva (2026-10-13) | — | `D-71` (saltos de línea de migraciones vs. checksum) |
+| Nueva (2026-10-13) | — | `D-72` (calificación y "más popular" inventados en la landing) |
 
 **Nota sobre el CHANGELOG 6.8.3:** esa entrada cita el fix del Service 
 Worker como "#28". En la lista de deudas, `#28` es el Sidebar `w-64` 
@@ -991,6 +993,7 @@ a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-12 resuelta:** la landing del negocio muestra el horario real. Añadida **D-72** (calificación y "más popular" inventados en esa misma landing). `docs/HANDOFF.md` reescrito. Total: 72 registros · 39 abiertas · 23 resueltas.
 - **2026-10-13** — **D-01 resuelta (Fase 4.7):** candado por profesional y día en `POST /api/citas`; prueba `scripts/test-booking-race.mts`. Con esto la Fase 4 queda completa. Total: 71 registros · 39 abiertas · 22 resueltas.
 - **2026-10-13** — **D-42 resuelta (Fase 4.6):** batería `scripts/test-tenant-isolation.mts`, 30/30 casos. Total: 71 registros · 40 abiertas · 21 resueltas.
 - **2026-10-13** — **D-68 resuelta (Fase 4.5, `74ea908`):** `/api/disponibilidad` valida el profesional contra el negocio, toma la duración del hold de la DB y limita holds por IP. Resto aceptado: hold por GET y tope solo por IP. Total: 71 registros · 41 abiertas · 20 resueltas.

@@ -1,131 +1,83 @@
 # HANDOFF — Retomar Citas Rápidas
 
-> **Sesión resumida:** 2026-10-07 y 2026-10-08 (auditoría y limpieza documental)
-> **Para quién:** el agente que retome el proyecto (Cowork / Claude Code con ECC)
-> **Mantenimiento:** reemplazar este archivo al cierre de cada sesión; no acumular historial aquí (eso es del `CHANGELOG.md`).
+> **Sesión resumida:** 2026-10-13 (migración a Supabase + Fase 4 de hardening completa)
+> **Para quién:** el agente que retome el proyecto
+> **Mantenimiento:** reemplazar este archivo al cierre de cada sesión; el historial vive en `CHANGELOG.md`.
 
 ---
 
-## 0. Cómo arrancar sin releer toda la carpeta
+## 0. Cómo arrancar
 
 Leer, en este orden y nada más al inicio:
 
-1. `CLAUDE.md` (resumen operativo; si aún no existe, es el Entregable 2).
-2. Este archivo.
-3. `docs/DEUDAS.md`: solo las deudas 🔴 Críticas y 🟠 Altas abiertas (sección 2 y 4).
-4. Las últimas 2 entradas de `CHANGELOG.md`.
+1. `CLAUDE.md`
+2. Este archivo
+3. `docs/DEUDAS.md`: §2 (resumen) y las deudas 🟠 Altas abiertas
+4. Las últimas 2 entradas de `CHANGELOG.md`
 
-Después, abrir **solo los archivos de la tarea en curso** (búsqueda dirigida,
-no volcado de carpetas). `CONSTITUTION.md` se consulta por secciones: §7
-(estado), §12 (seguridad), §13 (reglas de trabajo), §19 (prioridades).
+`CONSTITUTION.md` se consulta por secciones: §7 (estado), §12 (seguridad), §13 (reglas), §19 (prioridades).
 
 ---
 
 ## 1. Estado del proyecto
 
-- **Avance:** 70 %. **HEAD:** `c9def31` (Fase 7.1 cerrada).
-- **Stack:** Next.js 14, Prisma, MariaDB 10.4 (XAMPP, solo desarrollo),
-  Wompi (sandbox), Windows + PowerShell 5.1, túnel ngrok para el webhook.
-- **Completadas:** 0 Saneamiento · 1 Seguridad inicial · 2 Modelo de datos ·
-  3 Features core · 5 PWA · 6.0–6.8.4 Multi-nicho + seguridad · 7.1 Modelos Wompi.
-- **Próximo (75 %):** 7.2–7.6 Wompi completo.
-- **Después:** 8 Deploy base · 8.5 APK/MSIX (movida después de la Fase 9) ·
-  9 + 9.5 WhatsApp (click-to-chat como MVP) + SEO · 10 Ads + pulido.
-- **Fase 4 saltada** (rate limit, tests multi-tenant, locks): sigue pendiente.
-- **Fase 6.9 descartada:** el bug responsive de `/configuracion` no existe.
-
-### Hechos verificados por el usuario en su repo
-
-- Deuda #29 (fail-open multi-tenant) resuelta en `edc72ee`; barrido con 4
-  greps sobre `app/api` + `lib`: 0 casos adicionales (D-43 resuelta).
-- Fase 7.1: modelos `PlanSuscripcion`, `Suscripcion` y `Pago` ampliados;
-  migración `20261007111127_fase7_1_wompi_suscripciones` aplicada; `tsc` = 0.
-- **La Fase 7.1 NO está documentada en `CHANGELOG.md`** (pendiente, Entregable 4).
-- Llaves Wompi sandbox en el `.env` local; webhook apuntando al túnel ngrok.
-- `.env.example` existe en el repo (falta reflejar ahí el secreto de integridad).
-- D-39, D-40 y D-41 confirmadas con evidencia real (valores enmascarados).
-
-### Flujo de Prisma en este proyecto
-
-- `npx prisma migrate dev` **falla** (P3006, shadow DB).
-- Usar `migrate diff --from-schema-datasource --to-schema-datamodel --script --output <archivo>` y luego `migrate deploy`.
-- En PowerShell 5.1, **nunca** redirigir con `>` (BOM → P3015); usar siempre `--output`.
+- **Stack:** Next.js 14, Prisma 5.22, **PostgreSQL en Supabase** (proyecto "Citas rapidas", us-east-1), NextAuth (JWT + credenciales), Windows + PowerShell 5.1.
+- **Base de datos:** 3 migraciones aplicadas (`0_init_postgres`, `1_enable_rls`, `2_rate_limit`). RLS activo sin policies en todas las tablas. Datos: Zebulum-Barber (real) y `12345-1` (negocio de prueba creado a mano).
+- **Hecho el 2026-10-13:**
+  - Fase 7.0 — migración a Supabase (D-52; absorbió D-23, D-24, D-25, D-34, D-35, D-48, D-51; cerró D-62).
+  - Fase 4 completa — D-44 (sesión releída de la DB), D-45 (rate limiting), D-66 (abonos solo desde el servidor), D-49 (aislamiento en escrituras), D-68 (holds), D-42 (batería multi-tenant), D-01 (carrera en la reserva).
+  - D-12 — horario real en la landing del negocio.
+- **Deudas:** 72 registros · 39 abiertas · 0 críticas · 5 altas (D-15, D-47, D-56, D-59, D-72).
+- **Próximo hito:** Wompi (Fases 7.2–7.6, checklist en D-46).
 
 ---
 
-## 2. Reglas de trabajo vigentes (decididas por el usuario)
+## 2. Pruebas automáticas disponibles
 
-- **Un fix a la vez**; cambios de **menos de 30 líneas** por edición.
-- **No commitear sin OK** explícito; no tocar otros archivos fuera del fix.
-- **Plan primero:** diagnóstico (archivo:línea) → diff propuesto → verificación
-  esperada → esperar el OK antes de aplicar.
-- **Enmascarar credenciales** en cualquier texto (formato `[PASS_6chars]`),
-  aunque ya estén expuestas en el código.
-- En tareas de **documentación**: no escribir código.
-- Entregables de documentación **de a uno**, esperando OK entre cada uno.
+Requieren `npm run dev` corriendo en otra terminal. Crean datos temporales en Supabase y los borran.
+
+| Comando | Qué verifica |
+|---|---|
+| `npx tsx scripts/test-tenant-isolation.mts` | 30 casos: un negocio no puede leer ni escribir datos de otro |
+| `npx tsx scripts/test-booking-race.mts` | Reservas simultáneas: una sola cita por franja |
+
+Correr la primera después de tocar cualquier endpoint de `app/api`, y la segunda después de tocar la reserva.
 
 ---
 
-## 3. Cola de trabajo (en este orden)
+## 3. Reglas de trabajo vigentes
 
-| # | Tarea | Estado |
+- **Sin pedir OK:** lecturas, `tsc --noEmit`, `SELECT` en Supabase, edición de código y documentos mostrando el diff.
+- **Con OK explícito del usuario, uno por acción:** cada commit, toda escritura en la DB (incluye correr las pruebas de la sección 2), `migrate deploy`, `npm install`, borrados, `.env`, y cambios en `lib/auth.ts`, `lib/tenant.ts` o `prisma/schema.prisma`.
+- **Nunca:** `git push`.
+- Un fix por commit; `CHANGELOG.md` y `docs/DEUDAS.md` se actualizan en cada cierre.
+- Credenciales siempre enmascaradas en chats y documentos.
+- El usuario suele hacer él mismo los commits que aprueba: mirar `git log` antes de commitear.
+
+---
+
+## 4. Cola de trabajo
+
+| # | Tarea | Notas |
 |---|---|---|
-| 1 | **D-39:** borrar el bloque de credenciales demo de `app/login/page.tsx` (líneas 105–110) | Plan listo; pendiente de aplicar con OK |
-| 2 | **D-40:** contraseña aleatoria por negocio, mostrada una vez, con cambio obligatorio | Pendiente |
-| 3 | **D-41:** rotar o eliminar cuentas con credenciales conocidas; limpiar el CHANGELOG; revisar `prisma/seed.ts` | Pendiente |
-| 4 | Actualizar `docs/DEUDAS.md` con la evidencia verificada | Pendiente |
-| 5 | **Entregable 2:** `CLAUDE.md` (resumen operativo corto) | Pendiente |
-| 6 | **Entregable 3:** `CONSTITUTION.md` v2.1 ajustada **sobre la versión del repo** | Pendiente |
-| 7 | **Entregable 4:** limpieza de `CHANGELOG.md` + entrada de la Fase 7.1 | Pendiente |
-| 8 | Fases 7.2–7.6 Wompi con el checklist de D-46; Fase 4 mínima; baseline D-48; deploy | Pendiente |
-
----
-
-## 4. Pendientes de confirmación del usuario
-
-- **D-28 vs D-19:** el CHANGELOG 6.8.3 cita el fix del Service Worker como
-  "#28"; el Sidebar `w-64` (D-28) se cerró en 6.8.1 y el SW es D-19. En
-  `DEUDAS.md` se registró así; confirmar.
-- **Deudas cerradas según el CHANGELOG** que no se marcaron "Abiertas":
-  D-20, D-22, D-30, D-36 (resueltas) y D-04 (obsoleta).
-- **D-34 vs D-48:** D-34 es el problema de mayúsculas en nombres de tabla;
-  D-48 es el baseline nuevo de migraciones.
-- **IDs agregados por el auditor:** D-37 (absorbida por D-42), D-49, D-50
-  (zona horaria) y D-51 (MariaDB 10.4 sin soporte); el usuario decide si se quedan.
-- **Reparto de la evidencia de D-39/D-40/D-41:** propuesta del auditor:
-  la cuenta demo de otro negocio va en D-41 y D-08, no en D-40.
-- **D-44:** verificar en el código si `requireSession()` relee el estado desde la DB.
+| 1 | **D-72** — calificación y "más popular" inventados en la landing | Pendiente de decisión del usuario (quitar o no) |
+| 2 | **Wompi 7.2–7.6** | Verificar antes las llaves de sandbox en `.env`. D-66 ya resuelta. El botón de abono del wizard está oculto hasta 7.2 |
+| 3 | **D-71** — saltos de línea de migraciones vs. checksum de Prisma | Antes del deploy. No forzar LF a ciegas: `1_enable_rls` se aplicó con CRLF |
+| 4 | **D-65** — `/api/negocios/[slug]` público, sin uso, expone campos internos | Borrar o acotar con `select` |
+| 5 | **D-15** — uploads en disco local | Antes del deploy; evaluar Supabase Storage |
+| 6 | **D-47** — Ley 1581 | Requiere abogado para el texto |
+| 7 | Deudas menores: D-03, D-08, D-69, D-70, D-21, D-31, D-38 | Un commit por deuda |
+| 8 | **D-56 → D-57 → D-58, D-59, D-60** | Bloque visual; decisiones de diseño del usuario |
 
 ---
 
 ## 5. Advertencias
 
-- La `CONSTITUTION.md` "v2.1" que generó Claude el 2026-10-07 está **descartada**:
-  se hizo sobre una copia vieja y pisaría los §7/§8 actualizados en los commits
-  `d01028b` y `cf2f7eb`. No usarla; rehacer el ajuste sobre la versión del repo.
-- Quitar credenciales del código **no las borra del historial de git**: el
-  remedio real es rotar las contraseñas (D-41).
-- No se escriben contraseñas ni secretos en documentos del repositorio.
-
----
-
-## 6. Uso con ECC (Cowork / Claude Code)
-
-- ECC trae cientos de skills de lenguajes que el proyecto no usa; recortarlo
-  con `ecc:agent-sort` o `ecc:configure-ecc` a lo que se usa (Next.js,
-  Prisma, TypeScript, seguridad, tests).
-- Según sus descripciones, `ecc:save-session`, `ecc:resume-session` y
-  `ecc:ck` sirven para guardar y retomar el estado entre sesiones; verificar
-  que estén disponibles en el entorno de Cowork antes de depender de ellos.
-- Antes de cualquier cambio de código, una pasada de **solo lectura** con una
-  skill de auditoría de producción o de revisión de seguridad.
-
-### Prompt de arranque sugerido
-
-```
-Retomamos Citas Rápidas. Lee CLAUDE.md, docs/HANDOFF.md y las deudas
-Críticas/Altas abiertas de docs/DEUDAS.md; no leas el resto de la carpeta.
-Dime en qué punto estamos y propón el plan de la siguiente tarea de la cola
-(sección 3). Formato: diagnóstico, diff propuesto, verificación esperada.
-No apliques nada ni commitees sin mi OK.
-```
+- **Rotar antes del deploy** la password de la cuenta super_admin: quedó en un log de desarrollo el 2026-10-13 (`DEUDAS.md` §6.10).
+- **No actualizar Prisma** a 8.x (D-64).
+- **Patrón de fuga entre negocios a vigilar:** validar el `negocioId` que manda el cliente en vez del `negocioId` del registro (así era el hueco de D-49). Todo `update`/`delete` lleva `where: { id, negocioId }`.
+- **Toda tabla nueva** necesita `ENABLE ROW LEVEL SECURITY` en su migración (`DEUDAS.md` §6.2).
+- **Procesos Node huérfanos** en Windows pueden servir código viejo y hacer fallar pruebas (`DEUDAS.md` §6.7).
+- **Estados que cortan el acceso:** `pausada`, `suspendida`, `cancelada`. `pendiente` y `vencida` deben poder entrar para pagar; el bloqueo por suscripción vencida es de la Fase 7.4.
+- **Restos aceptados:** el hold se crea con GET (D-68); `PATCH /api/citas/[id]` no revisa choques al reactivar una cita (D-01); el contador del rate limit agrega una escritura por request (D-67).
+- `CONSTITUTION.md` arrastra texto de chat al inicio y al final del archivo; pendiente de limpiar.

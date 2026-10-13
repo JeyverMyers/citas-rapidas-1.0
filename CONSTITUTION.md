@@ -216,7 +216,7 @@ barberflow/
 
 ## 7. ESTADO ACTUAL (actualizar al cierre de cada fase)
 
-**Último commit conocido:** `74ea908` — Fase 4.5 (D-68)
+**Último commit conocido:** `8b8c5f0` — Fase 4.7 (D-01); después, D-12 (landing con horario real)
 **Working tree:** limpio
 **tsc --noEmit:** 0 errores
 

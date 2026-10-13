@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [D-12] — 2026-10-13 — La landing del negocio muestra el horario real
+
+### Cambios
+- `lib/availability.ts`: nuevo `getResumenHorarioNegocio(negocioId)`, que lee el
+  horario default del negocio y lo agrupa en tramos de días consecutivos con las
+  mismas horas. Días cerrados se omiten; día sin fila usa el fallback 09:00–19:00.
+- `app/(public)/c/[slug]/page.tsx`: reemplaza el texto fijo "Lun – Sáb · 09:00 – 19:00".
+
+### Verificación
+- `tsc --noEmit`: 0 errores. La función devuelve "Lun – Sáb · 12:00 – 22:00" para
+  Zebulum-Barber y "Lun – Vie · 09:00 – 19:00" para el negocio de prueba, igual que
+  las filas de `Horario` en la base.
+
+### Deudas
+- Cerradas: D-12
+- Abiertas: D-72 (calificación "4.9 · 128 reseñas" y "más popular" inventados en la
+  misma landing)
+
 ## [Fase 4.7] — 2026-10-13 — fix(citas): carrera en la reserva pública (D-01)
 
 ### Cambios
