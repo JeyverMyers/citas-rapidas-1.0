@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { getDashboardContext } from "@/lib/dashboard";
 import { ConfigForm } from "@/components/dashboard/config-form";
 import { HorariosEditor, HorarioDia } from "@/components/dashboard/horarios-editor";
@@ -36,6 +37,9 @@ export default async function ConfiguracionPage() {
         }}
       />
       <HorariosEditor initialHorarios={initialHorarios} />
+      <Link href="/configuracion/suscripcion" className="inline-block text-sm text-gold underline-offset-4 hover:underline">
+        Ver mi suscripción y pagos →
+      </Link>
     </div>
   );
 }
