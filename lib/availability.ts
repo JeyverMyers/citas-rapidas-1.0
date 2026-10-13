@@ -1,4 +1,4 @@
-import { EstadoCita } from "@prisma/client";
+import { EstadoCita, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createHold, getActiveHolds } from "@/lib/holds";
 import { formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
@@ -18,9 +18,14 @@ function overlaps(aStart: number, aEnd: number, bStart: number, bEnd: number) {
   return aStart < bEnd && aEnd > bStart;
 }
 
-export async function getBusyIntervals(profesionalId: string, fechaIso: string) {
+// `db` permite leer dentro de una transacción (D-01: la reserva relee con el candado tomado).
+export async function getBusyIntervals(
+  profesionalId: string,
+  fechaIso: string,
+  db: Prisma.TransactionClient = prisma,
+) {
   const fecha = new Date(`${fechaIso}T00:00:00.000Z`);
-  const citas = await prisma.cita.findMany({
+  const citas = await db.cita.findMany({
     where: {
       profesionalId,
       fecha,

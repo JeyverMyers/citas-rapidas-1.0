@@ -10,6 +10,9 @@ import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "
 
 const CITAS_MAX_PER_WINDOW = 30;
 const CITAS_WINDOW_MS = 60 * 60 * 1000;
+// D-01: las reservas del mismo profesional y día hacen cola en el candado; el timeout cubre esa espera.
+const BOOKING_TX_MAX_WAIT_MS = 10_000;
+const BOOKING_TX_TIMEOUT_MS = 20_000;
 
 export async function GET(req: NextRequest) {
   try {
@@ -120,45 +123,46 @@ export async function POST(req: NextRequest) {
       );
     }
 
-    const busy = await getBusyIntervals(profesionalId, data.fecha);
-    const collision = busy.some((b) => startMin < b.end && endMin > b.start);
-    if (collision) {
+    // D-01: candado por profesional y día. Sin él, dos reservas simultáneas leen "libre"
+    // a la vez y se crean las dos; con él, la segunda espera, relee y recibe 409.
+    const lockKey = `cita:${profesional.id}:${data.fecha}`;
+    const cita = await prisma.$transaction(
+      async (tx) => {
+        await tx.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${lockKey}))`;
+
+        const busy = await getBusyIntervals(profesional.id, data.fecha, tx);
+        if (busy.some((b) => startMin < b.end && endMin > b.start)) return null;
+
+        const cliente = await tx.cliente.upsert({
+          where: { negocioId_telefono: { negocioId: data.negocioId, telefono: data.telefono } },
+          update: { nombre: data.nombre },
+          create: { negocioId: data.negocioId, nombre: data.nombre, telefono: data.telefono },
+        });
+
+        return tx.cita.create({
+          data: {
+            negocioId: data.negocioId,
+            clienteId: cliente.id,
+            profesionalId: profesional.id,
+            servicioId: servicio.id,
+            fecha: new Date(`${data.fecha}T00:00:00.000Z`),
+            horaInicio: parseTimeToDate(data.horaInicio),
+            horaFin: minutesToTimeDate(endMin),
+            estado: EstadoCita.pendiente,
+            precioFinal: servicio.precio,
+            // D-66: abonoPagado queda en su default (0); solo un pago verificado lo modifica.
+            metodoPago: data.metodoPago,
+          },
+          include: { profesional: true, servicio: true, cliente: true, negocio: true },
+        });
+      },
+      { maxWait: BOOKING_TX_MAX_WAIT_MS, timeout: BOOKING_TX_TIMEOUT_MS },
+    );
+    if (!cita) {
       return NextResponse.json({ error: "El horario choca con otra cita" }, { status: 409 });
     }
 
-    const cliente = await prisma.cliente.upsert({
-      where: {
-        negocioId_telefono: {
-          negocioId: data.negocioId,
-          telefono: data.telefono,
-        },
-      },
-      update: { nombre: data.nombre },
-      create: {
-        negocioId: data.negocioId,
-        nombre: data.nombre,
-        telefono: data.telefono,
-      },
-    });
-
-    const cita = await prisma.cita.create({
-      data: {
-        negocioId: data.negocioId,
-        clienteId: cliente.id,
-        profesionalId,
-        servicioId: servicio.id,
-        fecha: new Date(`${data.fecha}T00:00:00.000Z`),
-        horaInicio: parseTimeToDate(data.horaInicio),
-        horaFin: minutesToTimeDate(endMin),
-        estado: EstadoCita.pendiente,
-        precioFinal: servicio.precio,
-        // D-66: abonoPagado queda en su default (0); solo un pago verificado lo modifica.
-        metodoPago: data.metodoPago,
-      },
-      include: { profesional: true, servicio: true, cliente: true, negocio: true },
-    });
-
-    await releaseHold(profesionalId, data.fecha, startMin);
+    await releaseHold(profesional.id, data.fecha, startMin);
 
     return NextResponse.json({
       ...cita,
