@@ -42,7 +42,9 @@ export async function PATCH(
       include: { cliente: true },
     });
 
-    if (parsed.data.estado === "completada") {
+    // D-70: solo suma la visita al pasar a "completada", no si ya lo estaba.
+    // Al revertir no se descuenta (decidido 2026-10-14).
+    if (parsed.data.estado === "completada" && existing.estado !== "completada") {
       await prisma.cliente.update({
         where: { id: cita.clienteId },
         data: {

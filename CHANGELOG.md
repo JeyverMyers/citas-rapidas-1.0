@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [Fase 11] — 2026-10-14 — Fixes menores
+
+### Cambios
+- **D-70:** `PATCH /api/citas/[id]` suma la visita del cliente solo al pasar a "completada" (antes,
+  marcarla dos veces sumaba dos). Al revertir no se descuenta. `test-tenant-isolation.mts` suma el
+  caso "completar dos veces suma una sola visita".
+
+### Verificación
+- D-70: la prueba nueva falló con el código viejo (2 visitas) y pasa con el fix;
+  `test-tenant-isolation.mts` 47/47 · `test-booking-race.mts` 8/8 · `tsc --noEmit` 0 errores.
+
+### Deudas
+- Cerradas: D-70.
+
 ## [D-80] — 2026-10-14 — Todo negocio nuevo nace con fecha de vencimiento (Fase 10)
 
 ### Cambios

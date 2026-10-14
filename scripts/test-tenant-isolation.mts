@@ -154,6 +154,14 @@ try {
   await check("Control: editar servicio propio", 200, "PATCH", "/api/servicios", { id: A.servicioId, negocioId: A.negocioId, nombre: "Servicio a editado" });
   await check("Control: editar profesional propio", 200, "PATCH", "/api/profesionales", { id: A.profesionalId, negocioId: A.negocioId, nombre: "Profesional a editado", servicioIds: [A.servicioId] });
   await check("Control: cambiar estado de cita propia", 200, "PATCH", `/api/citas/${A.citaId}`, { estado: "confirmada" });
+  // D-70: marcar "completada" dos veces suma una sola visita al cliente.
+  await check("Control: completar cita propia", 200, "PATCH", `/api/citas/${A.citaId}`, { estado: "completada" });
+  await check("Control: completar otra vez la misma cita", 200, "PATCH", `/api/citas/${A.citaId}`, { estado: "completada" });
+  const citaCompletada = await prisma.cita.findUniqueOrThrow({
+    where: { id: A.citaId },
+    select: { cliente: { select: { totalVisitas: true } } },
+  });
+  record("D-70: completar dos veces suma una sola visita", 1, citaCompletada.cliente.totalVisitas);
   await check("Control: disponibilidad propia", 200, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
 
   // --- Fase 7.4: acceso según el vencimiento de la suscripción de A ---
