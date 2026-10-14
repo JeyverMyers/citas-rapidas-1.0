@@ -30,7 +30,7 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/AUDITORIA-FASE4.md` (segu
   con las pruebas de Wompi en sandbox), `12345-1` (prueba), 3 usuarios, 1 solicitud de contacto de
   prueba. **0 datos `test-*` sueltos** (verificado al cierre).
 - **Wompi:** verificado de punta a punta en sandbox (página de resultado y webhook con evento real).
-- **Deudas:** 102 registros · 53 abiertas · 39 resueltas · **0 críticas · 5 altas** (D-15, D-47,
+- **Deudas:** 112 registros · 56 abiertas · 46 resueltas · **0 críticas · 5 altas** (D-15, D-47,
   D-56, D-59, D-100).
 - **Árbol de git:** limpio al cierre. Rama `master`, sin `push` (todo local).
 
@@ -48,6 +48,16 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/AUDITORIA-FASE4.md` (segu
 | 7 — Plan de deploy | `docs/DEPLOY-PLAN.md` (sin ejecutar) | Nueva: D-101 |
 | 8 — Cierre | `CONSTITUTION.md` §12 (#29 resuelta) y este archivo | — |
 
+### 1.2 Sesión pre-deploy (Fases 9 a 16, 2026-10-14)
+
+Fases 9 a 12 y el fix de D-106: ver `CHANGELOG.md`. **Fase 13 (SEO/Performance) completada:**
+JSON-LD (landing y `/negocios`), `sitemap.xml` y `robots.txt`, 404 propia (D-109), metadatos de
+negocio/reservar/login, anti-spam en reservas (señuelo + tiempo mínimo + límite por IP; D-111),
+enlace de WhatsApp para prospectos en la landing (D-112) y fix propuesto de D-110 (contraste del
+color de cada negocio). **Pendiente de la Fase 13:** Vercel Analytics (el `npm install` necesita
+permiso; ver §5). Siguen: Fase 14 (plan del test de Wompi, D-88), 15 (D-71), 16 (assets PWA/OG,
+`.env.example`).
+
 ---
 
 ## 2. Pruebas automáticas disponibles
@@ -60,12 +70,14 @@ reales.
 | Comando | Qué verifica | Requiere `npm run dev` |
 |---|---|---|
 | `npx tsx --tsconfig tsconfig.json scripts/test-tenant-isolation.mts` | 51 casos: un negocio no puede leer ni escribir datos de otro, más validaciones (D-70, D-94, D-104) | Sí |
-| `npx tsx --tsconfig tsconfig.json scripts/test-booking-race.mts` | 8 casos: reservas simultáneas, respuesta pública solo con `id` (D-89), cliente existente sin cambios (D-90) | Sí |
+| `npx tsx --tsconfig tsconfig.json scripts/test-booking-race.mts` | 11 casos: reservas simultáneas, respuesta pública solo con `id` (D-89), cliente existente sin cambios (D-90), rechazos del anti-spam (D-111) | Sí |
 | `npx tsx scripts/test-wompi-signature.mts` | Firmas de Wompi | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | 25 casos: activación de suscripciones con pagos simulados, dos pagos simultáneos (D-77) y monto inválido en revisión (D-78) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-acceso-suscripcion.mts` | 16 casos: acceso por vencimiento y días de gracia | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-fechas.mts` | 8 casos: fechas de citas en hora de Bogotá (D-106); correr también con `TZ=UTC` | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-seo.mts` | 15 casos: JSON-LD (escape de `<`), sitemap y robots | No |
+| `npx tsx --tsconfig tsconfig.json scripts/test-antispam.mts` | 9 casos: señuelo y tiempo mínimo de las reservas públicas (D-111) | No |
+| `npx tsx --tsconfig tsconfig.json scripts/test-whatsapp-plataforma.mts` | 7 casos: enlace de WhatsApp de la plataforma (sin número no hay enlace) | No |
 | `npx tsx scripts/test-404.mts` | 10 casos: la 404 no manda a ningún negocio y ofrece directorio e inicio (D-109) | Sí |
 | `npx tsx scripts/test-metadatos.mts` | 15 casos: título, descripción y canonical de las páginas públicas; login con `noindex` | Sí |
 
@@ -118,8 +130,7 @@ teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe 
    - **D-101** — acotar `images.remotePatterns` (hoy `hostname: "**"`, `http` y `https`); va con D-15.
    - **D-92** — cabeceras de seguridad; **D-91** — IP real en el rate limit; **D-100** —
      `NEXTAUTH_URL`/`NEXT_PUBLIC_APP_URL` con el dominio. Las tres dependen del hosting elegido.
-   - **D-80** — fecha de vencimiento obligatoria al crear negocios; **D-71** — checksum de
-     migraciones desde un clon limpio.
+   - **D-71** — checksum de migraciones desde un clon limpio (D-80 ya resuelta en la Fase 10).
 4. **D-47 — Ley 1581:** texto legal (requiere abogado) y consentimiento en el wizard y en el
    formulario de contacto (toca `prisma/schema.prisma`, con OK). Sin esto el formulario no va a
    producción.
@@ -145,6 +156,11 @@ teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe 
 
 ## 5. Advertencias
 
+- **Variables públicas en producción:** `NEXT_PUBLIC_APP_URL` hoy apunta al túnel de ngrok (sale en
+  el sitemap, el JSON-LD y los canonical): en el deploy, el dominio real. `NEXT_PUBLIC_WHATSAPP_PLATFORM`
+  (número de la plataforma) debe cargarse en el hosting; sin ella la landing no muestra el enlace.
+- **Vercel Analytics sin instalar:** el `npm install @vercel/analytics@2.0.1` fue bloqueado por los
+  permisos de la sesión. Instalarlo (o dar el permiso) y agregar `<Analytics />` en `app/layout.tsx`.
 - **Rotar antes del deploy** la contraseña de la cuenta super_admin (quedó en un log de
   desarrollo el 2026-10-13, `docs/DEUDAS.md` §6.10).
 - **`NEXTAUTH_URL` apunta al túnel de ngrok (D-100):** al iniciar sesión en `localhost`, NextAuth

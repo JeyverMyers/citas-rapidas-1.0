@@ -18,8 +18,24 @@
 - Lighthouse (móvil, servidor de desarrollo): landing y `/negocios` 100/100/100 (accesibilidad,
   buenas prácticas, SEO); `/c/Zebulum-Barber` 95/100/100 por contraste (D-110).
 
+### Continuación (decisiones del usuario)
+- **Anti-spam en reservas públicas:** `POST /api/citas` rechaza con 400 genérico si el campo señuelo
+  `website` trae algo o si pasaron menos de 2 s desde que el servidor sirvió `/reservar`
+  (`lib/antispam.ts`); va después del límite por IP. El formulario de contacto ya tenía señuelo.
+- **WhatsApp para prospectos:** enlace secundario en "Pide tu página" con el número de
+  `NEXT_PUBLIC_WHATSAPP_PLATFORM` y mensaje de pre-venta; sin número no se muestra.
+- **D-110:** decidida la opción A (aclarar el color solo para texto); fix propuesto, sin implementar.
+- **Vercel Analytics: pendiente.** El `npm install @vercel/analytics@2.0.1` fue bloqueado por los
+  permisos de la sesión.
+- Verificación: `test-antispam` 9/9 · `test-whatsapp-plataforma` 7/7 · `test-booking-race` 11/11
+  (+3 rechazos del anti-spam) · `test-tenant-isolation` 51/51 · `tsc` 0 errores. Enlace de WhatsApp
+  con la variable cargada (en el entorno del proceso, sin tocar `.env`): aparece, abre `wa.me` con el
+  mensaje, 48 px de alto, foco visible con Tab, sin desborde a 393 px; sin la variable no aparece.
+  Lighthouse de la landing con el enlace: 100/100/100.
+
 ### Deudas
-- D-109 añadida y resuelta. D-110 añadida (contraste del color de cada negocio; decisión pendiente).
+- D-109 añadida y resuelta. D-110 añadida, con fix propuesto (opción A). D-111 (evaluar Turnstile) y
+  D-112 (WhatsApp reutilizable en D-59) añadidas.
 
 ## [Fix D-106] — 2026-10-14 — Fechas de citas en hora de Bogotá
 
