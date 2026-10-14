@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [Fase 2 de la auditoría] — 2026-10-14 — Fixes de seguridad
+
+### Cambios
+- **D-89:** `POST /api/citas` responde solo `{ id }` (antes devolvía cliente, negocio y
+  profesional completos a un visitante sin sesión). `scripts/test-booking-race.mts` suma el caso
+  "Respuesta pública: solo el id".
+
+### Verificación
+- `tsc --noEmit`: 0 errores · `test-booking-race.mts` 6/6 · `test-tenant-isolation.mts` 44/44.
+
+### Deudas
+- Cerradas: D-89.
+
 ## [Auditoría Fase 4] — 2026-10-14 — Revisión de seguridad de los endpoints
 
 ### Cambios

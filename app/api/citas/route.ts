@@ -162,7 +162,8 @@ export async function POST(req: NextRequest) {
             // D-66: abonoPagado queda en su default (0); solo un pago verificado lo modifica.
             metodoPago: data.metodoPago,
           },
-          include: { profesional: true, servicio: true, cliente: true, negocio: true },
+          // D-89: endpoint público; solo el id. Antes devolvía cliente, negocio y profesional completos.
+          select: { id: true },
         });
       },
       { maxWait: BOOKING_TX_MAX_WAIT_MS, timeout: BOOKING_TX_TIMEOUT_MS },
@@ -173,11 +174,7 @@ export async function POST(req: NextRequest) {
 
     await releaseHold(profesional.id, data.fecha, startMin);
 
-    return NextResponse.json({
-      ...cita,
-      precioFinal: Number(cita.precioFinal),
-      abonoPagado: Number(cita.abonoPagado),
-    });
+    return NextResponse.json({ id: cita.id });
   } catch (error) {
     return tenantErrorResponse(error);
   }

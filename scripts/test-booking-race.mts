@@ -78,6 +78,17 @@ try {
   const solapados = await Promise.all([reservar("11:00"), reservar("11:15"), reservar("11:00"), reservar("11:15")]);
   record("Solapados 11:00/11:15: aceptadas", 1, solapados.filter((s) => s === 200).length);
 
+  // D-89: el endpoint es público; la respuesta solo puede traer el id de la cita.
+  const unica = await fetch(`${BASE_URL}/api/citas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
+      fecha: FECHA, horaInicio: "14:00", nombre: "Cliente respuesta", telefono: `30001${suffix}`,
+    }),
+  });
+  record("Respuesta pública: solo el id", "id", Object.keys(await unica.json()).join(","));
+
   // 3. Estado final en la DB: ninguna cita activa se pisa con otra.
   const citas = await prisma.cita.findMany({
     where: { profesionalId: profesional.id, estado: { in: ["pendiente", "confirmada", "en_silla"] } },
@@ -85,7 +96,7 @@ try {
     orderBy: { horaInicio: "asc" },
   });
   const solapes = citas.filter((c, i) => i > 0 && c.horaInicio < citas[i - 1].horaFin).length;
-  record("DB: citas activas", 2, citas.length);
+  record("DB: citas activas", 3, citas.length);
   record("DB: pares de citas solapadas", 0, solapes);
 
   console.log(`Respuestas — mismo horario: ${resumen(mismos)} · solapados: ${resumen(solapados)}`);
