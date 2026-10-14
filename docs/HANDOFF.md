@@ -143,6 +143,28 @@ teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe 
 6. **Visual (después de lo anterior, con las 3 skills de diseño cargadas):** D-87 (capturas reales
    del panel, necesita un negocio de demostración), D-97, D-98, D-99, D-73.
 
+### 4.1.1 Diffs propuestos sin aplicar (requieren OK)
+
+**D-117 — Manifest (`app/manifest.ts`, límite duro de la PWA), 1 línea:**
+```diff
+-    description: "SaaS multi-tenant white-label de reservas para negocios.",
++    description: "Reserva tu turno en barberías, estudios de uñas, spas y más, o recibe reservas en tu negocio.",
+```
+Misma descripción que `app/layout.tsx`. No cambia `name`, íconos, `start_url`, `display` ni colores.
+Efecto: solo el texto que muestra el sistema al instalar la app.
+
+**D-117 — Pie de la página de cada negocio (`app/(public)/c/[slug]/page.tsx`), 1 línea:**
+```diff
+-          <span style={{ color }}>Citas Rápidas</span> · SaaS multi-tenant
++          <span style={{ color }}>Citas Rápidas</span>
+```
+Queda "Powered by Citas Rápidas". Alternativa en español: "Reservas con Citas Rápidas". El color del
+negocio en ese texto es D-110 (contraste).
+
+**D-88 — Segundo cobro sobre la misma `reference` (`lib/suscripciones.ts`, límite duro):** opción 1
+(extender también) u opción 2 (marcar para reembolso), detalladas en la conversación de la Fase 15 y
+resumidas en D-88. Aplicar solo si la prueba de `docs/TEST-WOMPI-REFERENCE.md` confirma el doble cobro.
+
 ### 4.2 Decisiones pendientes del usuario
 
 - **Hosting:** recomendado Vercel en `iad1` (`docs/DEPLOY-PLAN.md` §3.1).
