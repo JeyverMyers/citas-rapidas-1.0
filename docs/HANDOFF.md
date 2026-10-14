@@ -29,7 +29,7 @@ Leer, en este orden y nada más al inicio:
   - D-12 y D-72 — la landing del negocio muestra el horario real y ya no tiene calificación ni "más popular" inventados.
   - Fases 7.2, 7.3 y 7.4 — Wompi: checkout firmado, webhook, pantallas de suscripción y regla de acceso con 5 días de gracia.
   - Fase A de D-57 — sistema de diseño (`docs/DESIGN.md`), tokens, zoom habilitado en móvil y contraste de textos tenues corregido.
-- **Deudas:** 73 registros · 38 abiertas · 0 críticas · 4 altas (D-15, D-47, D-56, D-59).
+- **Deudas:** 76 registros · 41 abiertas · 0 críticas · 4 altas (D-15, D-47, D-56, D-59).
 - **Próximo hito:** Wompi (Fases 7.2–7.6, checklist en D-46).
 
 ---
@@ -65,7 +65,7 @@ Correr la primera después de tocar cualquier endpoint de `app/api`, y la segund
 
 **Prioridades fijadas por el usuario al cierre del 2026-10-14 (mandan sobre la tabla):**
 
-1. **Wompi sandbox: bloqueante #1. Nada visual antes de esto.** Falta un pago aprobado (Nequi `3991111111` o tarjeta `4242 4242 4242 4242`) y confirmar el webhook con un evento real. Avance estimado hacia "producto vendible": **65 %**, porque el sistema de pago no está verificado.
+1. **Wompi sandbox: bloqueante #1. Nada visual antes de esto.** **Pago aprobado verificado de punta a punta por la página de resultado ✅ (2026-10-14):** 4 pagos Nequi aprobados en sandbox; cada uno creó su `Pago` APPROVED, activó su `Suscripcion` y extendió `Negocio.fechaVencimiento` 30 días (hoy 20/01/2028), y la pantalla de resultado mostró la fecha correcta. La respuesta de `GET /transactions/{id}` pasó la validación. **Webhook verificado una vez ✅:** los 3 primeros pagos los aplicó la página de resultado (`origen: pagina_resultado`), pero el 4.º (02:23:16 UTC) guardó como payload un evento `transaction.updated` de ambiente `test` con `signature.properties` = `transaction.id`, `transaction.status`, `transaction.amount_in_cents`. El webhook solo escribe en la DB después de validar el checksum, así que la firma real de Wompi coincidió con `isValidEventChecksum`. **Pendiente:** (a) entender por qué los 3 primeros eventos no llegaron (¿la URL de eventos se configuró entre el 3.º y el 4.º pago?) y mirar el log del servidor; (b) **coherencia de datos:** D-74 (las suscripciones anteriores siguen `activa`; hoy sin efecto en el acceso porque se decide solo con `Negocio`), D-75 (pendientes huérfanas) y D-76 (fechas de Zebulum incoherentes desde antes de Wompi). Avance estimado hacia "producto vendible": **65 %**, porque el sistema de pago no está verificado.
 2. **Cargar las 3 skills de diseño ANTES de tocar UI:** `skills-main:emil-design-eng`, `impeccable:impeccable`, `taste-skill:taste-skill`. Al cargarlas, confirmárselo al usuario. En la sesión del 2026-10-13 solo se usó `impeccable`.
 3. **Quick wins pendientes:** D-31, D-02, D-21, D-38, D-55.
 4. **Code review pendiente** sobre las Fases 7.2, 7.3 y 7.4 (y el trabajo de seguridad de la Fase 4): no se hizo ninguna revisión independiente.
