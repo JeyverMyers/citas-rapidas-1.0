@@ -48,10 +48,10 @@
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 4 | D-15, D-47, **D-56**, **D-59** |
-| 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
+| 🟡 Media | 12 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71**, **D-73** |
 | 🟢 Baja | 22 | 22 deudas (ver tabla) |
 
-**Total:** 72 registros · 37 abiertas · 25 resueltas ·
+**Total:** 73 registros · 38 abiertas · 25 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -140,6 +140,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-70 | **`PATCH /api/citas/[id]`: marcar "completada" dos veces incrementa `totalVisitas` dos veces.** No compara con el estado anterior. Solución: incrementar solo si `existing.estado !== "completada"` (y decidir si se descuenta al revertir) | 🟢 Baja | Abierta | Detectada 2026-10-13 (auditoría D-49) |
 | D-71 | **Saltos de línea de las migraciones vs. checksum de Prisma.** `prisma/migrations/1_enable_rls/migration.sql` se creó y se aplicó con CRLF, pero git lo guarda con LF (`core.autocrlf=true`): en un clon limpio o en el deploy el archivo tendrá otro contenido que el aplicado, y Prisma guarda un checksum por migración. **Sin verificar** qué hace Prisma 5.22 ante esa diferencia (se cree que `migrate deploy` solo avisa y `migrate dev` pide reset). Plan: (1) confirmarlo en la documentación de Prisma; (2) probar `migrate status` en un clon limpio; (3) decidir entre `.gitattributes` con `-text` para `prisma/migrations/` o corregir el checksum en `_prisma_migrations`. Hoy `migrate status` da "up to date" en la máquina de desarrollo. Reemplaza la nota §6.12 | 🟡 Media | Abierta | Detectada 2026-10-13 · antes de Fase 8 |
 | D-72 | **Datos inventados en la landing pública del negocio** (`app/(public)/c/[slug]/page.tsx`): calificación fija "4.9 · 128 reseñas" con 4 estrellas, igual para todos los negocios, y etiqueta "más popular" puesta siempre al servicio más barato. No existe ningún sistema de reseñas. Muestra información falsa a clientes reales (mismo problema de fondo que D-12). Solución mínima: quitar ambos elementos; un sistema real de reseñas sería una feature aparte. **Pendiente de decisión del usuario.** Verificar de paso si la landing queda cacheada como estática en producción (no exporta `dynamic` ni `revalidate`; relacionado con D-11). **RESUELTA (2026-10-13):** se quitaron la calificación y la etiqueta "más popular". **La duda sobre el caché estático de la landing sigue sin verificar y queda en D-11** | 🟠 Alta | ✅ Resuelta | 2026-10-13 |
+| D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
 
 ---
 
@@ -1002,6 +1003,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — Añadida **D-73** (borde de inputs a 1,4 : 1; WCAG 1.4.11 pide 3 : 1). Total: 73 registros · 38 abiertas · 25 resueltas.
 - **2026-10-13** — **D-56 en curso (`df89b9c`), D-26 resuelta.** Hechos: landing "El turno" (`app/page.tsx`), directorio `/negocios` y formulario de contacto con tabla `SolicitudContacto` (migración `3_solicitud_contacto`, RLS). Proceso de la skill `impeccable`: `PRODUCT.md` y brief en `.impeccable/surfaces/`. **D-56 sigue abierta:** faltan la pantalla de super-admin para ver las solicitudes, la captura real del panel en lugar de la agenda de ejemplo, los temas del navegador (selección, foco, scroll), Lighthouse y la revisión final de la skill. La tabla guarda nombre y teléfono: suma a D-47. Total: 72 registros · 37 abiertas · 25 resueltas.
 - **2026-10-13** — **Fase 7.2 (Wompi backend) escrita; D-46 sigue abierta.** Cubierto del checklist de D-46: firma de integridad en el servidor, monto y referencia desde el servidor, checksum del webhook, idempotencia, re-consulta de la transacción, manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING, cobro manual, 5 días de gracia (decidido; lógica en 7.4). Falta: probar en sandbox (bloqueado: `.env` tiene llaves de producción), eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env.example` y el código muerto del wizard, y agregar las variables de Wompi a `.env.example`.
 - **2026-10-13** — **D-72 resuelta:** quitadas la calificación "4.9 · 128 reseñas" y la etiqueta "más popular" de la landing del negocio. La duda del caché estático pasa a D-11. Total: 72 registros · 38 abiertas · 24 resueltas.
