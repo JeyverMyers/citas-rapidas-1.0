@@ -29,7 +29,7 @@ Leer, en este orden y nada más al inicio:
   - D-12 y D-72 — la landing del negocio muestra el horario real y ya no tiene calificación ni "más popular" inventados.
   - Fases 7.2, 7.3 y 7.4 — Wompi: checkout firmado, webhook, pantallas de suscripción y regla de acceso con 5 días de gracia.
   - Fase A de D-57 — sistema de diseño (`docs/DESIGN.md`), tokens, zoom habilitado en móvil y contraste de textos tenues corregido.
-- **Deudas:** 72 registros · 38 abiertas · 0 críticas · 4 altas (D-15, D-47, D-56, D-59).
+- **Deudas:** 73 registros · 38 abiertas · 0 críticas · 4 altas (D-15, D-47, D-56, D-59).
 - **Próximo hito:** Wompi (Fases 7.2–7.6, checklist en D-46).
 
 ---
@@ -66,12 +66,14 @@ Correr la primera después de tocar cualquier endpoint de `app/api`, y la segund
 **Prioridades fijadas por el usuario al cierre del 2026-10-14 (mandan sobre la tabla):**
 
 1. **Wompi sandbox: bloqueante #1. Nada visual antes de esto.** Falta un pago aprobado (Nequi `3991111111` o tarjeta `4242 4242 4242 4242`) y confirmar el webhook con un evento real. Avance estimado hacia "producto vendible": **65 %**, porque el sistema de pago no está verificado.
-2. **Cargar las 3 skills de diseño ANTES de tocar UI:** `skills-main:emil-design-eng`, `impeccable:impeccable`, `taste-skill:taste-skill`.
+2. **Cargar las 3 skills de diseño ANTES de tocar UI:** `skills-main:emil-design-eng`, `impeccable:impeccable`, `taste-skill:taste-skill`. Al cargarlas, confirmárselo al usuario. En la sesión del 2026-10-13 solo se usó `impeccable`.
 3. **Quick wins pendientes:** D-31, D-02, D-21, D-38, D-55.
 4. **Code review pendiente** sobre las Fases 7.2, 7.3 y 7.4 (y el trabajo de seguridad de la Fase 4): no se hizo ninguna revisión independiente.
 5. **Landing: commiteada** (`df89b9c`), no "sin commitear". Sin revisión final de la skill, sin Lighthouse. El hueco de la agenda en `.impeccable/review/desktop.png` fue un artefacto de la captura (el usuario confirmó que en el navegador aparece).
-6. **Formulario de contacto: ya existe con persistencia** (tabla `SolicitudContacto`, migración `3_solicitud_contacto` aplicada, `POST /api/contacto`, 1 solicitud de prueba guardada). **Revisar con el usuario:** en el cierre indicó que había rechazado esa tabla; en la conversación quedó registrado que eligió "Formulario de contacto" y respondió "sí a la tabla y a los tres commits". Si no la quiere, hay que revertir tabla, endpoint y formulario y reemplazarlos por un enlace de WhatsApp. Pendiente en cualquier caso: una pantalla en el super-admin para ver las solicitudes. El usuario lo llama **D-74**; en `docs/DEUDAS.md` todavía no hay fila D-73 ni D-74.
+6. **Formulario de contacto: ya existe con persistencia** (tabla `SolicitudContacto`, migración `3_solicitud_contacto` aplicada, `POST /api/contacto`, 1 solicitud de prueba guardada). La tabla estaba autorizada: el usuario retiró su objeción el 2026-10-14. **Estado real: mantenida y activa, sin consentimiento de datos.** Guarda nombre y WhatsApp de personas, así que entra en **D-47** (Ley 1581). La app todavía no está desplegada, por lo que hoy no recibe solicitudes reales. **Decisión pendiente del usuario (preguntar al abrir la sesión):** (a) mantener el formulario y agregarle una casilla "Acepto la política de tratamiento de datos", un enlace a la política y los campos `consentimientoAt` (DateTime) e `ipConsentimiento` (String) — toca `prisma/schema.prisma` y requiere una migración, ambos con OK explícito; o (b) deshabilitar el formulario hasta resolver D-47. En cualquiera de los dos casos, el formulario no debe llegar a producción sin consentimiento. Pendiente aparte: una pantalla en el super-admin para ver las solicitudes (parte de D-56; no existe una fila D-74).
 7. **Días de gracia: decidido.** 5 días, comparación `<`; ver `docs/DEUDAS.md` §6.13. No reabrir.
+8. **`.impeccable/` está en `.gitignore`** (`ac8007f`). El brief `.impeccable/surfaces/app-page-tsx.md` ya estaba versionado y lo sigue estando; los briefs nuevos que cree la skill quedarán fuera de git salvo que se agreguen con `git add -f`.
+9. **D-73 registrada** (`4d08206`): borde de inputs a 1,4 : 1; resolver en la Fase C.
 
 | # | Tarea | Notas |
 |---|---|---|
