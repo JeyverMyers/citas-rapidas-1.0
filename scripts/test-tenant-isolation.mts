@@ -100,6 +100,13 @@ async function call(cookie: string | null, method: string, path: string, body?: 
   return res.status;
 }
 
+/** Pide una página sin seguir redirecciones: devuelve "200" o "307 → /destino". */
+async function pageStatus(cookie: string | null, path: string) {
+  const res = await fetch(`${BASE_URL}${path}`, { redirect: "manual", headers: cookie ? { Cookie: cookie } : {} });
+  const location = res.headers.get("location");
+  return location ? `${res.status} → ${new URL(location, BASE_URL).pathname}` : String(res.status);
+}
+
 const results: { caso: string; esperado: number | string; obtenido: number | string; ok: boolean }[] = [];
 const record = (caso: string, esperado: number | string, obtenido: number | string) =>
   results.push({ caso, esperado, obtenido, ok: esperado === obtenido });
@@ -165,6 +172,16 @@ try {
   await check("Vencida día 11: disponibilidad pública → 403", 403, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
   record("Vencida día 11: reserva pública → 403", 403, await call(null, "POST", "/api/citas", reservaPublica));
   await check("Vencida día 11: el checkout de pago NO responde 402", 404, "POST", "/api/wompi/checkout", { planId: "plan-inexistente" });
+
+  // Páginas del panel: el guard vive en getDashboardContext() y debe cortar antes de mostrar datos.
+  const A_SUSCRIPCION = "307 → /configuracion/suscripcion";
+  for (const path of ["/dashboard", "/agenda", "/clientes", "/finanzas"]) {
+    record(`Vencida día 11: página ${path} redirige a suscripción`, A_SUSCRIPCION, await pageStatus(cookie, path));
+  }
+  record("Vencida día 11: la página de suscripción carga", "200", await pageStatus(cookie, "/configuracion/suscripcion"));
+  record("Sin sesión: página /dashboard va al login", "307 → /login", await pageStatus(null, "/dashboard"));
+  await vencerHace(2);
+  record("Vencida día 3 (gracia): página /dashboard carga", "200", await pageStatus(cookie, "/dashboard"));
 
   // --- Estado final de B en la DB: nada debe haber cambiado ---
   const b = await prisma.negocio.findUniqueOrThrow({

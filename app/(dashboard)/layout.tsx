@@ -4,7 +4,10 @@ import { getDashboardContext } from "@/lib/dashboard";
 import { getAccesoSuscripcion } from "@/lib/suscripciones";
 
 export default async function DashboardLayout({ children }: { children: React.ReactNode }) {
-  // El layout envuelve también la pantalla de suscripción: no redirige, eso lo hace cada página.
+  // El layout envuelve también la pantalla de suscripción, así que acá NO se redirige.
+  // El guard de "solo pago" está en getDashboardContext() (lib/dashboard.ts): toda página del
+  // panel la llama sin `permitirSoloPago` y sale redirigida antes de consultar datos. No mover el
+  // guard al layout: los layouts no se vuelven a ejecutar al navegar entre páginas hermanas.
   const { negocio } = await getDashboardContext({ permitirSoloPago: true });
   const estado = getAccesoSuscripcion(negocio);
   const diasDeGracia = estado.diasDeGraciaRestantes ?? 0;
