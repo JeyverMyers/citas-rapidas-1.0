@@ -49,9 +49,9 @@
 | 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 5 | D-15, D-47, **D-56**, **D-59**, **D-100** |
 | 🟡 Media | 18 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-80**, **D-87**, **D-88**, **D-101**, **D-91**, **D-92** |
-| 🟢 Baja | 30 | 30 deudas (ver tabla; nuevas: D-74, D-78, D-79, D-81, D-84, D-93, D-94, D-95, D-96, D-97, D-98, D-99, D-102) |
+| 🟢 Baja | 31 | 31 deudas (ver tabla; nuevas: D-74, D-78, D-79, D-81, D-84, D-93, D-94, D-95, D-96, D-97, D-98, D-99, D-102, D-103) |
 
-**Total:** 102 registros · 53 abiertas · 39 resueltas ·
+**Total:** 103 registros · 54 abiertas · 39 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -167,6 +167,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-100 | **`NEXTAUTH_URL` apunta al túnel de ngrok.** En el `.env` de desarrollo, `NEXTAUTH_URL` (y `NEXT_PUBLIC_APP_URL`) tienen la URL del túnel para probar Wompi; los callbacks de NextAuth dependen de ella: el 2026-10-14, al iniciar sesión en `localhost`, NextAuth redirigió al túnel. Si el túnel cambia o se apaga, el login deja de volver bien. Actualizar al dominio real antes del deploy (Fase 8) y documentar qué valor usar en desarrollo sin Wompi. Relacionada con D-91 y D-92 | 🟠 Alta | Abierta | 2026-10-14 |
 | D-101 | **El optimizador de imágenes acepta cualquier dominio.** `next.config.mjs` tiene `images.remotePatterns` con `hostname: "**"` para `https` y `http`: cualquiera puede pedir `/_next/image?url=<imagen de cualquier sitio>` y la app la descarga, la redimensiona y la sirve. Abuso de ancho de banda y de cómputo (y de costo, si el hosting cobra la optimización). Acotar a los dominios reales: el storage que elija D-15 (y los logos actuales, si alguno es externo) y quitar `http`. Antes del deploy | 🟡 Media | Abierta | 2026-10-14 (Fase 7, plan de deploy) |
 | D-102 | **Salto inicial de `TurnoReverso` en pantallas altas.** Cuando la agenda ya está en pantalla al cargar (ventanas de más de ~970 px de alto útil), se pinta derecha, salta a −18° al hidratarse y gira hasta 0°. Dura lo que tarda en cargar el JavaScript: medido en el servidor de desarrollo, ~480 ms derecha antes del salto; sin medir en producción (debería ser menos). Evitarlo requiere que el servidor ya la mande inclinada, lo que la dejaría torcida sin JavaScript. **Aceptado como trade-off** por el usuario (2026-10-14) | 🟢 Baja | Abierta | 2026-10-14 (D-86) |
+| D-103 | **Los avatares de respaldo dependen de `ui-avatars.com` y le envían el nombre del profesional.** Si un profesional no tiene foto, `app/(public)/c/[slug]/page.tsx` y `components/booking/booking-wizard.tsx` piden `https://ui-avatars.com/api/?name=<nombre>…`: el nombre sale a un tercero (dato personal, ver D-47), la imagen depende de un servicio externo y pasa por el optimizador de Next (obliga a permitir ese dominio en D-101). Propuesta: un componente local con las iniciales y el color del negocio, sin red | 🟢 Baja | Abierta | 2026-10-14 (Fase 9) |
 | D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-79 | **Una anulación posterior (`VOIDED`) no quita los días.** Si Wompi anula una transacción ya aprobada, se guarda el `Pago` VOIDED pero la suscripción sigue `activa` y `Negocio.fechaVencimiento` no retrocede. Raro en Nequi y tarjeta. Decidir si se revierte el periodo o se maneja a mano | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
@@ -1032,6 +1033,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — Añadida **D-103** (avatares de respaldo vía `ui-avatars.com`, que recibe el nombre del profesional), vista en la Fase 9. Total: 103 registros · 54 abiertas · 39 resueltas.
 - **2026-10-14** — Añadida **D-102** (salto inicial de `TurnoReverso` en pantallas altas, aceptado como trade-off). Total: 102 registros · 53 abiertas · 39 resueltas.
 - **2026-10-14** — Añadida **D-101** (optimizador de imágenes abierto a cualquier dominio), vista al preparar el plan de deploy. Total: 101 registros · 52 abiertas · 39 resueltas.
 - **2026-10-14** — **Fase 6:** añadida **D-88** (reusar una referencia de Wompi: documentación no concluyente, plan de verificación en sandbox). **D-75** actualizada: cerrar las pendientes por antigüedad en lugar de reusarlas. Total: 100 registros · 51 abiertas · 39 resueltas.
