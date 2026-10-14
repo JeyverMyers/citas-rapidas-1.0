@@ -57,6 +57,13 @@ export default async function HomePage() {
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      {/* D-86: primer elemento enfocable; solo se ve al recibir el foco. */}
+      <a
+        href="#turno"
+        className="sr-only rounded-md bg-brand text-sm font-semibold text-brand-foreground focus:not-sr-only focus:absolute focus:left-4 focus:top-4 focus:z-50 focus:px-4 focus:py-3"
+      >
+        Saltar al contenido
+      </a>
       <header className="mx-auto flex max-w-6xl items-center justify-between gap-4 px-5 py-5 md:px-8">
         <Link href="/" className="font-display text-xl uppercase tracking-wide text-brand">
           Citas Rápidas
@@ -75,7 +82,7 @@ export default async function HomePage() {
       </header>
 
       {/* El turno: cuerpo para quien reserva, talón para quien tiene un negocio. */}
-      <section id="turno" className="mx-auto max-w-6xl px-5 pb-16 pt-4 md:px-8 md:pb-28 md:pt-8">
+      <section id="turno" tabIndex={-1} className="mx-auto max-w-6xl px-5 pb-16 pt-4 focus:outline-none md:px-8 md:pb-28 md:pt-8">
         <div className="grid overflow-hidden rounded-xl border border-border-strong bg-surface-2 shadow-3 md:grid-cols-[minmax(0,2fr)_auto_minmax(0,1fr)]">
           <div className="flex flex-col p-6 md:p-12">
             <h1 className="text-balance font-display text-[clamp(2.75rem,7.5vw,5.75rem)] uppercase leading-[0.92]">
