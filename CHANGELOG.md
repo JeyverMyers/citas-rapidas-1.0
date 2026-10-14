@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [Fase 14] — 2026-10-14 — Plan del test de reuso de `reference` en Wompi (D-88)
+
+### Cambios
+- `docs/TEST-WOMPI-REFERENCE.md` (nuevo, sin ejecutar): contexto verificado contra el código,
+  preparación (negocio de prueba recomendado sobre Zebulum, ngrok solo durante la prueba), dos
+  escenarios, consultas SQL de solo lectura, tabla de resultados, rollback y cómo documentar.
+
+### Correcciones al borrador del usuario
+- `Pago.referencia` guarda el id de la transacción, no la `reference`: las consultas unen con
+  `Suscripcion.wompiReference`.
+- Con el código actual un doble cobro deja 2 `Pago` y extiende +30 una sola vez (el segundo
+  encuentra la suscripción `activa`); "+60" no debería ocurrir.
+- Rollback: restaurar el vencimiento anotado antes de la prueba, no restar 30 días a ojo.
+
+### Verificación
+- 0 secretos en el documento (búsqueda de prefijos de llaves, cadenas de conexión y JWT).
+
 ## [D-101] — 2026-10-14 — Optimizador de imágenes acotado (cierre de sesión pre-deploy)
 
 ### Cambios

@@ -122,8 +122,8 @@ teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe 
 ### 4.1 Pendientes (en este orden, salvo que el usuario decida otro)
 
 1. **Decisiones del usuario** (sección 4.2): sin ellas no se puede avanzar con el deploy.
-2. **D-88 — Reuso de referencias de Wompi:** prueba en sandbox junto con el usuario (plan en la
-   fila de D-88). Antes de cobrar de verdad.
+2. **D-88 — Reuso de referencias de Wompi:** prueba en sandbox junto con el usuario según
+   `docs/TEST-WOMPI-REFERENCE.md`. Antes de cobrar de verdad.
 3. **Bloqueantes de código del deploy** (`docs/DEPLOY-PLAN.md` §2.1), una sesión dedicada:
    - **D-15** — archivos subidos a storage externo (recomendado: Supabase Storage).
    - **D-101** — resuelta (dominios acotados). Al implementar D-15, agregar a `next.config.mjs` el host exacto del storage.
