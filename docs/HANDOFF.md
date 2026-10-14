@@ -30,8 +30,8 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/AUDITORIA-FASE4.md` (segu
   con las pruebas de Wompi en sandbox), `12345-1` (prueba), 3 usuarios, 1 solicitud de contacto de
   prueba. **0 datos `test-*` sueltos** (verificado al cierre).
 - **Wompi:** verificado de punta a punta en sandbox (página de resultado y webhook con evento real).
-- **Deudas:** 112 registros · 56 abiertas · 46 resueltas · **0 críticas · 5 altas** (D-15, D-47,
-  D-56, D-59, D-100).
+- **Deudas:** 115 registros · 59 abiertas · 46 resueltas · **1 crítica (D-114) · 5 altas** (D-15,
+  D-47, D-56, D-59, D-100).
 - **Árbol de git:** limpio al cierre. Rama `master`, sin `push` (todo local).
 
 ### 1.1 Hecho en la sesión autónoma del 2026-10-14
@@ -54,8 +54,7 @@ Fases 9 a 12 y el fix de D-106: ver `CHANGELOG.md`. **Fase 13 (SEO/Performance) 
 JSON-LD (landing y `/negocios`), `sitemap.xml` y `robots.txt`, 404 propia (D-109), metadatos de
 negocio/reservar/login, anti-spam en reservas (señuelo + tiempo mínimo + límite por IP; D-111),
 enlace de WhatsApp para prospectos en la landing (D-112) y fix propuesto de D-110 (contraste del
-color de cada negocio). **Pendiente de la Fase 13:** Vercel Analytics (el `npm install` necesita
-permiso; ver §5). Siguen: Fase 14 (plan del test de Wompi, D-88), 15 (D-71), 16 (assets PWA/OG,
+color de cada negocio) y Vercel Analytics (solo en Vercel). Siguen: Fase 14 (plan del test de Wompi, D-88), 15 (D-71), 16 (assets PWA/OG,
 `.env.example`).
 
 ---
@@ -159,8 +158,9 @@ teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe 
 - **Variables públicas en producción:** `NEXT_PUBLIC_APP_URL` hoy apunta al túnel de ngrok (sale en
   el sitemap, el JSON-LD y los canonical): en el deploy, el dominio real. `NEXT_PUBLIC_WHATSAPP_PLATFORM`
   (número de la plataforma) debe cargarse en el hosting; sin ella la landing no muestra el enlace.
-- **Vercel Analytics sin instalar:** el `npm install @vercel/analytics@2.0.1` fue bloqueado por los
-  permisos de la sesión. Instalarlo (o dar el permiso) y agregar `<Analytics />` en `app/layout.tsx`.
+- **D-114 (Crítica): Next 14.2.35 sin parches de seguridad** (2 RCE, uno en servidores Windows).
+  Mientras no se migre a Next 15.5.24+, mantener el túnel de ngrok apagado salvo durante pruebas de
+  Wompi: con el túnel abierto, el servidor de desarrollo (Windows) queda expuesto a internet.
 - **Rotar antes del deploy** la contraseña de la cuenta super_admin (quedó en un log de
   desarrollo el 2026-10-13, `docs/DEUDAS.md` §6.10).
 - **`NEXTAUTH_URL` apunta al túnel de ngrok (D-100):** al iniciar sesión en `localhost`, NextAuth

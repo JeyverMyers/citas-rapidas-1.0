@@ -46,12 +46,12 @@
 
 | Severidad | Abiertas | IDs |
 |---|---|---|
-| 🔴 Crítica | 0 | (ninguna) |
+| 🔴 Crítica | 1 | **D-114** |
 | 🟠 Alta | 5 | D-15, D-47, **D-56**, **D-59**, **D-100** |
 | 🟡 Media | 19 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-91**, **D-92**, **D-101**, **D-108**, **D-110** |
-| 🟢 Baja | 32 | 32 deudas (ver tabla; nuevas: D-74, D-79, D-81, D-84, D-93, D-95, D-96, D-97, D-98, D-99, D-102, D-103, D-105, D-107, D-111, D-112) |
+| 🟢 Baja | 34 | 34 deudas (ver tabla; nuevas: D-74, D-79, D-81, D-84, D-93, D-95, D-96, D-97, D-98, D-99, D-102, D-103, D-105, D-107, D-111, D-112, D-113, D-115) |
 
-**Total:** 112 registros · 56 abiertas · 46 resueltas ·
+**Total:** 115 registros · 59 abiertas · 46 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -177,6 +177,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-110 | **El color del negocio se usa como color de texto sin control de contraste.** La página pública (`/c/[slug]`) y el wizard pintan precios, títulos y acentos con `style={{ color: negocio.colorPrimario }}` sobre el fondo oscuro. Con un color oscuro (Zebulum usa `#a80000`) el contraste cae a 2,3 : 1 (AA pide 4,5 : 1): Lighthouse accesibilidad 95 en `/c/Zebulum-Barber` (landing y `/negocios`: 100). Afecta a datos reales. **Decidido (2026-10-14): opción A** — aclarar el color solo cuando se usa como texto; fix propuesto en la sección 4, sin implementar (va con D-58) | 🟡 Media | Abierta | 2026-10-14 (Fase 13, §10.13) |
 | D-111 | **Evaluar Cloudflare Turnstile si el spam en reservas llega a ser problema.** Hoy las reservas públicas tienen 3 capas: campo señuelo (`website`), tiempo mínimo de 2 s desde que el servidor sirvió `/reservar` (`lib/antispam.ts`) y límite por IP (30/hora). El formulario de contacto tiene señuelo (`sitioWeb`) y límite por IP. Las dos primeras capas solo frenan bots simples: la marca de tiempo viaja en el cuerpo y se puede falsificar. Turnstile requiere dependencia y llave. Sin urgencia | 🟢 Baja | Abierta | 2026-10-14 (Fase 13, §10.17) |
 | D-112 | **`NEXT_PUBLIC_WHATSAPP_PLATFORM` reutilizable en D-59 (Centro de Ayuda).** La landing ya la usa para prospectos (`enlaceWhatsappPlataforma` en `lib/utils.ts`, mensaje de pre-venta). En D-59 va como último nivel del embudo de soporte (después de FAQ y guías): mismo número, otro mensaje (el segundo parámetro de la función). Cargar la variable en producción | 🟢 Baja | Abierta | 2026-10-14 (Fase 13, §10.18) |
+| D-113 | **Vulnerabilidades npm de herramientas de build (preexistentes).** `npm audit` (2026-10-14): tailwindcss 3 (chokidar, braces, micromatch, fast-glob, postcss-nested, postcss-selector-parser), eslint-config-next 14 (glob), postcss y source-map-js. Corren al compilar o en desarrollo, no en el servidor de producción. Los arreglos de npm son saltos mayores (tailwindcss 4, eslint-config-next 16): **no correr `npm audit fix --force`**. Revisar antes del deploy. No introducidas por `@vercel/analytics`. Next.js va aparte en D-114 | 🟢 Baja | Abierta | 2026-10-14 (Fase 13) |
+| D-114 | **Next.js 14.2.35 con 23 avisos de seguridad sin parche en la línea 14.** 14.2.35 es la última 14.x; todos se corrigen recién en `next` ≥ 15.5.24 (versión mayor). Incluye 2 **críticos** (ejecución remota de código: en el optimizador de imágenes con AVIF, GHSA-2xp9-vwfh-vxw4, y en servidores Windows, GHSA-p293-qw3h-jr36) y varios altos (DoS en Server Components y Server Actions, SSRF). El optimizador está abierto a cualquier dominio (D-101), lo que agrava los de imágenes. Bloquea el deploy. Ver sección 4. Requiere decisión del usuario | 🔴 Crítica | Abierta | 2026-10-14 (Fase 13, `npm audit`) |
+| D-115 | **La landing se genera al compilar (estática).** `npm run build` la marca `○ /`: el precio del plan (`PlanSuscripcion`) queda fijo hasta el próximo deploy, y `NEXT_PUBLIC_WHATSAPP_PLATFORM` se incrusta al compilar (como toda variable `NEXT_PUBLIC_*`). Si el precio cambia en la base, la landing muestra el viejo. Opciones: `export const revalidate = 3600` o regenerar en cada deploy | 🟢 Baja | Abierta | 2026-10-14 (Fase 13, build) |
 | D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada. **RESUELTA (2026-10-14, Fase 11), para `monto_invalido`:** se guarda un `Pago` con estado `MONTO_INVALIDO` (constante `ESTADO_PAGO_MONTO_INVALIDO`), `metodo: "wompi"` (el enum `MetodoPago` no admite `CARD`/`PSE`; el método real queda en el `payload`), sin activar la suscripción; un evento repetido se ignora por el `wompiEventId` único. En la pantalla de suscripción se muestra "En revisión". `referencia_desconocida` sigue sin rastro: pasa a **D-105** | 🟢 Baja | ✅ Resuelta | 2026-10-14 |
 | D-79 | **Una anulación posterior (`VOIDED`) no quita los días.** Si Wompi anula una transacción ya aprobada, se guarda el `Pago` VOIDED pero la suscripción sigue `activa` y `Negocio.fechaVencimiento` no retrocede. Raro en Nequi y tarjeta. Decidir si se revierte el periodo o se maneja a mano. **Comportamiento actual (verificado 2026-10-14):** el bloque `tx.status !== "APPROVED"` de `aplicarTransaccionWompi()` solo cancela la suscripción si estaba `pendiente`; un VOIDED sobre una `activa` guarda el `Pago` y devuelve `"registrado"`, sin tocar estados ni días. **Fix propuesto (aprobado como dirección por el usuario; no aplicado, toca `lib/suscripciones.ts`):** al activar un pago APPROVED, guardar en el `payload` del `Pago` la `fechaVencimientoPrevia` del negocio; al recibir VOIDED de esa transacción, restaurar esa fecha en `Negocio.fechaVencimiento` y **no** cambiar `Suscripcion.estado` (el historial queda intacto). Pendientes antes de aplicarlo: (a) el caso de renovaciones posteriores al pago anulado (restaurar la fecha previa borraría también esos periodos); (b) probarlo con Wompi en sandbox junto con el usuario, porque VOIDED solo aparece en anulaciones o disputas. **Rechazado por ahora** (2026-10-14): es raro y se prefiere manejarlo a mano | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
@@ -187,7 +190,25 @@ Wompi (Fase 7.2–7.6) → Deploy.
 
 > Incluye resueltas recientes con contexto histórico (D-39, D-53, D-54) y las abiertas.
 
-### 🔴 Críticas (todas resueltas)
+### 🔴 Críticas
+
+#### D-114 — Next.js 14 sin parches de seguridad (abierta)
+
+**Detectada:** 2026-10-14 con `npm audit` al instalar `@vercel/analytics` (no la introdujo esa instalación).
+
+**Situación:** `next` 14.2.35 es la última versión de la línea 14 y tiene 23 avisos abiertos; ninguno tiene parche en 14.x. Todos se corrigen en `next` ≥ 15.5.24.
+
+**Los que más pesan:**
+- Crítico — RCE en el optimizador de imágenes cuando hay archivos AVIF (GHSA-2xp9-vwfh-vxw4). Agravado por D-101 (`remotePatterns` con `hostname: "**"`).
+- Crítico — RCE en servidores Windows (GHSA-p293-qw3h-jr36). Producción en Vercel no es Windows, pero **el servidor de desarrollo sí**, y queda expuesto a internet mientras el túnel de ngrok está abierto.
+- Altos — DoS en Server Components y Server Actions, SSRF en Server Actions y en rewrites.
+
+**Opciones:**
+- **A — Migrar a Next 15.5.24+ (recomendada antes del deploy):** salto mayor; cambia APIs (`params`/`searchParams` y `cookies()`/`headers()` pasan a ser asíncronos, React 19, caché por defecto). Sesión dedicada, con las pruebas automáticas como red; revisar compatibilidad de NextAuth 4 y del resto de dependencias.
+- **B — Mitigar mientras tanto:** cerrar D-101 (lista de dominios de imágenes), mantener el túnel de ngrok apagado salvo durante pruebas de Wompi, no usar AVIF. No elimina el resto de los avisos.
+
+**Requiere OK del usuario:** `npm install` de una versión mayor (límite duro 12).
+
 
 **D-40 — RESUELTA el 2026-10-08 (`ad5a334`).** Se eliminó el `useState` con la 
 password conocida y el input manual de `components/super-admin/panel.tsx`. Ahora 
@@ -1060,6 +1081,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — Añadidas **D-113** (vulnerabilidades npm de build, Baja), **D-114** (Crítica: Next.js 14 sin parches de seguridad) y **D-115** (landing estática: precio fijo hasta el deploy). Total: 115 registros · 59 abiertas · 46 resueltas.
 - **2026-10-14** — **D-110** con fix propuesto (opción A: aclarar el color solo para texto), sin implementar. Total sin cambios: 112 registros · 56 abiertas · 46 resueltas.
 - **2026-10-14** — Añadida **D-112** (WhatsApp de la plataforma reutilizable en el Centro de Ayuda, D-59). Total: 112 registros · 56 abiertas · 46 resueltas.
 - **2026-10-14** — Añadida **D-111** (evaluar Turnstile si aparece spam; hoy señuelo + tiempo mínimo + límite por IP). Total: 111 registros · 55 abiertas · 46 resueltas.

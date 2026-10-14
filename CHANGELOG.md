@@ -25,8 +25,10 @@
 - **WhatsApp para prospectos:** enlace secundario en "Pide tu página" con el número de
   `NEXT_PUBLIC_WHATSAPP_PLATFORM` y mensaje de pre-venta; sin número no se muestra.
 - **D-110:** decidida la opción A (aclarar el color solo para texto); fix propuesto, sin implementar.
-- **Vercel Analytics: pendiente.** El `npm install @vercel/analytics@2.0.1` fue bloqueado por los
-  permisos de la sesión.
+- **Vercel Analytics:** `@vercel/analytics` 2.0.1 (instalado por el usuario). `<Analytics />` se monta
+  solo con `VERCEL=1`: su script existe únicamente en un deploy de Vercel y fuera de ahí daba 404 en
+  consola (buenas prácticas 96). Build OK; landing 100/100/100 en móvil y escritorio sobre el build de
+  producción; 0 cookies. El código de Analytics va en el chunk del layout (3 KB comprimido en total).
 - Verificación: `test-antispam` 9/9 · `test-whatsapp-plataforma` 7/7 · `test-booking-race` 11/11
   (+3 rechazos del anti-spam) · `test-tenant-isolation` 51/51 · `tsc` 0 errores. Enlace de WhatsApp
   con la variable cargada (en el entorno del proceso, sin tocar `.env`): aparece, abre `wa.me` con el
@@ -36,6 +38,9 @@
 ### Deudas
 - D-109 añadida y resuelta. D-110 añadida, con fix propuesto (opción A). D-111 (evaluar Turnstile) y
   D-112 (WhatsApp reutilizable en D-59) añadidas.
+- **D-114 (🔴 Crítica):** `npm audit` muestra que Next 14.2.35 (última 14.x) tiene 23 avisos sin parche
+  en la línea 14, 2 de ellos RCE; se corrigen en Next ≥ 15.5.24. Bloquea el deploy; decisión pendiente.
+  D-113 (vulnerabilidades de herramientas de build) y D-115 (landing estática) añadidas.
 
 ## [Fix D-106] — 2026-10-14 — Fechas de citas en hora de Bogotá
 
