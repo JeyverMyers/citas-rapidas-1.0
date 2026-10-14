@@ -33,12 +33,20 @@ export function instanteCita(fecha: Date, minutos: number): Date {
   return new Date(`${dia}T${hh}:${mm}:00${DESFASE_BOGOTA}`);
 }
 
-/** Muestra una columna DATE (guardada como medianoche UTC) sin correrla de día. */
+/**
+ * Formatea una columna DATE (`@db.Date`, p. ej. `Cita.fecha`) como fecha es-CO, sin desfase horario.
+ * Prisma la entrega como medianoche UTC; formatearla en hora de Bogotá la correría al día anterior,
+ * por eso se usa `timeZone: "UTC"`. Para instantes reales usar `formatInstanteBogota`.
+ */
 export function formatFechaDB(fecha: Date | string): string {
   return new Date(fecha).toLocaleDateString("es-CO", { timeZone: "UTC" });
 }
 
-/** Muestra la fecha de un instante real (p. ej. `ultimaVisita`) en el calendario de Bogotá. */
+/**
+ * Formatea un instante real como fecha es-CO en el calendario de Bogotá. Para columnas `DateTime` sin
+ * `@db.Date` (en Postgres, `TIMESTAMP(3)` sin zona; Prisma guarda la hora UTC), p. ej.
+ * `Cliente.ultimaVisita`. Para columnas DATE usar `formatFechaDB`.
+ */
 export function formatInstanteBogota(instante: Date | string): string {
   return new Date(instante).toLocaleDateString("es-CO", { timeZone: ZONA_NEGOCIO });
 }
