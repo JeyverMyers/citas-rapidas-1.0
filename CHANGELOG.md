@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [Fase 13] — 2026-10-14 — SEO / Performance (CONSTITUTION §10)
+
+### Cambios
+- **JSON-LD** (`lib/seo.ts`): landing con Organization, WebSite y SoftwareApplication (plan en COP);
+  `/negocios` con ItemList. Se escapa `<` porque los nombres los escribe cada negocio.
+- **`sitemap.xml` y `robots.txt`**: sitemap con `/`, `/negocios` y cada negocio que atiende; robots
+  excluye API, login, super-admin y panel.
+- **404** (D-109): estática, sin consultar la base; antes "Volver" mandaba a un negocio cualquiera.
+- **Metadatos**: canonical y Open Graph en `/c/[slug]`; título, descripción y canonical en
+  `/reservar`; `/login` con `noindex`; descripción por defecto sin jerga técnica.
+
+### Verificación
+- Pruebas nuevas: `test-seo.mts` 15/15 · `test-404.mts` 10/10 · `test-metadatos.mts` 15/15 (las de
+  404 y metadatos fallaron antes de cada fix: 5 y 8 casos). `tsc --noEmit` 0 errores.
+- Enlaces internos de las páginas públicas: 9 rutas rastreadas, todas 200.
+- Lighthouse (móvil, servidor de desarrollo): landing y `/negocios` 100/100/100 (accesibilidad,
+  buenas prácticas, SEO); `/c/Zebulum-Barber` 95/100/100 por contraste (D-110).
+
+### Deudas
+- D-109 añadida y resuelta. D-110 añadida (contraste del color de cada negocio; decisión pendiente).
+
 ## [Fix D-106] — 2026-10-14 — Fechas de citas en hora de Bogotá
 
 ### Cambios

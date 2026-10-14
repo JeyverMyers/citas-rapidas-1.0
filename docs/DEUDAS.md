@@ -48,10 +48,10 @@
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 5 | D-15, D-47, **D-56**, **D-59**, **D-100** |
-| 🟡 Media | 18 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-91**, **D-92**, **D-101**, **D-108** |
+| 🟡 Media | 19 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-91**, **D-92**, **D-101**, **D-108**, **D-110** |
 | 🟢 Baja | 30 | 30 deudas (ver tabla; nuevas: D-74, D-79, D-81, D-84, D-93, D-95, D-96, D-97, D-98, D-99, D-102, D-103, D-105, D-107) |
 
-**Total:** 109 registros · 53 abiertas · 46 resueltas ·
+**Total:** 110 registros · 54 abiertas · 46 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -174,6 +174,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-107 | **La agenda tiene la barra en inglés y corta los títulos.** `components/dashboard/agenda-calendar.tsx` (react-big-calendar) muestra "Today / Back / Next / Month / Week / Day / Agenda" porque no recibe `messages` en español; y en los eventos cortos el título ("Cliente · Servicio · Profesional") se corta a media palabra ("Valenti", "Andre Manic"). Fix: pasar `messages` en español y mostrar en el evento solo el cliente (el resto, en el detalle). Visto en `docs/screenshots/demo/agenda-1440.png` | 🟢 Baja | Abierta | 2026-10-14 (Fase 12) |
 | D-108 | **El panel se desborda en el celular (393 px).** En `/clientes` la tabla mide 672 px: "Última visita" queda cortada y "Historial" no se ve sin desplazar la página de lado. En `/agenda`, la vista de lista mide 438 px y corta la columna del evento y el avatar del encabezado. Contradice el principio "Móvil primero" de `docs/DESIGN.md`. Fix: contenedor con desplazamiento horizontal propio para las tablas (o tarjetas en móvil) y revisar la vista de lista del calendario. Visto en `docs/screenshots/demo/clientes-393.png` y `agenda-393.png`. También se desbordan `/servicios` (469 px) y `/profesionales` (553 px) | 🟡 Media | Abierta | 2026-10-14 (Fase 12) |
 | D-109 | **La página 404 manda a un negocio cualquiera.** `app/not-found.tsx` hace `prisma.negocio.findFirst()` sin filtro ni orden y el botón "Volver" lleva a `/c/<ese slug>`: cualquier URL inexistente (incluida `/c/<slug-que-no-existe>`) deriva al visitante a un negocio arbitrario, que puede estar suspendido o no tener relación con lo que buscaba, y cada 404 consulta la base. Tampoco explica qué pasó ni ofrece el directorio. Fix: 404 estática sin base, con enlaces a `/` y `/negocios`, `noindex`. Vista en la Fase 13 (§10.15). **Resuelta (2026-10-14):** 404 estática con "Buscar negocios" e "Ir al inicio", `noindex`; prueba `scripts/test-404.mts` (10 casos) | 🟢 Baja | ✅ Resuelta | 2026-10-14 (Fase 13) · 404 personalizada |
+| D-110 | **El color del negocio se usa como color de texto sin control de contraste.** La página pública (`/c/[slug]`) y el wizard pintan precios, títulos y acentos con `style={{ color: negocio.colorPrimario }}` sobre el fondo oscuro. Con un color oscuro (Zebulum usa `#a80000`) el contraste cae a 2,3 : 1 (AA pide 4,5 : 1): Lighthouse accesibilidad 95 en `/c/Zebulum-Barber` (landing y `/negocios`: 100). Afecta a datos reales. Ver sección 4. Requiere decisión del usuario | 🟡 Media | Abierta | 2026-10-14 (Fase 13, §10.13) |
 | D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada. **RESUELTA (2026-10-14, Fase 11), para `monto_invalido`:** se guarda un `Pago` con estado `MONTO_INVALIDO` (constante `ESTADO_PAGO_MONTO_INVALIDO`), `metodo: "wompi"` (el enum `MetodoPago` no admite `CARD`/`PSE`; el método real queda en el `payload`), sin activar la suscripción; un evento repetido se ignora por el `wompiEventId` único. En la pantalla de suscripción se muestra "En revisión". `referencia_desconocida` sigue sin rastro: pasa a **D-105** | 🟢 Baja | ✅ Resuelta | 2026-10-14 |
 | D-79 | **Una anulación posterior (`VOIDED`) no quita los días.** Si Wompi anula una transacción ya aprobada, se guarda el `Pago` VOIDED pero la suscripción sigue `activa` y `Negocio.fechaVencimiento` no retrocede. Raro en Nequi y tarjeta. Decidir si se revierte el periodo o se maneja a mano. **Comportamiento actual (verificado 2026-10-14):** el bloque `tx.status !== "APPROVED"` de `aplicarTransaccionWompi()` solo cancela la suscripción si estaba `pendiente`; un VOIDED sobre una `activa` guarda el `Pago` y devuelve `"registrado"`, sin tocar estados ni días. **Fix propuesto (aprobado como dirección por el usuario; no aplicado, toca `lib/suscripciones.ts`):** al activar un pago APPROVED, guardar en el `payload` del `Pago` la `fechaVencimientoPrevia` del negocio; al recibir VOIDED de esa transacción, restaurar esa fecha en `Negocio.fechaVencimiento` y **no** cambiar `Suscripcion.estado` (el historial queda intacto). Pendientes antes de aplicarlo: (a) el caso de renovaciones posteriores al pago anulado (restaurar la fecha previa borraría también esos periodos); (b) probarlo con Wompi en sandbox junto con el usuario, porque VOIDED solo aparece en anulaciones o disputas. **Rechazado por ahora** (2026-10-14): es raro y se prefiere manejarlo a mano | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
@@ -747,6 +748,17 @@ Mostrar el dashboard del dueño del negocio en la landing principal.
 **Dependencia:** D-56 (landing) + D-57 (dashboard rediseñado)
 **Estimado:** 0.5-1 sesión
 
+#### D-110 — Contraste del color de cada negocio
+
+**Dónde:** `app/(public)/c/[slug]/page.tsx` y `components/booking/booking-wizard.tsx` (10 usos de `style={{ color: ... }}` con `colorPrimario`).
+
+**Medido (2026-10-14):** `#a80000` sobre `#161616` → 2,29 : 1; sobre `#0F0F0F` → 2,43 : 1. WCAG AA: 4,5 : 1 (texto normal), 3 : 1 (texto grande).
+
+**Opciones:**
+- **A — Aclarar solo para texto (recomendada):** función pura que, si el color no llega a 4,5 : 1 contra el fondo, lo aclara (mismo tono) hasta llegar. Fondos, botones y bordes siguen con el color original. No cambia lo que el negocio guardó.
+- **B — Validar al guardar:** el panel rechaza colores con poco contraste. Obliga a Zebulum a cambiar su color.
+- **C — Ambas:** A para lo que ya existe y B para lo nuevo (encaja con los "valores validados" de D-58).
+
 ### 🟢 Bajas
 
 **D-61 — Redes sociales + videos de onboarding (post-venta).**
@@ -1039,6 +1051,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — Añadida **D-110** (contraste del color de cada negocio en su página pública), vista en la Fase 13. Total: 110 registros · 54 abiertas · 46 resueltas.
 - **2026-10-14** — Añadida y resuelta **D-109** (la 404 mandaba a un negocio cualquiera), vista en la Fase 13. Total: 109 registros · 53 abiertas · 46 resueltas.
 - **2026-10-14** — **D-106 resuelta**: fechas de citas en hora de Bogotá en agenda, dashboard y clientes. Total: 108 registros · 53 abiertas · 45 resueltas.
 - **2026-10-14** — **D-78 resuelta**; D-79 con fix propuesto (rechazado por ahora); añadidas **D-105** (pago con referencia desconocida sin rastro) y **D-106** (Alta: la agenda muestra las citas en el día o la hora equivocados por zona horaria). Total: 106 registros · 52 abiertas · 44 resueltas.

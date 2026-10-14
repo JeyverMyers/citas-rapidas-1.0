@@ -64,6 +64,10 @@ reales.
 | `npx tsx scripts/test-wompi-signature.mts` | Firmas de Wompi | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | 25 casos: activación de suscripciones con pagos simulados, dos pagos simultáneos (D-77) y monto inválido en revisión (D-78) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-acceso-suscripcion.mts` | 16 casos: acceso por vencimiento y días de gracia | No |
+| `npx tsx --tsconfig tsconfig.json scripts/test-fechas.mts` | 8 casos: fechas de citas en hora de Bogotá (D-106); correr también con `TZ=UTC` | No |
+| `npx tsx --tsconfig tsconfig.json scripts/test-seo.mts` | 15 casos: JSON-LD (escape de `<`), sitemap y robots | No |
+| `npx tsx scripts/test-404.mts` | 10 casos: la 404 no manda a ningún negocio y ofrece directorio e inicio (D-109) | Sí |
+| `npx tsx scripts/test-metadatos.mts` | 15 casos: título, descripción y canonical de las páginas públicas; login con `noindex` | Sí |
 
 `POST /api/citas` tiene un límite de 30 reservas por hora por IP: correr `test-booking-race` muchas
 veces seguidas lo agota (ver `docs/DEUDAS.md` §6.11 para destrabarlo).
