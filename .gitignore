@@ -23,7 +23,7 @@ dump_real.sql
 
 # Archivo de limpieza (2026-10-08)
 .archive/
-# D-41 - rotación de passwords
+# D-41 - rotaciï¿½n de passwords
 backup_pre_d41_*.sql
 passwords-d41.txt
 rotate-d41.mjs
@@ -38,3 +38,6 @@ set-dev-password.mjs
 
 # Backup pre-Supabase
 backup_pre_supabase_*.sql
+
+# Workspace de la skill impeccable (capturas, preguntas)
+.impeccable/
