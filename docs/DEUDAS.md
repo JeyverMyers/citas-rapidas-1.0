@@ -174,7 +174,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-107 | **La agenda tiene la barra en inglés y corta los títulos.** `components/dashboard/agenda-calendar.tsx` (react-big-calendar) muestra "Today / Back / Next / Month / Week / Day / Agenda" porque no recibe `messages` en español; y en los eventos cortos el título ("Cliente · Servicio · Profesional") se corta a media palabra ("Valenti", "Andre Manic"). Fix: pasar `messages` en español y mostrar en el evento solo el cliente (el resto, en el detalle). Visto en `docs/screenshots/demo/agenda-1440.png` | 🟢 Baja | Abierta | 2026-10-14 (Fase 12) |
 | D-108 | **El panel se desborda en el celular (393 px).** En `/clientes` la tabla mide 672 px: "Última visita" queda cortada y "Historial" no se ve sin desplazar la página de lado. En `/agenda`, la vista de lista mide 438 px y corta la columna del evento y el avatar del encabezado. Contradice el principio "Móvil primero" de `docs/DESIGN.md`. Fix: contenedor con desplazamiento horizontal propio para las tablas (o tarjetas en móvil) y revisar la vista de lista del calendario. Visto en `docs/screenshots/demo/clientes-393.png` y `agenda-393.png`. También se desbordan `/servicios` (469 px) y `/profesionales` (553 px) | 🟡 Media | Abierta | 2026-10-14 (Fase 12) |
 | D-109 | **La página 404 manda a un negocio cualquiera.** `app/not-found.tsx` hace `prisma.negocio.findFirst()` sin filtro ni orden y el botón "Volver" lleva a `/c/<ese slug>`: cualquier URL inexistente (incluida `/c/<slug-que-no-existe>`) deriva al visitante a un negocio arbitrario, que puede estar suspendido o no tener relación con lo que buscaba, y cada 404 consulta la base. Tampoco explica qué pasó ni ofrece el directorio. Fix: 404 estática sin base, con enlaces a `/` y `/negocios`, `noindex`. Vista en la Fase 13 (§10.15). **Resuelta (2026-10-14):** 404 estática con "Buscar negocios" e "Ir al inicio", `noindex`; prueba `scripts/test-404.mts` (10 casos) | 🟢 Baja | ✅ Resuelta | 2026-10-14 (Fase 13) · 404 personalizada |
-| D-110 | **El color del negocio se usa como color de texto sin control de contraste.** La página pública (`/c/[slug]`) y el wizard pintan precios, títulos y acentos con `style={{ color: negocio.colorPrimario }}` sobre el fondo oscuro. Con un color oscuro (Zebulum usa `#a80000`) el contraste cae a 2,3 : 1 (AA pide 4,5 : 1): Lighthouse accesibilidad 95 en `/c/Zebulum-Barber` (landing y `/negocios`: 100). Afecta a datos reales. Ver sección 4. Requiere decisión del usuario | 🟡 Media | Abierta | 2026-10-14 (Fase 13, §10.13) |
+| D-110 | **El color del negocio se usa como color de texto sin control de contraste.** La página pública (`/c/[slug]`) y el wizard pintan precios, títulos y acentos con `style={{ color: negocio.colorPrimario }}` sobre el fondo oscuro. Con un color oscuro (Zebulum usa `#a80000`) el contraste cae a 2,3 : 1 (AA pide 4,5 : 1): Lighthouse accesibilidad 95 en `/c/Zebulum-Barber` (landing y `/negocios`: 100). Afecta a datos reales. **Decidido (2026-10-14): opción A** — aclarar el color solo cuando se usa como texto; fix propuesto en la sección 4, sin implementar (va con D-58) | 🟡 Media | Abierta | 2026-10-14 (Fase 13, §10.13) |
 | D-111 | **Evaluar Cloudflare Turnstile si el spam en reservas llega a ser problema.** Hoy las reservas públicas tienen 3 capas: campo señuelo (`website`), tiempo mínimo de 2 s desde que el servidor sirvió `/reservar` (`lib/antispam.ts`) y límite por IP (30/hora). El formulario de contacto tiene señuelo (`sitioWeb`) y límite por IP. Las dos primeras capas solo frenan bots simples: la marca de tiempo viaja en el cuerpo y se puede falsificar. Turnstile requiere dependencia y llave. Sin urgencia | 🟢 Baja | Abierta | 2026-10-14 (Fase 13, §10.17) |
 | D-112 | **`NEXT_PUBLIC_WHATSAPP_PLATFORM` reutilizable en D-59 (Centro de Ayuda).** La landing ya la usa para prospectos (`enlaceWhatsappPlataforma` en `lib/utils.ts`, mensaje de pre-venta). En D-59 va como último nivel del embudo de soporte (después de FAQ y guías): mismo número, otro mensaje (el segundo parámetro de la función). Cargar la variable en producción | 🟢 Baja | Abierta | 2026-10-14 (Fase 13, §10.18) |
 | D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada. **RESUELTA (2026-10-14, Fase 11), para `monto_invalido`:** se guarda un `Pago` con estado `MONTO_INVALIDO` (constante `ESTADO_PAGO_MONTO_INVALIDO`), `metodo: "wompi"` (el enum `MetodoPago` no admite `CARD`/`PSE`; el método real queda en el `payload`), sin activar la suscripción; un evento repetido se ignora por el `wompiEventId` único. En la pantalla de suscripción se muestra "En revisión". `referencia_desconocida` sigue sin rastro: pasa a **D-105** | 🟢 Baja | ✅ Resuelta | 2026-10-14 |
@@ -756,10 +756,17 @@ Mostrar el dashboard del dueño del negocio en la landing principal.
 
 **Medido (2026-10-14):** `#a80000` sobre `#161616` → 2,29 : 1; sobre `#0F0F0F` → 2,43 : 1. WCAG AA: 4,5 : 1 (texto normal), 3 : 1 (texto grande).
 
-**Opciones:**
-- **A — Aclarar solo para texto (recomendada):** función pura que, si el color no llega a 4,5 : 1 contra el fondo, lo aclara (mismo tono) hasta llegar. Fondos, botones y bordes siguen con el color original. No cambia lo que el negocio guardó.
-- **B — Validar al guardar:** el panel rechaza colores con poco contraste. Obliga a Zebulum a cambiar su color.
-- **C — Ambas:** A para lo que ya existe y B para lo nuevo (encaja con los "valores validados" de D-58).
+**Decisión del usuario (2026-10-14): opción A.** Se descartó B (validar al guardar): obligaría a Zebulum a cambiar su color y un color "validado" contra un fondo puede no alcanzar contra otro.
+
+**Fix propuesto (sin implementar):**
+- Función pura `colorAccesibleTexto(color, fondo)` en `lib/utils.ts`: calcula el contraste WCAG (luminancia relativa); si es menor a 4,5 : 1, aclara el color manteniendo el tono hasta alcanzarlo, y lo devuelve.
+- Aplicarla **solo** donde el color de marca pinta texto: títulos, precios, enlaces y énfasis.
+- **No** aplicarla en botones con fondo de marca, badges, bordes ni decoración: ahí se mantiene el color original.
+- Prueba pura con `#a80000` sobre `#0F0F0F` y `#161616` (debe quedar ≥ 4,5 : 1), con un color que ya cumple (no cambia) y con blanco/negro.
+
+**Ventaja:** respeta la elección del negocio; lo que guardó no cambia.
+
+**Alcance:** página pública del negocio y wizard de reserva (hoy el panel no pinta texto con el color del negocio; revisarlo al implementar). Estimado 2-3 h. Va con **D-58** (theming por negocio).
 
 ### 🟢 Bajas
 
@@ -1053,6 +1060,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — **D-110** con fix propuesto (opción A: aclarar el color solo para texto), sin implementar. Total sin cambios: 112 registros · 56 abiertas · 46 resueltas.
 - **2026-10-14** — Añadida **D-112** (WhatsApp de la plataforma reutilizable en el Centro de Ayuda, D-59). Total: 112 registros · 56 abiertas · 46 resueltas.
 - **2026-10-14** — Añadida **D-111** (evaluar Turnstile si aparece spam; hoy señuelo + tiempo mínimo + límite por IP). Total: 111 registros · 55 abiertas · 46 resueltas.
 - **2026-10-14** — Añadida **D-110** (contraste del color de cada negocio en su página pública), vista en la Fase 13. Total: 110 registros · 54 abiertas · 46 resueltas.
