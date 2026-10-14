@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
-| 🟠 Alta | 4 | D-15, D-47, **D-56**, **D-59** |
+| 🟠 Alta | 5 | D-15, D-47, **D-56**, **D-59**, **D-100** |
 | 🟡 Media | 16 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-80**, **D-87**, **D-91**, **D-92** |
 | 🟢 Baja | 29 | 29 deudas (ver tabla; nuevas: D-74, D-78, D-79, D-81, D-84, D-93, D-94, D-95, D-96, D-97, D-98, D-99) |
 
-**Total:** 98 registros · 49 abiertas · 39 resueltas ·
+**Total:** 99 registros · 50 abiertas · 39 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -163,6 +163,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-96 | **Columna de método de pago en la tabla de suscripción (opcional).** Evaluar agregarla cuando haya variedad real de métodos (PSE, CARD y NEQUI mezclados); hoy todos los aprobados son NEQUI y los rechazados no tienen método. Requiere un `select` anidado (`suscripcion: { select: { metodoPago: true } }`) en la consulta de pagos de `app/(dashboard)/configuracion/suscripcion/page.tsx`; `Suscripcion.metodoPago` solo se llena al aprobarse un pago. Decidido dejarla fuera de D-85 | 🟢 Baja | Abierta | 2026-10-14 (D-85) |
 | D-97 | **Con la suscripción sin acceso, el menú lateral muestra todas las secciones.** En `solo_pago` el `Sidebar` sigue listando Dashboard, Agenda, Clientes, etc., pero cada una redirige a `/configuracion/suscripcion` (guard de `getDashboardContext()`). El dueño ve opciones que no puede usar. **Fix decidido por el usuario:** si `acceso === "solo_pago"`, dejar habilitado solo Configuración → Suscripción y el resto deshabilitado con un tooltip que explique el motivo. Visto en `docs/screenshots/D-85/sinacceso-*.png` | 🟢 Baja | Abierta | 2026-10-14 (capturas de D-85) |
 | D-98 | **En días de gracia, la pantalla de suscripción repite el aviso.** El banner del layout ("Tu suscripción venció. Te quedan N días… Renovar ahora") y la tarjeta de estado dicen lo mismo en `/configuracion/suscripcion`, y el enlace del banner lleva a la misma página. **Fix decidido por el usuario:** suprimir el banner del layout cuando la ruta sea `/configuracion/suscripcion` (un condicional en `app/(dashboard)/layout.tsx`). Visto en `docs/screenshots/D-85/gracia-393-viewport.png` | 🟢 Baja | Abierta | 2026-10-14 (capturas de D-85) |
+| D-100 | **`NEXTAUTH_URL` apunta al túnel de ngrok.** En el `.env` de desarrollo, `NEXTAUTH_URL` (y `NEXT_PUBLIC_APP_URL`) tienen la URL del túnel para probar Wompi; los callbacks de NextAuth dependen de ella: el 2026-10-14, al iniciar sesión en `localhost`, NextAuth redirigió al túnel. Si el túnel cambia o se apaga, el login deja de volver bien. Actualizar al dominio real antes del deploy (Fase 8) y documentar qué valor usar en desarrollo sin Wompi. Relacionada con D-91 y D-92 | 🟠 Alta | Abierta | 2026-10-14 |
 | D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-79 | **Una anulación posterior (`VOIDED`) no quita los días.** Si Wompi anula una transacción ya aprobada, se guarda el `Pago` VOIDED pero la suscripción sigue `activa` y `Negocio.fechaVencimiento` no retrocede. Raro en Nequi y tarjeta. Decidir si se revierte el periodo o se maneja a mano | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
@@ -1028,6 +1029,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — Añadida **D-100** (Alta: `NEXTAUTH_URL` apunta al túnel de ngrok). D-99 sigue siendo la de los afinamientos de accesibilidad de la landing (sin duplicado). Total: 99 registros · 50 abiertas · 39 resueltas.
 - **2026-10-14** — **D-86 resuelta** (puntos 1–4 de la landing). Añadidas **D-87** (capturas reales del panel, Media) y **D-99** (foco de 1 px en los campos y puntos de referencia anidados, Baja). Total: 98 registros · 49 abiertas · 39 resueltas.
 - **2026-10-14** — Añadidas **D-97** (menú lateral completo sin acceso) y **D-98** (aviso de gracia repetido en la pantalla de suscripción), vistas en las capturas de D-85. Total: 96 registros · 48 abiertas · 38 resueltas.
 - **2026-10-14** — **D-85 resuelta** (pantallas de suscripción). Añadida **D-96** (columna de método de pago, opcional). Total: 94 registros · 46 abiertas · 38 resueltas.
