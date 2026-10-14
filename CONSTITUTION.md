@@ -518,8 +518,11 @@ separada.
 
 ### Deudas de seguridad activas
 
-- **#29** — Info leak en `/api/citas/[id]` (lee DB antes de auth). 
-  Fix: mover `requireSession()` al inicio del handler.
+- ~~**#29** — Info leak en `/api/citas/[id]` (lee DB antes de auth).~~ **Resuelta** (6.8.4,
+  `edc72ee`; reclasificada como filtro de tenant *fail-open*, ver D-29 y D-49). Confirmado en la
+  auditoría del 2026-10-14: el handler empieza por `requireSession()`.
+- Las deudas de seguridad vigentes viven en `docs/DEUDAS.md`; la última revisión de los endpoints
+  está en `docs/AUDITORIA-FASE4.md` (2026-10-14).
 
 ### Antipatrones prohibidos
 
