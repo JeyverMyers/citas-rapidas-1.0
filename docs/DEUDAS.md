@@ -48,10 +48,10 @@
 |---|---|---|
 | 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 4 | D-15, D-47, **D-56**, **D-59** |
-| 🟡 Media | 13 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71**, **D-73**, **D-76** |
-| 🟢 Baja | 24 | 24 deudas (ver tabla; nuevas: D-74, D-75) |
+| 🟡 Media | 14 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71**, **D-73**, **D-76**, **D-77** |
+| 🟢 Baja | 26 | 26 deudas (ver tabla; nuevas: D-74, D-75, D-78, D-79) |
 
-**Total:** 76 registros · 41 abiertas · 25 resueltas ·
+**Total:** 79 registros · 44 abiertas · 25 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -143,6 +143,9 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-74 | **Las suscripciones anteriores no se cierran al renovar.** Cada pago aprobado deja su `Suscripcion` en `activa` (`lib/suscripciones.ts`, `aplicarTransaccionWompi`) y no toca las anteriores: Zebulum tiene 4 `activa` encadenadas (22/09/2027 → 20/01/2028), una por cada uno de sus 4 pagos aprobados. **Sin efecto en el acceso hoy:** `getAccesoSuscripcion()` no lee `Suscripcion`, solo `Negocio.estadoSuscripcion` y `Negocio.fechaVencimiento`, y ningún código busca suscripciones por `estado: "activa"`. Riesgo: cualquier código futuro que lo haga elegiría una al azar. Decidir: marcar las anteriores como cerradas/reemplazadas o documentar que `Suscripcion` es un historial de periodos pagados. Relacionado: nada impide pagar varias renovaciones seguidas ("renovar por adelantado" las acumula) | 🟢 Baja | Abierta | Detectada 2026-10-14 (prueba de Wompi en sandbox) |
 | D-75 | **Suscripciones `pendiente` huérfanas.** `POST /api/wompi/checkout` crea una `Suscripcion` pendiente en cada intento; si el usuario abandona el checkout de Wompi, nunca se cierra. Zebulum tiene 4. El tope de 10 checkouts por hora por negocio acota el volumen, pero no las limpia. Solución posible: cerrarlas por antigüedad en el job de la Fase 7.5 | 🟢 Baja | Abierta | Detectada 2026-10-14 |
 | D-76 | **Fechas de Zebulum incoherentes.** Antes del primer pago, `Negocio.fechaVencimiento` era 22/09/2027 16:42:59, y `Negocio.createdAt` es 22/10/2026 16:42:59: posterior a la fecha actual de la DB (14/10/2026) y con la misma hora exacta. No lo escribió Wompi (la primera renovación partió de ese valor, como corresponde). Origen **sin verificar**: probablemente el dato venía así de MariaDB (`scripts/migrate-mariadb-to-supabase.mjs` copia ambas fechas tal cual) o lo cargó el super-admin (`PATCH /api/super-admin/negocios` acepta cualquier fecha, ver D-69). Revisar los demás negocios y decidir si se corrigen a mano | 🟡 Media | Abierta | Detectada 2026-10-14 |
+| D-77 | **Dos pagos aprobados a la vez pierden un periodo.** `aplicarTransaccionWompi()` (`lib/suscripciones.ts`) lee `Negocio.fechaVencimiento` antes de abrir la transacción: si dos pagos distintos del mismo negocio se aplican al mismo tiempo (p. ej. el webhook de uno y la página de resultado de otro), los dos calculan el mismo fin y el segundo pisa al primero: el dueño paga dos meses y recibe uno. Los dos `Pago` quedan guardados. Solución: candado por negocio dentro de la transacción y releer el vencimiento ahí | 🟡 Media | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
+| D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
+| D-79 | **Una anulación posterior (`VOIDED`) no quita los días.** Si Wompi anula una transacción ya aprobada, se guarda el `Pago` VOIDED pero la suscripción sigue `activa` y `Negocio.fechaVencimiento` no retrocede. Raro en Nequi y tarjeta. Decidir si se revierte el periodo o se maneja a mano | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
 
 ---
@@ -1006,6 +1009,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — Añadidas **D-77** (dos pagos simultáneos pierden un periodo), **D-78** (pago con monto o referencia inválidos sin rastro) y **D-79** (anulación no quita los días), de la revisión de código de las Fases 7.2–7.4. Total: 79 registros · 44 abiertas · 25 resueltas.
 - **2026-10-14** — Añadidas **D-74** (suscripciones anteriores siguen `activa` al renovar), **D-75** (suscripciones `pendiente` huérfanas) y **D-76** (fechas de Zebulum incoherentes), detectadas en la prueba de Wompi en sandbox. Total: 76 registros · 41 abiertas · 25 resueltas.
 - **2026-10-14** — Añadida **D-73** (borde de inputs a 1,4 : 1; WCAG 1.4.11 pide 3 : 1). Total: 73 registros · 38 abiertas · 25 resueltas.
 - **2026-10-13** — **D-56 en curso (`df89b9c`), D-26 resuelta.** Hechos: landing "El turno" (`app/page.tsx`), directorio `/negocios` y formulario de contacto con tabla `SolicitudContacto` (migración `3_solicitud_contacto`, RLS). Proceso de la skill `impeccable`: `PRODUCT.md` y brief en `.impeccable/surfaces/`. **D-56 sigue abierta:** faltan la pantalla de super-admin para ver las solicitudes, la captura real del panel en lugar de la agenda de ejemplo, los temas del navegador (selección, foco, scroll), Lighthouse y la revisión final de la skill. La tabla guarda nombre y teléfono: suma a D-47. Total: 72 registros · 37 abiertas · 25 resueltas.
