@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [Fase 9] — 2026-10-14 — Evaluación de storage externo (D-15, D-101)
+
+### Cambios
+- `docs/STORAGE-OPTIONS.md` (nuevo): situación actual (subidas a `public/uploads/`, URLs en la DB,
+  3 archivos), comparación Cloudinary / R2 / Supabase Storage / S3, recomendación (Supabase
+  Storage: sin dependencias ni cuentas nuevas; 3–4 h de migración) y el `next.config.mjs`
+  propuesto para D-101. **Nada implementado.**
+
+### Deudas
+- Nueva: D-103 (avatares de respaldo vía `ui-avatars.com`).
+
 ## [Fase 8] — 2026-10-14 — Cierre de la sesión autónoma
 
 ### Cambios
