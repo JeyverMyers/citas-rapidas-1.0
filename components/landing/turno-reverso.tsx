@@ -18,15 +18,19 @@ const FILAS: Fila[] = [
   { hora: "11:30", servicio: "Corte clásico", cliente: "Libre", estado: "Disponible" },
 ];
 
-// El reverso del turno: la agenda del negocio. Gira una sola vez al entrar en pantalla.
-// Sin JavaScript o con movimiento reducido se muestra directamente, sin giro.
+// El reverso del turno: la agenda del negocio. Termina de girar una sola vez al entrar en pantalla.
+// D-86: el estado "armado" solo inclina la tarjeta, con opacidad completa: el contenido se ve
+// aunque el observer no dispare (capturas, carga lenta). Sin JavaScript, sin IntersectionObserver,
+// con movimiento reducido o si ya está en pantalla al montar, se muestra derecho, sin giro.
 export function TurnoReverso() {
   const ref = useRef<HTMLDivElement>(null);
   const [fase, setFase] = useState<"visible" | "armado" | "girado">("visible");
 
   useEffect(() => {
     const node = ref.current;
-    if (!node || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (!node || typeof IntersectionObserver === "undefined") return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    if (node.getBoundingClientRect().top < window.innerHeight) return;
     setFase("armado");
     const observer = new IntersectionObserver(
       ([entry]) => {
@@ -43,8 +47,8 @@ export function TurnoReverso() {
   return (
     <div ref={ref} className="[perspective:1400px]">
       <div
-        className={`origin-top rounded-xl border border-border-strong bg-surface-2 transition-[transform,opacity] duration-700 ease-enter ${
-          fase === "armado" ? "opacity-0 [transform:rotateX(-72deg)]" : "opacity-100 [transform:rotateX(0deg)]"
+        className={`origin-top rounded-xl border border-border-strong bg-surface-2 transition-transform duration-700 ease-enter ${
+          fase === "armado" ? "[transform:rotateX(-18deg)]" : "[transform:rotateX(0deg)]"
         }`}
       >
         <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-border-strong px-5 py-4 md:px-8">
