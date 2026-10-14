@@ -6,6 +6,9 @@ import { getSessionOrNull } from "@/lib/tenant";
 import { superAdminNegocioPatchSchema, superAdminNegocioSchema } from "@/lib/validations";
 import { generarPassword, parseTimeToDate } from "@/lib/utils";
 
+const DIAS_VENCIMIENTO_INICIAL = 30;
+const MS_POR_DIA = 24 * 60 * 60 * 1000;
+
 async function requireSuper() {
   const user = await getSessionOrNull();
   return user?.rol === "super_admin" ? user : null;
@@ -29,6 +32,13 @@ export async function POST(req: NextRequest) {
     const firstError = parsed.error.errors[0]?.message ?? "Datos inválidos";
     return NextResponse.json({ error: firstError }, { status: 400 });
   }
+  // D-80: todo negocio nace con fecha de vencimiento; sin ella tendría acceso indefinido.
+  const fechaVencimiento = parsed.data.fechaVencimiento
+    ? new Date(parsed.data.fechaVencimiento)
+    : new Date(Date.now() + DIAS_VENCIMIENTO_INICIAL * MS_POR_DIA);
+  if (Number.isNaN(fechaVencimiento.getTime())) {
+    return NextResponse.json({ error: "Fecha de vencimiento inválida" }, { status: 400 });
+  }
   const slugEnUso = await prisma.negocio.findUnique({
     where: { slug: parsed.data.slug },
     select: { id: true },
@@ -46,7 +56,7 @@ export async function POST(req: NextRequest) {
         plan: parsed.data.plan,
         estadoSuscripcion: parsed.data.estadoSuscripcion,
         tipoNegocio: parsed.data.tipoNegocio,
-        fechaVencimiento: parsed.data.fechaVencimiento ? new Date(parsed.data.fechaVencimiento) : null,
+        fechaVencimiento,
         usuarios: {
           create: {
             email: parsed.data.adminEmail.toLowerCase(),

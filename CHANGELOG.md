@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [D-80] — 2026-10-14 — Todo negocio nuevo nace con fecha de vencimiento (Fase 10)
+
+### Cambios
+- `app/api/super-admin/negocios/route.ts` (`POST`): `fechaVencimiento` = la recibida o
+  `now() + 30 días` (el panel nunca la mandaba: todos los negocios nacían sin fecha y con acceso
+  indefinido). Una fecha inválida responde 400 en lugar de terminar en un 500 de Prisma.
+
+### Verificación
+- `tsc --noEmit`: 0 errores · `test-tenant-isolation.mts` 44/44.
+- Desde el panel del super-admin, con un super_admin temporal `test-ui-*`: el negocio creado
+  nació con 30,000 días de vencimiento; `fechaVencimiento: "no-es-una-fecha"` → 400. Datos
+  temporales borrados (0 filas `test-*` al cierre).
+
+### Deudas
+- Cerrada: D-80. Queda `12345-1` sin fecha (anterior al fix; corregirlo es escritura en datos reales).
+
 ## [Fase 9] — 2026-10-14 — Evaluación de storage externo (D-15, D-101)
 
 ### Cambios
