@@ -6,12 +6,15 @@
 - **D-89:** `POST /api/citas` responde solo `{ id }` (antes devolvía cliente, negocio y
   profesional completos a un visitante sin sesión). `scripts/test-booking-race.mts` suma el caso
   "Respuesta pública: solo el id".
+- **D-65:** borrado `app/api/negocios/[slug]/route.ts` (público, sin uso, devolvía las filas
+  completas del negocio y sus profesionales).
 
 ### Verificación
 - `tsc --noEmit`: 0 errores · `test-booking-race.mts` 6/6 · `test-tenant-isolation.mts` 44/44.
+- D-65: `GET /api/negocios/Zebulum-Barber` → 404; `/c/Zebulum-Barber` → 200.
 
 ### Deudas
-- Cerradas: D-89.
+- Cerradas: D-89, D-65.
 
 ## [Auditoría Fase 4] — 2026-10-14 — Revisión de seguridad de los endpoints
 
