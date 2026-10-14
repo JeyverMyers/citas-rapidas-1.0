@@ -49,9 +49,9 @@
 | 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 4 | D-15, D-47, **D-56**, **D-59** |
 | 🟡 Media | 16 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-80**, **D-86**, **D-91**, **D-92** |
-| 🟢 Baja | 25 | 25 deudas (ver tabla; nuevas: D-74, D-78, D-79, D-81, D-84, D-93, D-94, D-95) |
+| 🟢 Baja | 26 | 26 deudas (ver tabla; nuevas: D-74, D-78, D-79, D-81, D-84, D-93, D-94, D-95, D-96) |
 
-**Total:** 93 registros · 45 abiertas · 38 resueltas ·
+**Total:** 94 registros · 46 abiertas · 38 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -158,6 +158,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-93 | **El rol `profesional` no se restringe en ningún endpoint** (`requireTenantAccess()` solo mira el negocio). Latente: hoy hay 0 usuarios con ese rol y ninguna pantalla los crea. Resolver antes de crearlos; toca `lib/tenant.ts` (con OK). Auditoría #5 | 🟢 Baja | Abierta | Auditoría Fase 4 (2026-10-14) |
 | D-94 | **Endurecimientos menores de validación.** (a) `configNegocioSchema` sin `.max()` en textos y `logoUrl` libre; (b) `GET /api/citas` no valida `fecha` (valor inválido → 500); (c) `POST /api/upload` decide el tipo por el `Content-Type` del cliente y lee el cuerpo entero antes de medirlo (se resuelve con D-15). Auditoría #6, #7 y #8 | 🟢 Baja | Abierta | Auditoría Fase 4 (2026-10-14) |
 | D-95 | **`middleware.ts` exime `/api/negocios` sin uso.** La exención del prefijo `/api/negocios` (en la lista de APIs públicas que no exigen `negocioId` en GET) quedó huérfana al borrar el `GET /api/negocios/[slug]` en D-65; bajo ese prefijo solo queda `PATCH /api/negocios/config`, con sesión. Hoy no tiene efecto. Limpiar la exención en una sesión de limpieza | 🟢 Baja | Abierta | Detectada 2026-10-14 (D-65) |
+| D-96 | **Columna de método de pago en la tabla de suscripción (opcional).** Evaluar agregarla cuando haya variedad real de métodos (PSE, CARD y NEQUI mezclados); hoy todos los aprobados son NEQUI y los rechazados no tienen método. Requiere un `select` anidado (`suscripcion: { select: { metodoPago: true } }`) en la consulta de pagos de `app/(dashboard)/configuracion/suscripcion/page.tsx`; `Suscripcion.metodoPago` solo se llena al aprobarse un pago. Decidido dejarla fuera de D-85 | 🟢 Baja | Abierta | 2026-10-14 (D-85) |
 | D-78 | **Un pago aprobado con monto incorrecto o referencia desconocida no deja rastro en la DB.** `aplicarTransaccionWompi()` devuelve `monto_invalido` / `referencia_desconocida` antes de crear el `Pago`; el webhook responde 200 y solo queda un `console.error`. Si pasa, el dinero se cobró y no hay registro para conciliar. Solución: guardar el `Pago` igual, sin activar nada | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-79 | **Una anulación posterior (`VOIDED`) no quita los días.** Si Wompi anula una transacción ya aprobada, se guarda el `Pago` VOIDED pero la suscripción sigue `activa` y `Negocio.fechaVencimiento` no retrocede. Raro en Nequi y tarjeta. Decidir si se revierte el periodo o se maneja a mano | 🟢 Baja | Abierta | Detectada 2026-10-14 (revisión de código de 7.2–7.4) |
 | D-73 | **Borde de los inputs con contraste 1,4 : 1 contra el fondo.** El token `--input` (gris 18 %, `app/globals.css`) no llega al 3 : 1 que pide WCAG 1.4.11 para el borde de un control. Detalle y alternativas en `docs/DESIGN.md` §9. Requiere decisión de diseño del usuario (cambia el aspecto de todos los formularios) | 🟡 Media | Abierta | Detectada 2026-10-13 (Fase A de D-57) · resolver en Fase C |
@@ -1023,6 +1024,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — **D-85 resuelta** (pantallas de suscripción). Añadida **D-96** (columna de método de pago, opcional). Total: 94 registros · 46 abiertas · 38 resueltas.
 - **2026-10-14** — **D-90 resuelta** (decisión del usuario: la reserva pública no modifica clientes existentes). Añadida **D-95** (exención huérfana de `/api/negocios` en `middleware.ts`). Total: 93 registros · 46 abiertas · 37 resueltas.
 - **2026-10-14** — **Fase 2 de la auditoría:** resueltas **D-89**, **D-65** y **D-69**. Total: 92 registros · 48 abiertas · 34 resueltas.
 - **2026-10-14** — Añadidas **D-89** (Alta: `POST /api/citas` devuelve datos de más), **D-90**, **D-91**, **D-92** (Medias) y **D-93**, **D-94** (Bajas), de la auditoría de seguridad de la Fase 4 (`docs/AUDITORIA-FASE4.md`). D-87 y D-88 quedan reservadas para las Fases 5 y 6. Total: 92 registros · 51 abiertas · 31 resueltas.
