@@ -111,6 +111,12 @@ páginas de cada negocio siguen en `/c/<slug>` (no hacen falta subdominios por n
   nuevo para producción, aplicar las 4 migraciones con `migrate deploy`, y migrar ahí solo los
   datos reales (Zebulum y sus usuarios), ya limpios. El proyecto actual queda para desarrollo.
   Así las pruebas nunca tocan producción.
+- **Las pruebas automáticas apuntan siempre al proyecto de DESARROLLO.** Los scripts
+  `scripts/test-*.mts` crean y borran negocios, citas, suscripciones y pagos `test-*`; contra
+  producción ensuciarían las métricas, podrían chocar con datos reales y quedarían registros si
+  una prueba falla a mitad. En producción, solo pruebas de humo **no destructivas** (las de §4.1:
+  leer páginas, iniciar sesión, una reserva y un pago reales y controlados). Antes de correr
+  cualquier script, comprobar a qué proyecto apunta el `.env` en uso.
 - **Plan gratuito vs Pro.** El gratuito tiene límites y, según la documentación de Supabase a la
   fecha, **pausa los proyectos inactivos** (a verificar el criterio vigente); para un servicio
   que cobra a negocios eso es inaceptable. **Recomendación: Pro para producción** (copias
@@ -165,6 +171,18 @@ páginas de cada negocio siguen en `/c/<slug>` (no hacen falta subdominios por n
 
 > Ejecutar bloque por bloque, con OK y con el backup del paso 7 hecho. Cada bloque tiene su
 > consulta de control. Los `id` y `slug` son los del proyecto actual (2026-10-14).
+
+**Supervisión obligatoria (ninguno de estos bloques se ejecuta en automático):**
+
+1. **Backup específico antes de tocar nada:** además del `pg_dump` completo del paso 7, un
+   `pg_dump` solo de las tablas afectadas, para poder restaurarlas sin tocar el resto:
+   `pg_dump "<DIRECT_URL>" --data-only --table='"Pago"' --table='"Suscripcion"' --table='"Negocio"' > backup_limpieza_<fecha>.sql`
+   (queda fuera del repo por el `.gitignore`).
+2. **Correr primero la lectura de §5.1** y revisar el resultado con el usuario.
+3. **Verificar a mano que cada fila a borrar es de prueba de Zebulum:** referencias de
+   transacciones de sandbox (`12216077-…`) o vacías, y ningún pago con dinero real.
+4. **Ejecutar con el usuario presente**, bloque por bloque, y mirar la consulta de control antes
+   del `COMMIT`. Si algo no coincide con lo esperado: `ROLLBACK` y parar.
 
 **5.1 Ver qué hay antes de tocar nada (solo lectura):**
 
