@@ -1,6 +1,6 @@
 // test-seo.mts — Prueba pura de los datos estructurados (Fase 13). No toca la base.
 // Uso: npx tsx --tsconfig tsconfig.json scripts/test-seo.mts
-import { getSiteUrl, jsonLdLanding, jsonLdNegocios, serializarJsonLd } from "@/lib/seo";
+import { entradasSitemap, getSiteUrl, jsonLdLanding, jsonLdNegocios, reglasRobots, serializarJsonLd } from "@/lib/seo";
 
 const casos: { caso: string; esperado: unknown; obtenido: unknown }[] = [];
 const check = (caso: string, esperado: unknown, obtenido: unknown) => casos.push({ caso, esperado, obtenido });
@@ -29,6 +29,19 @@ check("Negocios: URL de reserva absoluta", "https://citasrapidas.co/c/b", lista.
 
 check("getSiteUrl con URL inválida cae a localhost", "http://localhost:3000/", getSiteUrl("no es una url").href);
 check("getSiteUrl usa la URL configurada", "https://citasrapidas.co/", getSiteUrl(" https://citasrapidas.co ").href);
+
+// Sitemap: páginas públicas fijas + una por negocio que atiende.
+const mapa = entradasSitemap(base, ["Zebulum-Barber", "uñas y más"]);
+check("Sitemap: /, /negocios y un /c por negocio", "https://citasrapidas.co/,https://citasrapidas.co/negocios,https://citasrapidas.co/c/Zebulum-Barber,https://citasrapidas.co/c/u%C3%B1as%20y%20m%C3%A1s", mapa.map((e) => e.url).join(","));
+check("Sitemap sin negocios: solo las 2 fijas", 2, entradasSitemap(base, []).length);
+
+// Robots: el panel, el super-admin, el login y la API no se indexan; apunta al sitemap.
+const robots = reglasRobots(base);
+const reglas = Array.isArray(robots.rules) ? robots.rules[0] : robots.rules;
+const bloqueadas = ([] as string[]).concat(reglas.disallow ?? []);
+check("Robots bloquea /api/, /login, /super-admin y /agenda", true, ["/api/", "/login", "/super-admin", "/agenda"].every((r) => bloqueadas.includes(r)));
+check("Robots no bloquea /c/ ni /negocios", false, bloqueadas.some((r) => r.startsWith("/c/") || r === "/" || r.startsWith("/negocios")));
+check("Robots apunta al sitemap absoluto", "https://citasrapidas.co/sitemap.xml", robots.sitemap);
 
 const fallos = casos.filter((c) => JSON.stringify(c.esperado) !== JSON.stringify(c.obtenido));
 console.table(casos.map((c) => ({ ...c, ok: !fallos.includes(c) })));

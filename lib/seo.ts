@@ -58,3 +58,38 @@ export function jsonLdNegocios(base: URL, negocios: { slug: string; nombre: stri
     })),
   };
 }
+
+// Rutas que exigen sesión (ver DASHBOARD_PREFIXES en middleware.ts) y la API: no se indexan.
+const RUTAS_PRIVADAS = [
+  "/api/",
+  "/login",
+  "/super-admin",
+  "/dashboard",
+  "/agenda",
+  "/profesionales",
+  "/servicios",
+  "/clientes",
+  "/finanzas",
+  "/configuracion",
+];
+
+/** Entradas de `app/sitemap.ts`: páginas públicas fijas + la página de cada negocio que atiende. */
+export function entradasSitemap(base: URL, slugs: string[]): { url: string; changeFrequency: "daily" | "weekly"; priority: number }[] {
+  return [
+    { url: new URL("/", base).href, changeFrequency: "weekly", priority: 1 },
+    { url: new URL("/negocios", base).href, changeFrequency: "daily", priority: 0.8 },
+    ...slugs.map((slug) => ({
+      url: new URL(`/c/${encodeURIComponent(slug)}`, base).href,
+      changeFrequency: "weekly" as const,
+      priority: 0.6,
+    })),
+  ];
+}
+
+/** Contenido de `app/robots.ts`. */
+export function reglasRobots(base: URL): { rules: { userAgent: string; allow: string; disallow: string[] }; sitemap: string } {
+  return {
+    rules: { userAgent: "*", allow: "/", disallow: RUTAS_PRIVADAS },
+    sitemap: new URL("/sitemap.xml", base).href,
+  };
+}
