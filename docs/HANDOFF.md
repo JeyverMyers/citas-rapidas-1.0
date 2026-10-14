@@ -82,6 +82,27 @@ reales.
 | `npx tsx scripts/test-404.mts` | 10 casos: la 404 no manda a ningún negocio y ofrece directorio e inicio (D-109) | Sí |
 | `npx tsx scripts/test-metadatos.mts` | 15 casos: título, descripción y canonical de las páginas públicas; login con `noindex` | Sí |
 
+**Última corrida completa: 2026-10-14** (servidor de desarrollo, base de desarrollo):
+
+| # | Prueba | Casos | Estado |
+|---|---|---|---|
+| 1 | test-fechas (TZ=UTC y TZ=America/Bogota) | 8/8 y 8/8 | ✅ |
+| 2 | test-antispam | 9/9 | ✅ |
+| 3 | test-whatsapp-plataforma | 7/7 | ✅ |
+| 4 | test-seo | 15/15 | ✅ |
+| 5 | test-404 | 10/10 | ✅ |
+| 6 | test-metadatos | 15/15 | ✅ |
+| 7 | test-optimizador | 8/8 | ✅ |
+| 8 | test-assets | 12/12 | ✅ |
+| 9 | test-wompi-signature | 20/20 | ✅ |
+| 10 | test-wompi-suscripcion | 25/25 | ✅ al reintentar (1ª: timeout de transacción por latencia, D-119) |
+| 11 | test-acceso-suscripcion | 16/16 | ✅ |
+| 12 | test-tenant-isolation | 51/51 | ✅ |
+| 13 | test-booking-race | 11/11 | ✅ |
+
+**Total: 13/13 pruebas, 223 casos.** Las que usan `@/…` necesitan `--tsconfig tsconfig.json`
+(ver la tabla de comandos).
+
 `POST /api/citas` tiene un límite de 30 reservas por hora por IP: correr `test-booking-race` muchas
 veces seguidas lo agota (ver `docs/DEUDAS.md` §6.11 para destrabarlo).
 
