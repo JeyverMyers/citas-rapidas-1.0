@@ -20,8 +20,9 @@ const FILAS: Fila[] = [
 
 // El reverso del turno: la agenda del negocio. Termina de girar una sola vez al entrar en pantalla.
 // D-86: el estado "armado" solo inclina la tarjeta, con opacidad completa: el contenido se ve
-// aunque el observer no dispare (capturas, carga lenta). Sin JavaScript, sin IntersectionObserver,
-// con movimiento reducido o si ya está en pantalla al montar, se muestra derecho, sin giro.
+// aunque el observer no dispare (capturas, carga lenta). Si ya está en pantalla al cargar
+// (pantallas altas), el observer informa la intersección al empezar y gira enseguida.
+// Sin JavaScript, sin IntersectionObserver o con movimiento reducido se muestra derecho, sin giro.
 export function TurnoReverso() {
   const ref = useRef<HTMLDivElement>(null);
   const [fase, setFase] = useState<"visible" | "armado" | "girado">("visible");
@@ -30,25 +31,33 @@ export function TurnoReverso() {
     const node = ref.current;
     if (!node || typeof IntersectionObserver === "undefined") return;
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    if (node.getBoundingClientRect().top < window.innerHeight) return;
     setFase("armado");
+    let frame = 0;
     const observer = new IntersectionObserver(
       ([entry]) => {
         if (!entry.isIntersecting) return;
-        setFase("girado");
         observer.disconnect();
+        // Dos cuadros: si ya estaba en pantalla al cargar, deja pintar la tarjeta inclinada
+        // antes de girar; si no, React aplicaría "armado" y "girado" juntos y no se vería el giro.
+        frame = requestAnimationFrame(() => {
+          frame = requestAnimationFrame(() => setFase("girado"));
+        });
       },
       { threshold: 0.35 },
     );
     observer.observe(node);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, []);
 
   return (
     <div ref={ref} className="[perspective:1400px]">
       <div
-        className={`origin-top rounded-xl border border-border-strong bg-surface-2 transition-transform duration-700 ease-enter ${
-          fase === "armado" ? "[transform:rotateX(-18deg)]" : "[transform:rotateX(0deg)]"
+        className={`origin-top rounded-xl border border-border-strong bg-surface-2 ${
+          // Solo el giro final se anima; la inclinación inicial es instantánea.
+          fase === "armado" ? "[transform:rotateX(-18deg)]" : "transition-transform duration-700 ease-enter [transform:rotateX(0deg)]"
         }`}
       >
         <div className="flex items-baseline justify-between gap-4 border-b border-dashed border-border-strong px-5 py-4 md:px-8">
