@@ -1,5 +1,15 @@
 # CHANGELOG
 
+## [Fase 3 de la sesión autónoma] — 2026-10-14 — Configuración y documentación
+
+### Cambios
+- **D-82:** `.env.example` con las 10 variables reales (`DATABASE_URL`, `DIRECT_URL`,
+  `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`, `WOMPI_ENV` y las 4 llaves de Wompi),
+  comentadas; sin `NEXT_PUBLIC_WOMPI_CHECKOUT_URL`. El README ya no dice que está incompleto.
+
+### Deudas
+- Cerradas: D-82.
+
 ## [Fase 2 de la auditoría] — 2026-10-14 — Fixes de seguridad
 
 ### Cambios

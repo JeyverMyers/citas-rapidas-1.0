@@ -40,8 +40,7 @@ Si `prisma generate` falla con `EPERM` en Windows, detén `npm run dev` y vuelve
 | `WOMPI_ENV` | `sandbox` o `production` |
 | `WOMPI_PUBLIC_KEY`, `WOMPI_PRIVATE_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` | Llaves de Wompi; deben corresponder a `WOMPI_ENV` o la app se niega a cobrar |
 
-`.env.example` todavía no lista todas estas variables (pendiente en D-46, `docs/DEUDAS.md`).
-Nunca subas `.env` al repositorio.
+`.env.example` las lista todas, con un comentario por variable. Nunca subas `.env` al repositorio.
 
 ## Migraciones
 
