@@ -98,6 +98,13 @@ export const wompiCheckoutSchema = z.object({
   planId: z.string().min(1),
 });
 
+// D-69: el PATCH del super-admin cambia plan o estado de un negocio (los 6 estados del enum).
+export const superAdminNegocioPatchSchema = z.object({
+  id: z.string().min(1),
+  plan: z.enum(["basico", "pro", "premium"]).optional(),
+  estadoSuscripcion: z.enum(["pendiente", "activa", "vencida", "pausada", "cancelada", "suspendida"]).optional(),
+});
+
 export const superAdminNegocioSchema = z.object({
   nombre: z.string().min(2),
   slug: z.string().min(2).regex(/^[a-z0-9-]+$/),

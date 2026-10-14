@@ -8,13 +8,17 @@
   "Respuesta pública: solo el id".
 - **D-65:** borrado `app/api/negocios/[slug]/route.ts` (público, sin uso, devolvía las filas
   completas del negocio y sus profesionales).
+- **D-69:** `PATCH /api/super-admin/negocios` valida con `superAdminNegocioPatchSchema`
+  (`lib/validations.ts`): 400 con datos inválidos, 404 si el negocio no existe (antes, 500).
 
 ### Verificación
 - `tsc --noEmit`: 0 errores · `test-booking-race.mts` 6/6 · `test-tenant-isolation.mts` 44/44.
 - D-65: `GET /api/negocios/Zebulum-Barber` → 404; `/c/Zebulum-Barber` → 200.
+- D-69: esquema 8/8 casos (estados y planes válidos e inventados, sin `id`, cuerpo no JSON);
+  sin sesión → 403. Los caminos con sesión de super-admin no se probaron por HTTP.
 
 ### Deudas
-- Cerradas: D-89, D-65.
+- Cerradas: D-89, D-65, D-69.
 
 ## [Auditoría Fase 4] — 2026-10-14 — Revisión de seguridad de los endpoints
 

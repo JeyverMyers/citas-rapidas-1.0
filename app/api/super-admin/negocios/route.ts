@@ -3,7 +3,7 @@ import bcrypt from "bcryptjs";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getSessionOrNull } from "@/lib/tenant";
-import { superAdminNegocioSchema } from "@/lib/validations";
+import { superAdminNegocioPatchSchema, superAdminNegocioSchema } from "@/lib/validations";
 import { generarPassword, parseTimeToDate } from "@/lib/utils";
 
 async function requireSuper() {
@@ -87,18 +87,19 @@ export async function POST(req: NextRequest) {
 export async function PATCH(req: NextRequest) {
   const user = await requireSuper();
   if (!user) return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  const json = (await req.json()) as {
-    id?: string;
-    plan?: "basico" | "pro" | "premium";
-    estadoSuscripcion?: "activa" | "vencida" | "pausada";
-  };
-  if (!json.id) return NextResponse.json({ error: "id requerido" }, { status: 400 });
-  const negocio = await prisma.negocio.update({
-    where: { id: json.id },
-    data: {
-      plan: json.plan,
-      estadoSuscripcion: json.estadoSuscripcion,
-    },
-  });
-  return NextResponse.json(negocio);
+  // D-69: antes el body se casteaba sin validar y un valor inválido o un id inexistente daba 500.
+  const parsed = superAdminNegocioPatchSchema.safeParse(await req.json().catch(() => null));
+  if (!parsed.success) {
+    return NextResponse.json({ error: parsed.error.errors[0]?.message ?? "Datos inválidos" }, { status: 400 });
+  }
+  const { id, plan, estadoSuscripcion } = parsed.data;
+  try {
+    const negocio = await prisma.negocio.update({ where: { id }, data: { plan, estadoSuscripcion } });
+    return NextResponse.json(negocio);
+  } catch (error) {
+    if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2025") {
+      return NextResponse.json({ error: "Negocio no encontrado" }, { status: 404 });
+    }
+    throw error;
+  }
 }
