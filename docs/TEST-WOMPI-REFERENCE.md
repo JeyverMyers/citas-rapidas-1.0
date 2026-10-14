@@ -89,6 +89,10 @@ abiertas a la vez. Correr primero el A.
 
 ### 3.2 Escenario B — Dos pestañas abiertas antes de pagar
 
+> **Lo que se prueba es la misma `reference`:** las dos pestañas abren la **misma URL** (paso 2).
+> Tocar el botón dos veces generaría dos `reference` distintas, y ese caso ya funciona: cada pago
+> suma su período (D-77, cubierto por `test-wompi-suscripcion.mts`).
+
 1. Tocar **"Renovar por adelantado"** una vez y copiar la URL del checkout **sin pagar**.
 2. Abrir la misma URL en una segunda pestaña.
 3. Pagar en la primera pestaña con Nequi `3991111111`.
