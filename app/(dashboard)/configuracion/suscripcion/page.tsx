@@ -9,9 +9,10 @@ const FECHA_BOGOTA = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZ
 const PAGOS_VISIBLES = 5;
 const ESTADO_PAGO_LABEL: Record<string, string> = {
   APPROVED: "Aprobado",
-  DECLINED: "Rechazado",
+  // D-85: "Error" asustaba a quien no se le cobró nada.
+  DECLINED: "Rechazado · no se cobró",
   VOIDED: "Anulado",
-  ERROR: "Error",
+  ERROR: "No se cobró",
 };
 
 function describirEstado(estado: EstadoAcceso, fechaVencimiento: Date | null): { titulo: string; detalle: string } {

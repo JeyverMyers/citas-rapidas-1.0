@@ -1,6 +1,8 @@
 import Link from "next/link";
+import { Loader2 } from "lucide-react";
 import { AutoRefresh } from "@/components/dashboard/suscripcion/auto-refresh";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { buttonVariants } from "@/components/ui/button";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { getDashboardContext } from "@/lib/dashboard";
 import { prisma } from "@/lib/prisma";
 import { aplicarTransaccionWompi } from "@/lib/suscripciones";
@@ -10,6 +12,7 @@ const FECHA_BOGOTA = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZ
 const REFRESH_INTERVAL_MS = 4000;
 const REFRESH_MAX_ATTEMPTS = 15;
 const SUSCRIPCION_PATH = "/configuracion/suscripcion";
+const PANEL_PATH = "/dashboard";
 
 function findPago(negocioId: string, transactionId: string) {
   return prisma.pago.findFirst({
@@ -57,36 +60,50 @@ export default async function ResultadoSuscripcionPage({ searchParams }: { searc
     ? await prisma.negocio.findUnique({ where: { id: negocio.id }, select: { fechaVencimiento: true } })
     : null;
   const venceEl = actual?.fechaVencimiento ? FECHA_BOGOTA.format(actual.fechaVencimiento) : null;
+  const rechazado = estadoPago !== null && !aprobado;
+  const confirmando = Boolean(transactionId) && estadoPago === null;
+  const titulo = !transactionId
+    ? "No encontramos el pago"
+    : aprobado
+      ? "Pago aprobado"
+      : rechazado
+        ? "El pago no se aprobó"
+        : "Estamos confirmando tu pago";
 
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="font-display text-4xl">Resultado del pago</h1>
       <Card className="border-white/10 bg-[#161616]">
-        <CardHeader>
-          <CardTitle>
-            {!transactionId && "No encontramos el pago"}
-            {transactionId && aprobado && "Pago aprobado"}
-            {transactionId && estadoPago !== null && !aprobado && "El pago no se aprobó"}
-            {transactionId && estadoPago === null && "Estamos confirmando tu pago"}
-          </CardTitle>
-        </CardHeader>
-        <CardContent className="space-y-4 text-sm text-white/60">
-          {!transactionId && <p>Esta página se abre al volver de Wompi. Revisa el estado en tu suscripción.</p>}
-          {transactionId && aprobado && (
-            <p>{venceEl ? `Tu suscripción está activa hasta el ${venceEl}.` : "Tu suscripción está activa."}</p>
+        {/* D-85: el estado cambia solo (AutoRefresh); el lector de pantalla lo anuncia. */}
+        <div role="status" aria-live="polite">
+          <CardHeader>
+            <h2 className="flex items-center gap-2 font-display text-2xl font-semibold leading-none tracking-tight">
+              {confirmando && <Loader2 className="h-5 w-5 animate-spin motion-reduce:animate-none" aria-hidden="true" />}
+              {titulo}
+            </h2>
+          </CardHeader>
+          <CardContent className="space-y-4 text-sm text-white/60">
+            {!transactionId && <p>Esta página se abre al volver de Wompi. Revisa el estado en tu suscripción.</p>}
+            {aprobado && (
+              <p>{venceEl ? `Tu suscripción está activa hasta el ${venceEl}.` : "Tu suscripción está activa."}</p>
+            )}
+            {rechazado && <p>Wompi no aprobó la transacción y no se hizo ningún cobro. Puedes intentarlo de nuevo.</p>}
+            {confirmando && (
+              <>
+                <p>Esto suele tardar unos segundos. No cierres esta página.</p>
+                <AutoRefresh intervalMs={REFRESH_INTERVAL_MS} maxAttempts={REFRESH_MAX_ATTEMPTS} />
+              </>
+            )}
+          </CardContent>
+        </div>
+        <CardContent className="flex flex-wrap items-center gap-4 text-sm">
+          {aprobado && <Link href={PANEL_PATH} className={buttonVariants({ variant: "gold" })}>Ir al panel</Link>}
+          {rechazado && (
+            <Link href={SUSCRIPCION_PATH} className={buttonVariants({ variant: "gold" })}>Intentar de nuevo</Link>
           )}
-          {transactionId && estadoPago !== null && !aprobado && (
-            <p>Wompi no aprobó la transacción y no se hizo ningún cobro. Puedes intentarlo de nuevo.</p>
+          {!rechazado && (
+            <Link href={SUSCRIPCION_PATH} className="text-gold underline underline-offset-4">Volver a Suscripción</Link>
           )}
-          {transactionId && estadoPago === null && (
-            <>
-              <p>Esto suele tardar unos segundos. No cierres esta página.</p>
-              <AutoRefresh intervalMs={REFRESH_INTERVAL_MS} maxAttempts={REFRESH_MAX_ATTEMPTS} />
-            </>
-          )}
-          <Link href={SUSCRIPCION_PATH} className="inline-block text-gold underline-offset-4 hover:underline">
-            Volver a Suscripción
-          </Link>
         </CardContent>
       </Card>
     </div>
