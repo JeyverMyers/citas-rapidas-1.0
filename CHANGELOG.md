@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [Fase 8] — 2026-10-14 — Cierre de la sesión autónoma
+
+### Cambios
+- `components/landing/turno-reverso.tsx` (`39af5a8`): la agenda también gira cuando ya está en
+  pantalla al cargar (pantallas altas); "girado" espera dos cuadros y solo el giro final se anima.
+  Medido: de −18° a 0° al cargar (1440×1200) y al hacer scroll (1440×900).
+- `CONSTITUTION.md` §12: la deuda #29 marcada como resuelta.
+- `docs/DEPLOY-PLAN.md`: supervisión obligatoria de la limpieza SQL y pruebas solo contra desarrollo.
+- `docs/HANDOFF.md` reescrito con el estado tras las Fases 1–8 y los pendientes.
+
+### Resumen de la sesión autónoma (Fases 1–8)
+- 31 commits. Deudas: 8 resueltas (D-65, D-69, D-82, D-83, D-85, D-86, D-89, D-90) y 16 nuevas
+  (D-87 a D-102). Total: 102 registros · 53 abiertas · 39 resueltas · 0 críticas · 5 altas.
+
+### Deudas
+- Nueva: D-102 (salto inicial de `TurnoReverso`, aceptado).
+
 ## [Fase 7] — 2026-10-14 — Plan de deploy (documento, sin ejecutar)
 
 ### Cambios
