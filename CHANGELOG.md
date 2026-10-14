@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [Auditoría Fase 4] — 2026-10-14 — Revisión de seguridad de los endpoints
+
+### Cambios
+- `docs/AUDITORIA-FASE4.md` (nuevo): revisión, solo lectura, de los 15 `app/api/**/route.ts`
+  contra 7 patrones (fail-open multi-tenant, `update`/`delete` sin `negocioId`, Zod, rate limit,
+  sesión, errores expuestos, IDOR).
+
+### Resultado
+- 0 críticos · 1 alto (`POST /api/citas` devuelve cliente, negocio y profesional completos a un
+  visitante sin sesión) · 3 medios · 4 bajos. Siguen vigentes D-65, D-69 y D-70.
+- La deuda #29 de `CONSTITUTION.md` §12 ya está resuelta en el código; el texto quedó viejo.
+
+### Deudas
+- Nuevas: D-89 a D-94 (ver `docs/DEUDAS.md`).
+
 ## [Quick wins] — 2026-10-14 — D-31, D-02, D-21, D-38 y D-55
 
 ### Cambios
