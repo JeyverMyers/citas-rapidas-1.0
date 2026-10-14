@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [Fase 6] — 2026-10-14 — Investigación: reusar una referencia de Wompi
+
+### Resultado
+- El código genera una referencia nueva por intento (`sub_` + UUID, `Suscripcion.wompiReference`
+  único): el panel no reusa referencias a propósito.
+- La documentación de Wompi (Widget & Checkout Web) exige una referencia única, pero no dice qué
+  pasa si se reabre una URL de checkout cuya referencia ya tiene un pago aprobado. No se hicieron
+  pagos de prueba.
+
+### Deudas
+- Nueva: D-88 (con plan de verificación en sandbox junto al usuario). Actualizada: D-75 (cerrar
+  las pendientes por antigüedad, no reusarlas).
+
 ## [D-86] — 2026-10-14 — Landing: canonical, foco, salto al contenido y agenda visible (Fase 5)
 
 ### Cambios
