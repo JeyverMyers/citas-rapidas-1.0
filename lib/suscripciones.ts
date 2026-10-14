@@ -72,6 +72,19 @@ export function negocioAtiendePublico(
   return acceso === "total" || acceso === "total_con_aviso";
 }
 
+/**
+ * Periodo que cubre una renovación (D-85): se suma al vencimiento vigente; si ya venció (o no
+ * hay fecha), cuenta desde `ahora`. Función pura: la usan el pago y la pantalla de suscripción.
+ */
+export function calcularPeriodoRenovacion(
+  vigenteHasta: Date | null,
+  duracionDias: number,
+  ahora: Date = new Date(),
+): { inicio: Date; fin: Date } {
+  const inicio = vigenteHasta && vigenteHasta > ahora ? vigenteHasta : ahora;
+  return { inicio, fin: new Date(inicio.getTime() + duracionDias * MS_POR_DIA) };
+}
+
 export function precioEnCentavos(precio: Prisma.Decimal | number | string): number {
   return Math.round(Number(precio) * 100);
 }
@@ -136,9 +149,7 @@ export async function aplicarTransaccionWompi(
         select: { estadoSuscripcion: true, fechaVencimiento: true },
       });
 
-      const vigenteHasta = negocio.fechaVencimiento;
-      const inicio = vigenteHasta && vigenteHasta > ahora ? vigenteHasta : ahora;
-      const fin = new Date(inicio.getTime() + suscripcion.plan.duracionDias * MS_POR_DIA);
+      const { inicio, fin } = calcularPeriodoRenovacion(negocio.fechaVencimiento, suscripcion.plan.duracionDias, ahora);
       const estadoActual = negocio.estadoSuscripcion;
 
       await db.suscripcion.update({
