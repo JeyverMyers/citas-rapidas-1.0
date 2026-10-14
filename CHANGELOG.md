@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## [Cierre] — 2026-10-14 — Verificaciones y handoff de la sesión autónoma
+
+### Cambios (solo documentación; ningún archivo de código tocado)
+- DEUDAS: numeración verificada (D-01 a D-119, sin duplicados ni huecos); **D-117** ("SaaS
+  multi-tenant" en el manifest y en el pie de cada página de negocio), **D-118** (pruebas con base sin
+  guardia contra producción) y **D-119** (timeout de 5 s en la transacción del pago de Wompi); §6.8
+  ampliada con los cortes del pooler (10054 vs P1001) y un protocolo.
+- `docs/SCRIPTS-AUDIT.md` (nuevo): inventario y riesgos de los 15 scripts.
+- Referencias entre documentos: 0 rotas.
+- `docs/HANDOFF.md` reemplazado y `docs/NEXT-SESSION.md` (nuevo) para la próxima sesión.
+
+### Verificación
+- Corrida completa: 13/13 pruebas, 207 casos distintos. `test-wompi-suscripcion` falló la primera
+  vez por un timeout de transacción (5673 ms; D-119) y pasó 25/25 al reintentar.
+- Base al cierre: 2 negocios, 3 usuarios, 3 citas, 0 datos `test-*` o `demo-*`.
+
+### Diffs propuestos sin aplicar (límite duro o decisión del usuario)
+- D-117 (manifest y pie), D-119 (timeout), D-88 (segundo cobro): `docs/HANDOFF.md` §4.1.
+
+### Nota
+- El mensaje del commit `9f83d73` dice "223 casos": el total correcto es 207 (215 contando
+  `test-fechas` dos veces). Corregido en el HANDOFF.
+
 ## [Fase 16] — 2026-10-14 — Assets de producción (cierre de la sesión autónoma, Fases 13-16)
 
 ### Cambios
