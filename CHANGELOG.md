@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [Fase 7] — 2026-10-14 — Plan de deploy (documento, sin ejecutar)
+
+### Cambios
+- `docs/DEPLOY-PLAN.md` (nuevo): checklist previo (código, legal, credenciales, datos), decisiones
+  con opciones y recomendación (hosting: Vercel en `iad1`; dominio `.co`; Supabase Pro y proyecto
+  de producción separado del de desarrollo; backups), orden de ejecución en 14 pasos con tiempos,
+  verificación posterior, SQL de limpieza de Zebulum (no ejecutado) y rollback por paso.
+
+### Deudas
+- Nueva: D-101 (optimizador de imágenes abierto a cualquier dominio), vista al preparar el plan.
+
 ## [Fase 6] — 2026-10-14 — Investigación: reusar una referencia de Wompi
 
 ### Resultado
