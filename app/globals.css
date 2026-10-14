@@ -80,6 +80,14 @@
     font-family: var(--font-oswald), Oswald, sans-serif;
     letter-spacing: 0.02em;
   }
+
+  /* D-86: anillo de foco de DESIGN.md §7, solo con teclado. --tenant vale --brand salvo en
+     las páginas de un negocio, donde toma su color. Los componentes con su propio
+     focus-visible:ring (botones, inputs de shadcn) lo siguen usando. */
+  :focus-visible {
+    outline: 2px solid hsl(var(--tenant));
+    outline-offset: 2px;
+  }
 }
 
 .rbc-calendar {
