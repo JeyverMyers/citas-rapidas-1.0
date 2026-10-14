@@ -2,7 +2,7 @@ import { PagarSuscripcionButton } from "@/components/dashboard/suscripcion/pagar
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { getDashboardContext } from "@/lib/dashboard";
 import { prisma } from "@/lib/prisma";
-import { getAccesoSuscripcion, type EstadoAcceso } from "@/lib/suscripciones";
+import { calcularPeriodoRenovacion, getAccesoSuscripcion, type EstadoAcceso } from "@/lib/suscripciones";
 import { formatCOP } from "@/lib/utils";
 
 const FECHA_BOGOTA = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "America/Bogota" });
@@ -78,6 +78,11 @@ export default async function SuscripcionPage() {
                 <p className="font-display text-3xl text-gold">{formatCOP(Number(plan.precio))}</p>
                 <p className="text-sm text-white/60">Cada {plan.duracionDias} días · Acceso completo</p>
               </div>
+              {/* D-85: la misma regla que aplica el pago (calcularPeriodoRenovacion). */}
+              <p className="text-sm text-foreground">
+                Si pagas hoy, tu suscripción vence el{" "}
+                {FECHA_BOGOTA.format(calcularPeriodoRenovacion(negocio.fechaVencimiento, plan.duracionDias).fin)}.
+              </p>
               <PagarSuscripcionButton planId={plan.id} label={alDia ? "Renovar por adelantado" : "Pagar suscripción"} />
               <p className="text-xs text-subtle-foreground">
                 El pago se hace en Wompi. Si renuevas antes de vencer, los días se suman a tu fecha actual.
