@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [D-117] — 2026-10-14 — Sin "SaaS multi-tenant" en textos que ve la gente
+
+### Cambios (con OK del usuario; el manifest es límite duro)
+- `app/manifest.ts`: `description` igual a la de `app/layout.tsx` ("Reserva tu turno en barberías,
+  estudios de uñas, spas y más, o recibe reservas en tu negocio."). Nombre, íconos, `start_url` y
+  `display` sin cambios.
+- `app/(public)/c/[slug]/page.tsx`: el pie queda "Powered by Citas Rápidas".
+
+### Verificación
+- `test-metadatos.mts` 17/17 (los 2 casos nuevos fallaban antes) · `test-assets` 12/12 · `tsc` 0
+  errores · pie verificado en `/c/Zebulum-Barber`.
+
 ## [Cierre] — 2026-10-14 — Verificaciones y handoff de la sesión autónoma
 
 ### Cambios (solo documentación; ningún archivo de código tocado)

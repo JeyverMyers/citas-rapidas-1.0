@@ -30,8 +30,8 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 - **Base de datos (verificado al cierre):** 4 migraciones aplicadas, RLS sin policies en todas las
   tablas. 2 negocios (`Zebulum-Barber`, real con pruebas de Wompi en sandbox; `12345-1`, de prueba),
   3 usuarios, 3 citas, 1 solicitud de contacto de prueba. **0 datos `test-*` ni `demo-*` sueltos.**
-- **Deudas:** 119 registros · 61 abiertas · 48 resueltas · **1 crítica (D-114, mitigación activa) ·
-  5 altas** (D-15, D-47, D-56, D-59, D-100) · 17 medias · 38 bajas.
+- **Deudas:** 119 registros · 60 abiertas · 49 resueltas · **1 crítica (D-114, mitigación activa) ·
+  5 altas** (D-15, D-47, D-56, D-59, D-100) · 17 medias · 37 bajas.
 - **Wompi:** ✅ de punta a punta en sandbox (resultado + webhook). Pendiente la prueba de reuso de
   `reference` (D-88).
 - **Landing y páginas públicas:** ✅ Lighthouse 100/100/100 (accesibilidad, buenas prácticas, SEO)
@@ -76,7 +76,7 @@ corren sin pedir OK porque no tocan datos reales. Inventario y riesgos: `docs/SC
 | `npx tsx --tsconfig tsconfig.json scripts/test-antispam.mts` | 9 casos: señuelo y tiempo mínimo de las reservas (D-111) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-whatsapp-plataforma.mts` | 7 casos: enlace de WhatsApp de la plataforma | No |
 | `npx tsx scripts/test-404.mts` | 10 casos: la 404 no manda a ningún negocio (D-109) | Sí |
-| `npx tsx scripts/test-metadatos.mts` | 15 casos: título, descripción y canonical; login con `noindex` | Sí |
+| `npx tsx scripts/test-metadatos.mts` | 17 casos: título, descripción y canonical; login con `noindex`; sin jerga en manifest y pie (D-117) | Sí |
 | `npx tsx scripts/test-optimizador.mts` | 8 casos: optimizador de imágenes acotado (D-101); necesita internet | Sí |
 | `npx tsx scripts/test-assets.mts` | 12 casos: favicon, ícono de Apple, imágenes para compartir, `twitter:card` | Sí |
 
@@ -89,7 +89,7 @@ corren sin pedir OK porque no tocan datos reales. Inventario y riesgos: `docs/SC
 | 3 | test-whatsapp-plataforma | 7/7 | ✅ |
 | 4 | test-seo | 15/15 | ✅ |
 | 5 | test-404 | 10/10 | ✅ |
-| 6 | test-metadatos | 15/15 | ✅ |
+| 6 | test-metadatos | 15/15 (hoy 17, con D-117) | ✅ |
 | 7 | test-optimizador | 8/8 | ✅ |
 | 8 | test-assets | 12/12 | ✅ |
 | 9 | test-wompi-signature | 20/20 | ✅ |
@@ -155,20 +155,7 @@ sesión.
 
 ### 4.1 Diffs propuestos sin aplicar (requieren OK)
 
-**D-117 — Manifest (`app/manifest.ts`, límite duro de la PWA), 1 línea:**
-```diff
--    description: "SaaS multi-tenant white-label de reservas para negocios.",
-+    description: "Reserva tu turno en barberías, estudios de uñas, spas y más, o recibe reservas en tu negocio.",
-```
-Misma descripción que `app/layout.tsx`. No cambia `name`, íconos, `start_url`, `display` ni colores.
-
-**D-117 — Pie de la página de cada negocio (`app/(public)/c/[slug]/page.tsx`, línea 200), 1 línea:**
-```diff
--          <span style={{ color }}>Citas Rápidas</span> · SaaS multi-tenant
-+          <span style={{ color }}>Citas Rápidas</span>
-```
-Queda "Powered by Citas Rápidas" (alternativa: "Reservas con Citas Rápidas"). No es límite duro, pero
-es texto que ven los clientes: decisión del usuario.
+**D-117:** aplicada el 2026-10-14 (manifest y pie de la página de negocio).
 
 **D-119 — Timeout de la transacción del pago (`lib/suscripciones.ts`, línea 198, límite duro):**
 ```diff
@@ -194,9 +181,8 @@ también (si `suscripcion.wompiTransactionId !== tx.id`); opción 2: guardar el 
 5. **Fecha de la migración a Next 15** (D-114), antes del deploy real.
 6. **Si se borran** el negocio de prueba `12345-1` y la solicitud de contacto de prueba.
 7. **Formulario de contacto** mientras no esté D-47: agregar consentimiento o deshabilitarlo.
-8. **D-117:** aplicar los dos diffs de la sección 4.1.
-9. **D-88:** negocio de prueba u Zebulum para la prueba en sandbox.
-10. **`scripts/migrate-mariadb-to-supabase.mjs`:** archivarlo o borrarlo (ya cumplió; imprime
+8. **D-88:** negocio de prueba u Zebulum para la prueba en sandbox.
+9. **`scripts/migrate-mariadb-to-supabase.mjs`:** archivarlo o borrarlo (ya cumplió; imprime
     contraseñas, ver `docs/SCRIPTS-AUDIT.md`).
 
 ---

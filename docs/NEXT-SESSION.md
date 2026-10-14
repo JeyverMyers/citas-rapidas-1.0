@@ -23,12 +23,12 @@ Confirmame que leíste y esperá mi "arrancá".
 ## Contexto
 
 - Fase pre-deploy. Wompi funciona de punta a punta en sandbox.
-- Deudas: 119 registros · 61 abiertas · 1 crítica (**D-114**: Next 14.2.35 sin parches de
+- Deudas: 119 registros · 60 abiertas · 1 crítica (**D-114**: Next 14.2.35 sin parches de
   seguridad, mitigación activa) · 5 altas (D-15, D-47, D-56, D-59, D-100).
 - Pruebas: 13/13 en verde en la última corrida (`docs/HANDOFF.md` §2).
 - Pendientes: decisiones de negocio (hosting, dominio, Supabase Pro, Zebulum, fecha de Next 15),
   2 sesiones conjuntas (sandbox de Wompi, abogado) y sesiones técnicas (Next 15, storage, pre-deploy).
-- Diffs propuestos sin aplicar (requieren mi OK): `docs/HANDOFF.md` §4.1 (D-117, D-119, D-88).
+- Diffs propuestos sin aplicar (requieren mi OK): `docs/HANDOFF.md` §4.1 (D-119, D-88).
 
 ## Decisión de la sesión
 

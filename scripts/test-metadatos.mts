@@ -38,6 +38,12 @@ const reservar = await leer(`/c/${slug}/reservar`);
 check("Reservar: canonical propio", true, reservar.canonical.endsWith(`/c/${slug}/reservar`));
 check("Login: noindex", true, (await leer("/login")).noindex);
 
+// D-117: sin jerga técnica en textos que ve la gente (manifest de la PWA y pie de cada negocio).
+const manifest = (await (await fetch(`${BASE}/manifest.webmanifest`)).json()) as { description?: string };
+check("Manifest: descripción sin jerga técnica", false, /multi-tenant|white-label|SaaS/i.test(manifest.description ?? ""));
+const htmlNegocio = await (await fetch(`${BASE}/c/${slug}`)).text();
+check("Negocio: pie sin \"SaaS multi-tenant\"", false, /SaaS multi-tenant/i.test(htmlNegocio));
+
 const fallos = casos.filter((c) => JSON.stringify(c.esperado) !== JSON.stringify(c.obtenido));
 console.table(casos.map((c) => ({ ...c, ok: !fallos.includes(c) })));
 if (fallos.length > 0) {

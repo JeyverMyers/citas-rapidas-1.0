@@ -4,7 +4,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "Citas Rápidas — Reservas para negocios",
     short_name: "Citas Rápidas",
-    description: "SaaS multi-tenant white-label de reservas para negocios.",
+    description: "Reserva tu turno en barberías, estudios de uñas, spas y más, o recibe reservas en tu negocio.",
     start_url: "/",
     display: "standalone",
     orientation: "portrait",
