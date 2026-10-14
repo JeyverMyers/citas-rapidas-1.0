@@ -179,7 +179,7 @@ try {
   const DIA_MS = 24 * 60 * 60 * 1000;
   const vencerHace = (dias: number) =>
     prisma.negocio.update({ where: { id: A.negocioId }, data: { fechaVencimiento: new Date(Date.now() - dias * DIA_MS) } });
-  const reservaPublica = { negocioId: A.negocioId, servicioId: A.servicioId, profesionalId: A.profesionalId, fecha: FECHA, horaInicio: "15:00", nombre: "Visitante", telefono: "3000000000" };
+  const reservaPublica = { negocioId: A.negocioId, servicioId: A.servicioId, profesionalId: A.profesionalId, fecha: FECHA, horaInicio: "15:00", nombre: "Visitante", telefono: "3000000000", iniciadoEn: Date.now() - 5000 };
 
   await vencerHace(2); // dentro de los 5 días de gracia
   await check("Vencida día 3 (gracia): API del panel funciona", 200, "GET", `/api/servicios?negocioId=${A.negocioId}`);

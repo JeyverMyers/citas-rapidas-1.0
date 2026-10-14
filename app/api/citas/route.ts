@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
+import { motivoSpam } from "@/lib/antispam";
 import { getBusyIntervals, getHorarioEfectivo, pickAnyProfesional } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
@@ -65,6 +66,12 @@ export async function POST(req: NextRequest) {
     const parsed = crearCitaSchema.safeParse(json);
     if (!parsed.success) {
       return NextResponse.json({ error: parsed.error.flatten() }, { status: 400 });
+    }
+
+    // D-111: señuelo + tiempo mínimo, después del límite por IP (que también cuenta a los bots).
+    // Respuesta genérica: no le dice al bot qué lo delató.
+    if (motivoSpam(parsed.data)) {
+      return NextResponse.json({ error: "No se pudo registrar la reserva. Intenta de nuevo." }, { status: 400 });
     }
 
     const data = parsed.data;

@@ -24,11 +24,14 @@ export function BookingWizard({
   tipoNegocio,
   servicios,
   profesionales,
+  cargadoEn,
 }: {
   negocio: { id: string; slug: string; nombre: string; colorPrimario: string; whatsapp: string | null };
   tipoNegocio: TipoNegocio;
   servicios: Servicio[];
   profesionales: Profesional[];
+  /** D-111: instante (ms) en que el servidor sirvió la página; el anti-spam mide desde ahí. */
+  cargadoEn: number;
 }) {
   const color = negocio.colorPrimario || "#C5A880";
   const L = getLabels(tipoNegocio);
@@ -41,6 +44,7 @@ export function BookingWizard({
   const [hora, setHora] = useState("");
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
+  const [website, setWebsite] = useState("");
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -86,6 +90,8 @@ export function BookingWizard({
         horaInicio: hora,
         nombre,
         telefono,
+        website,
+        iniciadoEn: cargadoEn,
         metodoPago: mode === "wompi" ? "wompi" : "efectivo",
       }),
     });
@@ -448,6 +454,19 @@ export function BookingWizard({
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
                   required
+                />
+              </div>
+              {/* D-111: señuelo para bots. Fuera de pantalla (no display:none) y fuera del orden de tabulación. */}
+              <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "-9999px", width: 1, height: 1, overflow: "hidden" }}>
+                <label htmlFor="website-cliente">Sitio web</label>
+                <input
+                  id="website-cliente"
+                  type="text"
+                  name="website"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
                 />
               </div>
             </div>

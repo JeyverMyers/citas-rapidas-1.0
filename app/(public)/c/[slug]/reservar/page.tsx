@@ -47,6 +47,7 @@ export default async function ReservarPage({ params }: { params: { slug: string 
         nombre: b.nombre,
         fotoUrl: b.fotoUrl,
       }))}
+      cargadoEn={Date.now()}
     />
   );
 }

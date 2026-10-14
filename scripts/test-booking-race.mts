@@ -55,6 +55,7 @@ try {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        iniciadoEn: Date.now() - 5000, // D-111: tiempo mínimo del anti-spam
         negocioId: negocio.id,
         servicioId: servicio.id,
         profesionalId: profesional.id,
@@ -83,6 +84,7 @@ try {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      iniciadoEn: Date.now() - 5000, // D-111: tiempo mínimo del anti-spam
       negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
       fecha: FECHA, horaInicio: "14:00", nombre: "Cliente respuesta", telefono: `30001${suffix}`,
     }),
@@ -94,6 +96,7 @@ try {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
+      iniciadoEn: Date.now() - 5000, // D-111: tiempo mínimo del anti-spam
       negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
       fecha: FECHA, horaInicio: "15:00", nombre: "Nombre cambiado", telefono: `30001${suffix}`,
     }),
@@ -104,6 +107,20 @@ try {
     select: { nombre: true },
   });
   record("Teléfono existente: nombre sin cambios", "Cliente respuesta", clienteRepetido?.nombre ?? "null");
+
+  // D-111: anti-spam. Señuelo lleno, envío en menos de 2 s o sin marca de tiempo → 400, sin crear cita.
+  const intento = (extra: Record<string, unknown>) =>
+    fetch(`${BASE_URL}/api/citas`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
+        fecha: FECHA, horaInicio: "16:00", nombre: "Bot", telefono: `30002${suffix}`, ...extra,
+      }),
+    }).then((res) => res.status);
+  record("Anti-spam: señuelo lleno → 400", 400, await intento({ website: "https://spam.example", iniciadoEn: Date.now() - 5000 }));
+  record("Anti-spam: enviado en menos de 2 s → 400", 400, await intento({ iniciadoEn: Date.now() - 500 }));
+  record("Anti-spam: sin marca de tiempo → 400", 400, await intento({}));
 
   // 3. Estado final en la DB: ninguna cita activa se pisa con otra.
   const citas = await prisma.cita.findMany({

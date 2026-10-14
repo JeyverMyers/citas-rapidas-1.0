@@ -29,6 +29,9 @@ export const crearCitaSchema = z.object({
   // el navegador: lo registra el servidor cuando hay un pago verificado.
   metodoPago: z.enum(["wompi", "nequi", "efectivo"]).default("efectivo"),
   cualquierProfesional: z.boolean().optional(),
+  // D-111: señuelo y marca de tiempo del anti-spam (lib/antispam.ts). No se guardan.
+  website: z.string().max(200).optional(),
+  iniciadoEn: z.number().int().positive().optional(),
 });
 
 export const profesionalSchema = z.object({
