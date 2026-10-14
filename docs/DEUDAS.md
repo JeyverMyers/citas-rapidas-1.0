@@ -1047,6 +1047,29 @@ con todos los requests en 200: se trata como ruido de log (causa inferida, no
 confirmada). **Si aparece junto a un 500, investigar.** `connection_limit=1` se 
 configura en el deploy serverless (Fase 8).
 
+**Observaciones acumuladas (actualizado 2026-10-14):**
+- 2026-10-13: `code: 10054, kind: ConnectionReset` en el log, con todos los requests en 200 (ruido).
+- 2026-10-14: "Can't reach database server at …pooler.supabase.com:6543" (P1001) dos veces: una
+  durante una corrida de pruebas y otra durante la Fase 16, que hizo fallar requests del dev
+  (500 en `/` y `/c/[slug]`) y el `npm run build` (prerender de la landing, que lee la base al
+  compilar: D-115). Se recuperó solo en pocos minutos; después, puertos 6543 y 5432 abiertos y
+  `SELECT 1` correcto. **No se verificó** el estado de los puertos durante el corte.
+- Total reportado por el usuario: 3 episodios en 2 días.
+
+**Son dos síntomas distintos:** 10054 (conexión cerrada por inactividad, ruido) y P1001 (no se
+puede abrir conexión, rompe requests). El segundo es el que importa.
+
+**Protocolo recomendado:**
+1. Durante `npm run build` o una prueba: verificar con un `SELECT 1` (MCP de Supabase o
+   `npx prisma db execute`) y reintentar **una** vez.
+2. Si el reintento también falla → PARAR e investigar (estado de Supabase, red, límite de conexiones).
+3. Durante `npm run dev`: es ruido mientras se recupere solo; seguir trabajando.
+4. En producción: investigar de inmediato (alertas, logs del hosting y de Supabase).
+
+**Causa:** no confirmada (pooler que cierra conexiones, cortes de red o del servicio).
+Mitigaciones para el deploy: `connection_limit=1` en serverless (Fase 8); evaluar que la landing
+no dependa de la base al compilar (D-115) para que un corte no rompa el build.
+
 ### 6.9. `method="post"` en formularios con datos sensibles
 
 Si un `<form>` sin `method` se envía antes de que React hidrate, el navegador 
