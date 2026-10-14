@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [D-101] — 2026-10-14 — Optimizador de imágenes acotado (cierre de sesión pre-deploy)
+
+### Cambios
+- `next.config.mjs`: `images.remotePatterns` pasa de `**` (https y http) a tres orígenes exactos,
+  solo https y con ruta acotada: `ui-avatars.com/api/**`, `i.pravatar.cc/**` y
+  `tse2.mm.bing.net/th/id/**` (el logo de Zebulum; no `/th?u=`, que haría de proxy). Inventario:
+  código + `Negocio.logoUrl` y `Profesional.fotoUrl` (solo lectura).
+- Sin `*.supabase.co`: incluye proyectos ajenos. Con D-15 se agrega el host exacto del storage.
+- D-114: queda neutralizada la RCE del optimizador para orígenes remotos.
+
+### Verificación
+- `scripts/test-optimizador.mts` (nuevo, 8 casos): con la config anterior fallaban 5 (el
+  optimizador descargaba de cualquier host y por http); con la nueva, 8/8 en dev y sobre el build.
+- `tsc` 0 errores · `npm run build` OK (`.next` limpio) · Lighthouse `/` y `/negocios` (móvil,
+  build de producción) 100/100/100 · logo de Zebulum y foto local cargan en `/c/Zebulum-Barber`
+  y en `/negocios`.
+
 ## [Fase 13] — 2026-10-14 — SEO / Performance (CONSTITUTION §10)
 
 ### Cambios

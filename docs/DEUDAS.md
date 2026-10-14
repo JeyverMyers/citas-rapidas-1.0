@@ -48,10 +48,10 @@
 |---|---|---|
 | 🔴 Crítica | 1 | **D-114** |
 | 🟠 Alta | 5 | D-15, D-47, **D-56**, **D-59**, **D-100** |
-| 🟡 Media | 19 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-91**, **D-92**, **D-101**, **D-108**, **D-110** |
+| 🟡 Media | 18 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-71**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-91**, **D-92**, **D-108**, **D-110** |
 | 🟢 Baja | 34 | 34 deudas (ver tabla; nuevas: D-74, D-79, D-81, D-84, D-93, D-95, D-96, D-97, D-98, D-99, D-102, D-103, D-105, D-107, D-111, D-112, D-113, D-115) |
 
-**Total:** 115 registros · 59 abiertas · 46 resueltas ·
+**Total:** 115 registros · 58 abiertas · 47 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -165,7 +165,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-97 | **Con la suscripción sin acceso, el menú lateral muestra todas las secciones.** En `solo_pago` el `Sidebar` sigue listando Dashboard, Agenda, Clientes, etc., pero cada una redirige a `/configuracion/suscripcion` (guard de `getDashboardContext()`). El dueño ve opciones que no puede usar. **Fix decidido por el usuario:** si `acceso === "solo_pago"`, dejar habilitado solo Configuración → Suscripción y el resto deshabilitado con un tooltip que explique el motivo. Visto en `docs/screenshots/D-85/sinacceso-*.png` | 🟢 Baja | Abierta | 2026-10-14 (capturas de D-85) |
 | D-98 | **En días de gracia, la pantalla de suscripción repite el aviso.** El banner del layout ("Tu suscripción venció. Te quedan N días… Renovar ahora") y la tarjeta de estado dicen lo mismo en `/configuracion/suscripcion`, y el enlace del banner lleva a la misma página. **Fix decidido por el usuario:** suprimir el banner del layout cuando la ruta sea `/configuracion/suscripcion` (un condicional en `app/(dashboard)/layout.tsx`). Visto en `docs/screenshots/D-85/gracia-393-viewport.png` | 🟢 Baja | Abierta | 2026-10-14 (capturas de D-85) |
 | D-100 | **`NEXTAUTH_URL` apunta al túnel de ngrok.** En el `.env` de desarrollo, `NEXTAUTH_URL` (y `NEXT_PUBLIC_APP_URL`) tienen la URL del túnel para probar Wompi; los callbacks de NextAuth dependen de ella: el 2026-10-14, al iniciar sesión en `localhost`, NextAuth redirigió al túnel. Si el túnel cambia o se apaga, el login deja de volver bien. Actualizar al dominio real antes del deploy (Fase 8) y documentar qué valor usar en desarrollo sin Wompi. Relacionada con D-91 y D-92 | 🟠 Alta | Abierta | 2026-10-14 |
-| D-101 | **El optimizador de imágenes acepta cualquier dominio.** `next.config.mjs` tiene `images.remotePatterns` con `hostname: "**"` para `https` y `http`: cualquiera puede pedir `/_next/image?url=<imagen de cualquier sitio>` y la app la descarga, la redimensiona y la sirve. Abuso de ancho de banda y de cómputo (y de costo, si el hosting cobra la optimización). Acotar a los dominios reales: el storage que elija D-15 (y los logos actuales, si alguno es externo) y quitar `http`. Antes del deploy | 🟡 Media | Abierta | 2026-10-14 (Fase 7, plan de deploy) |
+| D-101 | **El optimizador de imágenes acepta cualquier dominio.** `next.config.mjs` tiene `images.remotePatterns` con `hostname: "**"` para `https` y `http`: cualquiera puede pedir `/_next/image?url=<imagen de cualquier sitio>` y la app la descarga, la redimensiona y la sirve. Abuso de ancho de banda y de cómputo (y de costo, si el hosting cobra la optimización). Acotar a los dominios reales: el storage que elija D-15 (y los logos actuales, si alguno es externo) y quitar `http`. Antes del deploy **Resuelta (2026-10-14):** `remotePatterns` solo con `https`, host exacto y ruta acotada: `ui-avatars.com/api/**`, `i.pravatar.cc/**`, `tse2.mm.bing.net/th/id/**` (no `/th?u=`, que haría de proxy). Sin `*.supabase.co`, que incluye proyectos ajenos: al implementar D-15 se agrega el host exacto del proyecto de producción con `/storage/v1/object/public/**`. Prueba `scripts/test-optimizador.mts` (8 casos; 5 fallaban con la config anterior). Neutraliza la RCE del optimizador de D-114 para orígenes remotos | 🟡 Media | ✅ Resuelta | 2026-10-14 (Fase 7, plan de deploy) · cierre sesión pre-deploy |
 | D-102 | **Salto inicial de `TurnoReverso` en pantallas altas.** Cuando la agenda ya está en pantalla al cargar (ventanas de más de ~970 px de alto útil), se pinta derecha, salta a −18° al hidratarse y gira hasta 0°. Dura lo que tarda en cargar el JavaScript: medido en el servidor de desarrollo, ~480 ms derecha antes del salto; sin medir en producción (debería ser menos). Evitarlo requiere que el servidor ya la mande inclinada, lo que la dejaría torcida sin JavaScript. **Aceptado como trade-off** por el usuario (2026-10-14) | 🟢 Baja | Abierta | 2026-10-14 (D-86) |
 | D-103 | **Los avatares de respaldo dependen de `ui-avatars.com` y le envían el nombre del profesional.** Si un profesional no tiene foto, `app/(public)/c/[slug]/page.tsx` y `components/booking/booking-wizard.tsx` piden `https://ui-avatars.com/api/?name=<nombre>…`: el nombre sale a un tercero (dato personal, ver D-47), la imagen depende de un servicio externo y pasa por el optimizador de Next (obliga a permitir ese dominio en D-101). Propuesta: un componente local con las iniciales y el color del negocio, sin red | 🟢 Baja | Abierta | 2026-10-14 (Fase 9) |
 | D-104 | **No se puede guardar la configuración de un negocio con algún campo vacío.** `components/dashboard/config-form.tsx` manda los campos vacíos como `null` (`logoUrl`, `whatsapp`, `instagram`, `direccion`), pero `configNegocioSchema` (`lib/validations.ts`) solo acepta texto o ausente: responde 400. Ningún negocio con, por ejemplo, el Instagram vacío puede guardar cambios desde el panel. Comprobado el 2026-10-14 con un caso en `scripts/test-tenant-isolation.mts`. Fix: aceptar `null` en esos campos (`.nullish()`) y guardarlo como vacío. **RESUELTA (2026-10-14, Fase 11):** `logoUrl`, `direccion`, `whatsapp` e `instagram` aceptan `null` (se guarda nulo); el caso de la batería falló antes (400) y pasa con el fix (200) | 🟡 Media | ✅ Resuelta | 2026-10-14 |
@@ -219,7 +219,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 - Verificar la compatibilidad de NextAuth 4 durante la migración.
 
 **Impacto de las 2 RCE:**
-- RCE en el optimizador de imágenes: neutralizada por D-101 (cuando se cierre).
+- RCE en el optimizador de imágenes: neutralizada por D-101 (cerrado el 2026-10-14) para orígenes remotos; las imágenes locales solo entran como JPG, PNG o WebP (D-94).
 - RCE en servidor Windows: producción no corre en Windows; en desarrollo se neutraliza apagando ngrok.
 - Los demás avisos (DoS en Server Components y Server Actions, SSRF, envenenamiento de caché) siguen abiertos hasta la migración.
 
@@ -1095,6 +1095,7 @@ Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cub
 
 ## 7. Historial de este documento
 
+- **2026-10-14** — **D-101 resuelta**: dominios del optimizador acotados (mitigación de D-114). Total: 115 registros · 58 abiertas · 47 resueltas.
 - **2026-10-14** — **D-114** con decisión de mitigación (no migrar ahora; migración a Next 15 en sesión dedicada antes del deploy). Totales sin cambios.
 - **2026-10-14** — Añadidas **D-113** (vulnerabilidades npm de build, Baja), **D-114** (Crítica: Next.js 14 sin parches de seguridad) y **D-115** (landing estática: precio fijo hasta el deploy). Total: 115 registros · 59 abiertas · 46 resueltas.
 - **2026-10-14** — **D-110** con fix propuesto (opción A: aclarar el color solo para texto), sin implementar. Total sin cambios: 112 registros · 56 abiertas · 46 resueltas.
