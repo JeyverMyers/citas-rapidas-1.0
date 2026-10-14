@@ -1,8 +1,19 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { NegocioNoDisponible } from "@/components/booking/negocio-no-disponible";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
+
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const negocio = await prisma.negocio.findUnique({ where: { slug: params.slug }, select: { nombre: true } });
+  if (!negocio) return {};
+  return {
+    title: `Reservar en ${negocio.nombre} — Citas Rápidas`,
+    description: `Elige servicio, profesional, día y hora, y reserva tu turno en ${negocio.nombre}.`,
+    alternates: { canonical: `/c/${params.slug}/reservar` },
+  };
+}
 
 export default async function ReservarPage({ params }: { params: { slug: string } }) {
   const negocio = await prisma.negocio.findUnique({

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { MapPin, Instagram, Clock, ChevronRight, Phone } from "lucide-react";
@@ -8,12 +9,19 @@ import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { formatCOP } from "@/lib/utils";
 import Image from "next/image";
 
-export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const negocio = await prisma.negocio.findUnique({ where: { slug: params.slug } });
+export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+  const negocio = await prisma.negocio.findUnique({
+    where: { slug: params.slug },
+    select: { nombre: true, direccion: true, logoUrl: true },
+  });
   if (!negocio) return {};
+  const title = `${negocio.nombre} — Reserva tu cita`;
+  const description = [`Reserva tu cita en ${negocio.nombre}.`, negocio.direccion?.trim()].filter(Boolean).join(" ");
   return {
-    title: `${negocio.nombre} — Reserva tu cita`,
-    description: `Reserva tu cita en ${negocio.nombre}. ${negocio.direccion ?? ""}`,
+    title,
+    description,
+    alternates: { canonical: `/c/${params.slug}` },
+    openGraph: { title, description, type: "website", locale: "es_CO", images: negocio.logoUrl ? [negocio.logoUrl] : undefined },
   };
 }
 

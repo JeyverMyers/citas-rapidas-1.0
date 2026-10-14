@@ -12,7 +12,7 @@ export const metadata: Metadata = {
   // D-86: con metadataBase, los `alternates.canonical` relativos de cada página salen absolutos.
   metadataBase: getSiteUrl(),
   title: "Citas Rápidas — Reservas para negocios",
-  description: "SaaS multi-tenant white-label de reservas para negocios.",
+  description: "Reserva tu turno en barberías, estudios de uñas, spas y más, o recibe reservas en tu negocio.",
   icons: {
     icon: "/icon.svg",
   },
