@@ -95,6 +95,21 @@ export function whatsappLink(phone: string, message: string): string {
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
 
+/** Mensaje precargado para dueños de negocio que llegan desde la landing (pre-venta). */
+export const MENSAJE_WHATSAPP_PROSPECTO = "Hola, vi Citas Rápidas y me interesa saber más sobre el servicio para mi negocio.";
+
+/**
+ * Enlace de WhatsApp de la plataforma (`NEXT_PUBLIC_WHATSAPP_PLATFORM`). Sin número válido devuelve
+ * `null` y la landing no muestra el enlace. D-112: el Centro de Ayuda (D-59) lo reutilizará con otro mensaje.
+ */
+export function enlaceWhatsappPlataforma(
+  numero: string | undefined = process.env.NEXT_PUBLIC_WHATSAPP_PLATFORM,
+  mensaje: string = MENSAJE_WHATSAPP_PROSPECTO,
+): string | null {
+  if (!numero || numero.replace(/\D/g, "") === "") return null;
+  return whatsappLink(numero, mensaje);
+}
+
 // Fase 3.4c (D-02): el backend puede devolver error string o el objeto de Zod
 // ({formErrors, fieldErrors}); React crashea si se renderiza el objeto crudo.
 export function extractErrorMessage(data: unknown, fallback: string): string {

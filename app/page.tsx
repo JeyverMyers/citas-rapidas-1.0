@@ -1,11 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { MessageCircle } from "lucide-react";
 import { ContactoForm } from "@/components/landing/contacto-form";
 import { TurnoReverso } from "@/components/landing/turno-reverso";
 import { getLabels, TIPO_NEGOCIO_OPCIONES } from "@/lib/nicho";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl, jsonLdLanding, serializarJsonLd } from "@/lib/seo";
-import { formatCOP } from "@/lib/utils";
+import { enlaceWhatsappPlataforma, formatCOP } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Citas Rápidas — Reserva tu turno o recibe reservas en tu negocio",
@@ -55,6 +56,8 @@ function Corte() {
 export default async function HomePage() {
   const plan = await prisma.planSuscripcion.findFirst({ where: { activo: true }, orderBy: { precio: "asc" } });
   const precio = plan ? formatCOP(Number(plan.precio)) : null;
+  // Sin NEXT_PUBLIC_WHATSAPP_PLATFORM no se muestra el enlace (mejor nada que un WhatsApp roto).
+  const whatsapp = enlaceWhatsappPlataforma();
   const jsonLd = jsonLdLanding(getSiteUrl(), plan ? { precio: Number(plan.precio), duracionDias: plan.duracionDias } : null);
 
   return (
@@ -223,6 +226,23 @@ export default async function HomePage() {
             Déjanos tus datos y te escribimos por WhatsApp. Nosotros creamos tu negocio en la plataforma y te
             entregamos el acceso.
           </p>
+          {/* Contacto comercial secundario: un enlace, no un botón flotante que compita con el formulario. */}
+          {whatsapp && (
+            <div className="mt-10 border-t border-dashed border-border-strong pt-6">
+              <p className="text-muted-foreground">¿Prefieres hablar?</p>
+              <a
+                href={whatsapp}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Escríbenos por WhatsApp (abre en una pestaña nueva)"
+                className={`${boton} mt-3 gap-2 border border-border-strong text-foreground hover:border-brand hover:text-brand`}
+              >
+                <MessageCircle aria-hidden="true" className="h-5 w-5" />
+                Escríbenos por WhatsApp <span aria-hidden="true">→</span>
+              </a>
+              <p className="mt-3 text-sm text-muted-foreground">Lun-Vie · 9 a. m. a 6 p. m. (Bogotá)</p>
+            </div>
+          )}
         </div>
         <ContactoForm tipos={TIPO_NEGOCIO_OPCIONES.map((tipo) => ({ valor: tipo, etiqueta: getLabels(tipo).negocioSingular }))} />
       </section>
