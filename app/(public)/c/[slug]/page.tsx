@@ -147,7 +147,7 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
               />
               <div className="pl-1">
                 <p className="font-display text-xl">{s.nombre}</p>
-                <p className="mt-0.5 text-sm text-white/40">{s.duracion} min</p>
+                <p className="mt-0.5 text-sm text-subtle-foreground">{s.duracion} min</p>
               </div>
               <div className="text-right">
                 <p className="font-display text-xl" style={{ color }}>
@@ -184,7 +184,7 @@ export default async function NegocioLanding({ params }: { params: { slug: strin
       )}
 
       {/* ── FOOTER ──────────────────────────────────────────────── */}
-      <footer className="border-t border-white/8 py-8 text-center text-xs text-white/30">
+      <footer className="border-t border-white/8 py-8 text-center text-xs text-subtle-foreground">
         <p>
           Powered by{" "}
           <span style={{ color }}>Citas Rápidas</span> · SaaS multi-tenant

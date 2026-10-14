@@ -222,7 +222,7 @@ export function BookingWizard({
                         )}
                       </div>
                     </div>
-                    <p className="mt-1 text-sm text-white/40">{s.duracion} min</p>
+                    <p className="mt-1 text-sm text-subtle-foreground">{s.duracion} min</p>
                   </button>
                 );
               })}
@@ -259,7 +259,7 @@ export function BookingWizard({
                     <p className="font-medium">
                       Cualquier {L.profesionalSingular.toLowerCase()} disponible
                     </p>
-                    <p className="text-sm text-white/40">Se asigna automáticamente</p>
+                    <p className="text-sm text-subtle-foreground">Se asigna automáticamente</p>
                   </div>
                 </div>
                 {profesionalId === ANY && (
@@ -363,7 +363,7 @@ export function BookingWizard({
                 </div>
               )}
               {!loading && slots.length === 0 && (
-                <p className="py-8 text-center text-white/40">
+                <p className="py-8 text-center text-subtle-foreground">
                   Sin horarios disponibles para este día
                 </p>
               )}

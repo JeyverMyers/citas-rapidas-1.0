@@ -78,7 +78,7 @@ export default async function SuscripcionPage() {
                 <p className="text-sm text-white/60">Cada {plan.duracionDias} días · Acceso completo</p>
               </div>
               <PagarSuscripcionButton planId={plan.id} label={alDia ? "Renovar por adelantado" : "Pagar suscripción"} />
-              <p className="text-xs text-white/40">
+              <p className="text-xs text-subtle-foreground">
                 El pago se hace en Wompi. Si renuevas antes de vencer, los días se suman a tu fecha actual.
               </p>
             </CardContent>

@@ -28,7 +28,40 @@
     --sidebar-foreground: 36 28% 92%;
     --sidebar-border: 0 0% 16%;
     --sidebar-accent: 0 0% 12%;
-    --brand: #c5a880;
+
+    /* Tokens de diseño (docs/DESIGN.md). Convención: cada variable guarda SOLO los canales
+       HSL de un color opaco; la transparencia la pone quien consume (p. ej. bg-warning/10). */
+    --surface-1: 0 0% 8%; /* #141414 */
+    --surface-2: 0 0% 9%; /* #161616 */
+    --surface-3: 0 0% 11%; /* #1C1C1C */
+    --border-strong: 0 0% 26%;
+    --subtle-foreground: 0 0% 52%; /* 4,6:1 sobre surface-3, el peor caso */
+    --brand: 36 37% 64%; /* #C5A880 */
+    --brand-foreground: 0 0% 6%;
+    /* Color del negocio: lo sobrescribe app/(public)/c/[slug]/layout.tsx (D-58). */
+    --tenant: var(--brand);
+    --tenant-foreground: var(--brand-foreground);
+    --success: 142 71% 45%;
+    --success-foreground: 142 77% 73%;
+    --warning: 38 92% 50%;
+    --warning-foreground: 48 97% 77%;
+    --danger: 0 84% 60%;
+    --danger-foreground: 0 91% 71%;
+    --info: 217 91% 60%;
+    --info-foreground: 212 96% 78%;
+    --duration-fast: 120ms;
+    --duration-base: 200ms;
+    --duration-slow: 320ms;
+    --ease-enter: cubic-bezier(0.16, 1, 0.3, 1);
+    --ease-state: cubic-bezier(0.65, 0, 0.35, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --duration-fast: 0ms;
+      --duration-base: 0ms;
+      --duration-slow: 0ms;
+    }
   }
 
   * {

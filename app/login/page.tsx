@@ -48,7 +48,7 @@ export default function LoginPage() {
           </div>
           <p className="text-xs uppercase tracking-[0.35em] text-[#C5A880]">Citas Rápidas</p>
           <h1 className="mt-1 font-display text-4xl uppercase">Iniciar sesión</h1>
-          <p className="mt-2 text-sm text-white/40">Administra tu negocio desde aquí</p>
+          <p className="mt-2 text-sm text-subtle-foreground">Administra tu negocio desde aquí</p>
         </div>
 
         {/* Card */}

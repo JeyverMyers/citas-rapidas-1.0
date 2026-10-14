@@ -154,7 +154,7 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
             <TableRow key={row.id}>
               <TableCell>
                 {row.nombre}
-                <div className="text-xs text-white/40">/c/{row.slug}</div>
+                <div className="text-xs text-subtle-foreground">/c/{row.slug}</div>
               </TableCell>
               <TableCell>{row.plan}</TableCell>
               <TableCell>
