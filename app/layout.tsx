@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/providers";
 import { PwaRegister } from "@/components/pwa-register";
 import { getSiteUrl } from "@/lib/seo";
@@ -39,6 +40,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
           <PwaRegister />
           {children}
         </Providers>
+        {/* Fase 13: sin cookies. Su script (/_vercel/insights) solo existe en Vercel: fuera de ahí
+            daría 404 en consola, así que se monta solo cuando Vercel define VERCEL=1. */}
+        {process.env.VERCEL === "1" && <Analytics />}
       </body>
     </html>
   );
