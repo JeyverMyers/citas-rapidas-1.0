@@ -1,11 +1,13 @@
 import { PagarSuscripcionButton } from "@/components/dashboard/suscripcion/pagar-button";
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { getDashboardContext } from "@/lib/dashboard";
 import { prisma } from "@/lib/prisma";
 import { calcularPeriodoRenovacion, getAccesoSuscripcion, type EstadoAcceso } from "@/lib/suscripciones";
-import { formatCOP } from "@/lib/utils";
+import { cn, formatCOP } from "@/lib/utils";
 
 const FECHA_BOGOTA = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "America/Bogota" });
+// En la tabla, fecha corta: a 393 px la larga partía en dos líneas y se pegaba al monto.
+const FECHA_CORTA = new Intl.DateTimeFormat("es-CO", { dateStyle: "medium", timeZone: "America/Bogota" });
 const PAGOS_VISIBLES = 5;
 const ESTADO_PAGO_LABEL: Record<string, string> = {
   APPROVED: "Aprobado",
@@ -14,24 +16,42 @@ const ESTADO_PAGO_LABEL: Record<string, string> = {
   VOIDED: "Anulado",
   ERROR: "No se cobró",
 };
+const TITULO_TARJETA = "font-display text-2xl font-semibold leading-none tracking-tight";
 
-function describirEstado(estado: EstadoAcceso, fechaVencimiento: Date | null): { titulo: string; detalle: string } {
-  const fecha = fechaVencimiento ? FECHA_BOGOTA.format(fechaVencimiento) : null;
+type Tono = "success" | "warning" | "danger";
+// D-85: color semántico de DESIGN.md §3.4; el estado siempre lleva además su texto.
+const TONO_ETIQUETA: Record<Tono, string> = {
+  success: "border-success/30 bg-success/10 text-success-foreground",
+  warning: "border-warning/30 bg-warning/10 text-warning-foreground",
+  danger: "border-danger/30 bg-danger/10 text-danger-foreground",
+};
+
+interface DescripcionEstado {
+  etiqueta: string;
+  tono: Tono;
+  /** Frase corta que acompaña a la fecha protagonista ("Vence el", "Venció el"). */
+  prefijoFecha: string;
+  detalle: string;
+}
+
+function describirEstado(estado: EstadoAcceso): DescripcionEstado {
   if (estado.acceso === "total") {
-    return { titulo: "Activa", detalle: fecha ? `Vence el ${fecha}.` : "Sin fecha de vencimiento." };
+    return { etiqueta: "Activa", tono: "success", prefijoFecha: "Vence el", detalle: "Tienes acceso completo al panel." };
   }
   if (estado.acceso === "total_con_aviso") {
     const dias = estado.diasDeGraciaRestantes ?? 0;
     return {
-      titulo: "Vencida",
-      detalle: `Venció el ${fecha}. Te ${dias === 1 ? "queda 1 día" : `quedan ${dias} días`} de gracia con acceso completo.`,
+      etiqueta: "En días de gracia",
+      tono: "warning",
+      prefijoFecha: "Venció el",
+      detalle: `Te ${dias === 1 ? "queda 1 día" : `quedan ${dias} días`} de gracia con acceso completo. Renueva para no perderlo.`,
     };
   }
   return {
-    titulo: "Sin acceso",
-    detalle: fecha
-      ? `Venció el ${fecha}. Paga para recuperar el acceso al panel.`
-      : "Tu suscripción no está activa. Paga para acceder al panel.",
+    etiqueta: "Sin acceso",
+    tono: "danger",
+    prefijoFecha: "Venció el",
+    detalle: "Paga para recuperar el acceso al panel.",
   };
 }
 
@@ -48,36 +68,45 @@ export default async function SuscripcionPage() {
   ]);
 
   const estado = getAccesoSuscripcion(negocio);
-  const { titulo, detalle } = describirEstado(estado, negocio.fechaVencimiento);
+  const { etiqueta, tono, prefijoFecha, detalle } = describirEstado(estado);
   const alDia = estado.acceso === "total";
+  const vence = negocio.fechaVencimiento ? FECHA_BOGOTA.format(negocio.fechaVencimiento) : null;
 
   return (
     <div className="max-w-2xl space-y-6">
       <h1 className="font-display text-4xl">Suscripción</h1>
 
-      <Card className="border-white/10 bg-[#161616]">
-        <CardHeader>
-          <CardTitle>Estado</CardTitle>
+      <Card className="border-border bg-surface-2">
+        <CardHeader className="flex-row items-center justify-between space-y-0">
+          <h2 className={TITULO_TARJETA}>Estado</h2>
+          <span className={cn("rounded-full border px-3 py-1 text-xs font-medium", TONO_ETIQUETA[tono])}>{etiqueta}</span>
         </CardHeader>
-        <CardContent className="space-y-1">
-          <p className={`font-display text-3xl ${alDia ? "text-gold" : "text-red-400"}`}>{titulo}</p>
-          <p className="text-sm text-white/60">{detalle}</p>
+        <CardContent className="space-y-2">
+          {vence ? (
+            <p>
+              <span className="block text-sm text-muted-foreground">{prefijoFecha}</span>
+              <span className="font-display text-3xl leading-tight md:text-4xl">{vence}</span>
+            </p>
+          ) : (
+            <p className="font-display text-2xl">Sin fecha de vencimiento</p>
+          )}
+          <p className="text-sm text-muted-foreground">{detalle}</p>
         </CardContent>
       </Card>
 
       {planes.length === 0 ? (
-        <p className="text-sm text-white/60">No hay planes disponibles en este momento.</p>
+        <p className="text-sm text-muted-foreground">No hay planes disponibles en este momento.</p>
       ) : (
         planes.map((plan) => (
-          <Card key={plan.id} className="border-white/10 bg-[#161616]">
+          <Card key={plan.id} className="border-border bg-surface-2">
             <CardHeader>
-              <CardTitle>{plan.nombre}</CardTitle>
+              <h2 className={TITULO_TARJETA}>{plan.nombre}</h2>
             </CardHeader>
             <CardContent className="space-y-4">
-              <div>
-                <p className="font-display text-3xl text-gold">{formatCOP(Number(plan.precio))}</p>
-                <p className="text-sm text-white/60">Cada {plan.duracionDias} días · Acceso completo</p>
-              </div>
+              <p>
+                <span className="font-display text-2xl tabular-nums">{formatCOP(Number(plan.precio))}</span>
+                <span className="text-sm text-muted-foreground"> · cada {plan.duracionDias} días · acceso completo</span>
+              </p>
               {/* D-85: la misma regla que aplica el pago (calcularPeriodoRenovacion). */}
               <p className="text-sm text-foreground">
                 Si pagas hoy, tu suscripción vence el{" "}
@@ -92,22 +121,39 @@ export default async function SuscripcionPage() {
         ))
       )}
 
-      <Card className="border-white/10 bg-[#161616]">
+      <Card className="border-border bg-surface-2">
         <CardHeader>
-          <CardTitle>Pagos recientes</CardTitle>
+          <h2 className={TITULO_TARJETA}>Pagos recientes</h2>
         </CardHeader>
-        <CardContent className="space-y-2 text-sm">
+        <CardContent className="text-sm">
           {pagos.length === 0 ? (
-            <p className="text-white/60">Todavía no hay pagos registrados.</p>
+            <p className="text-muted-foreground">Todavía no hay pagos registrados.</p>
           ) : (
-            pagos.map((pago) => (
-              <p key={pago.id} className="flex justify-between gap-4">
-                <span>{FECHA_BOGOTA.format(pago.createdAt)}</span>
-                <span>
-                  {formatCOP(Number(pago.monto))} · {ESTADO_PAGO_LABEL[pago.estado ?? ""] ?? pago.estado ?? "—"}
-                </span>
-              </p>
-            ))
+            <table className="w-full">
+              <thead className="text-left text-xs text-muted-foreground">
+                <tr>
+                  <th scope="col" className="pb-2 font-medium">Fecha</th>
+                  <th scope="col" className="pb-2 text-right font-medium">Monto</th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-medium">Estado</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-border">
+                {pagos.map((pago) => (
+                  <tr key={pago.id}>
+                    <td className="whitespace-nowrap py-2 pr-4">{FECHA_CORTA.format(pago.createdAt)}</td>
+                    <td className="whitespace-nowrap py-2 text-right tabular-nums">{formatCOP(Number(pago.monto))}</td>
+                    <td
+                      className={cn(
+                        "py-2 pl-4 text-right",
+                        pago.estado === "APPROVED" ? "text-success-foreground" : "text-muted-foreground",
+                      )}
+                    >
+                      {ESTADO_PAGO_LABEL[pago.estado ?? ""] ?? pago.estado ?? "—"}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           )}
         </CardContent>
       </Card>

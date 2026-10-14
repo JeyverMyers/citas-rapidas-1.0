@@ -1,5 +1,30 @@
 # CHANGELOG
 
+## [D-85] — 2026-10-14 — Pantallas de suscripción rediseñadas (Fase 4 de la sesión autónoma)
+
+### Cambios
+- `ce8d857`: el resultado del pago se anuncia (`role="status"`, `aria-live`), título como `<h2>`,
+  ícono girando en "confirmando" (quieto con `prefers-reduced-motion`), botones "Ir al panel" e
+  "Intentar de nuevo", enlace "Volver" siempre subrayado; pagos con ERROR → "No se cobró".
+- `0c87347`: `calcularPeriodoRenovacion()` extraída de `aplicarTransaccionWompi()` como función
+  pura (`lib/suscripciones.ts`); comportamiento idéntico.
+- `732b43f`: "Si pagas hoy, tu suscripción vence el …", calculado con esa misma función.
+- Tokens y jerarquía: `surface-2`, `border`, `muted-foreground`, `brand`; el estado va en una
+  etiqueta `success`/`warning`/`danger` con texto y la fecha de vencimiento es la protagonista;
+  el precio baja a `text-2xl`; los pagos son una tabla (fecha corta, monto con `tabular-nums`,
+  estado). `docs/screenshots/` en `.gitignore`.
+
+### Verificación
+- `tsc --noEmit`: 0 errores en los 4 commits. `test-wompi-suscripcion.mts` 21/21 y
+  `test-acceso-suscripcion.mts` 16/16, idénticos antes y después del refactor.
+- Capturas a 393 y 1440 px (activa, en gracia, sin acceso; resultado aprobado y rechazado) con un
+  negocio temporal `test-ui-*`, borrado al final (0 filas restantes). Sin desborde horizontal.
+- Contraste medido: todos los textos ≥ 4,5 : 1 (mínimo 4,86 : 1, la nota al pie); etiqueta
+  "Sin acceso" 5,94 : 1; etiqueta "En días de gracia" 12,19 : 1.
+
+### Deudas
+- Cerradas: D-85.
+
 ## [D-90] — 2026-10-14 — La reserva pública no modifica clientes existentes
 
 ### Cambios

@@ -24,7 +24,7 @@ export function AutoRefresh({ intervalMs, maxAttempts }: Props) {
 
   if (attempts < maxAttempts) return null;
   return (
-    <p className="text-sm text-white/60">
+    <p className="text-sm text-muted-foreground">
       La confirmación está tardando más de lo normal. Recarga esta página en unos minutos; si el pago se aprobó, tu
       suscripción se activará sola.
     </p>

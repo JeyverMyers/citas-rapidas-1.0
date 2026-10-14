@@ -41,3 +41,6 @@ backup_pre_supabase_*.sql
 
 # Workspace de la skill impeccable (capturas, preguntas)
 .impeccable/
+
+# Capturas de verificación visual (se regeneran; no van al historial)
+docs/screenshots/

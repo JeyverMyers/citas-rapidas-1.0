@@ -73,7 +73,7 @@ export default async function ResultadoSuscripcionPage({ searchParams }: { searc
   return (
     <div className="max-w-xl space-y-6">
       <h1 className="font-display text-4xl">Resultado del pago</h1>
-      <Card className="border-white/10 bg-[#161616]">
+      <Card className="border-border bg-surface-2">
         {/* D-85: el estado cambia solo (AutoRefresh); el lector de pantalla lo anuncia. */}
         <div role="status" aria-live="polite">
           <CardHeader>
@@ -82,7 +82,7 @@ export default async function ResultadoSuscripcionPage({ searchParams }: { searc
               {titulo}
             </h2>
           </CardHeader>
-          <CardContent className="space-y-4 text-sm text-white/60">
+          <CardContent className="space-y-4 text-sm text-muted-foreground">
             {!transactionId && <p>Esta página se abre al volver de Wompi. Revisa el estado en tu suscripción.</p>}
             {aprobado && (
               <p>{venceEl ? `Tu suscripción está activa hasta el ${venceEl}.` : "Tu suscripción está activa."}</p>
@@ -102,7 +102,7 @@ export default async function ResultadoSuscripcionPage({ searchParams }: { searc
             <Link href={SUSCRIPCION_PATH} className={buttonVariants({ variant: "gold" })}>Intentar de nuevo</Link>
           )}
           {!rechazado && (
-            <Link href={SUSCRIPCION_PATH} className="text-gold underline underline-offset-4">Volver a Suscripción</Link>
+            <Link href={SUSCRIPCION_PATH} className="text-brand underline underline-offset-4">Volver a Suscripción</Link>
           )}
         </CardContent>
       </Card>
