@@ -63,6 +63,16 @@ Correr la primera después de tocar cualquier endpoint de `app/api`, y la segund
 
 ## 4. Cola de trabajo
 
+**Prioridades fijadas por el usuario al cierre del 2026-10-14 (mandan sobre la tabla):**
+
+1. **Wompi sandbox: bloqueante #1. Nada visual antes de esto.** Falta un pago aprobado (Nequi `3991111111` o tarjeta `4242 4242 4242 4242`) y confirmar el webhook con un evento real. Avance estimado hacia "producto vendible": **65 %**, porque el sistema de pago no está verificado.
+2. **Cargar las 3 skills de diseño ANTES de tocar UI:** `skills-main:emil-design-eng`, `impeccable:impeccable`, `taste-skill:taste-skill`.
+3. **Quick wins pendientes:** D-31, D-02, D-21, D-38, D-55.
+4. **Code review pendiente** sobre las Fases 7.2, 7.3 y 7.4 (y el trabajo de seguridad de la Fase 4): no se hizo ninguna revisión independiente.
+5. **Landing: commiteada** (`df89b9c`), no "sin commitear". Sin revisión final de la skill, sin Lighthouse. El hueco de la agenda en `.impeccable/review/desktop.png` fue un artefacto de la captura (el usuario confirmó que en el navegador aparece).
+6. **Formulario de contacto: ya existe con persistencia** (tabla `SolicitudContacto`, migración `3_solicitud_contacto` aplicada, `POST /api/contacto`, 1 solicitud de prueba guardada). **Revisar con el usuario:** en el cierre indicó que había rechazado esa tabla; en la conversación quedó registrado que eligió "Formulario de contacto" y respondió "sí a la tabla y a los tres commits". Si no la quiere, hay que revertir tabla, endpoint y formulario y reemplazarlos por un enlace de WhatsApp. Pendiente en cualquier caso: una pantalla en el super-admin para ver las solicitudes. El usuario lo llama **D-74**; en `docs/DEUDAS.md` todavía no hay fila D-73 ni D-74.
+7. **Días de gracia: decidido.** 5 días, comparación `<`; ver `docs/DEUDAS.md` §6.13. No reabrir.
+
 | # | Tarea | Notas |
 |---|---|---|
 | 1 | **Wompi — cerrar la prueba en sandbox** | 7.2, 7.3 y 7.4 escritas. `.env` ya tiene llaves de sandbox y el túnel ngrok (`NEXT_PUBLIC_APP_URL` y `NEXTAUTH_URL` apuntan al túnel; entrar a la app por el túnel). El checkout ya llega a Wompi y crea la transacción. **Falta:** un pago APROBADO con datos de prueba (Nequi `3991111111` o tarjeta `4242 4242 4242 4242`; no usa cuentas reales), ver la página de resultado, y confirmar el webhook con un evento real (URL de eventos en Wompi: `<túnel>/api/wompi/webhook`). Sin confirmar todavía: checksum del webhook y forma de la respuesta de `GET /transactions/{id}` |

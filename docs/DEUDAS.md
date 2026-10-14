@@ -989,6 +989,15 @@ Prisma guarda un checksum de cada migración aplicada: si un checkout reescribe
 el `.sql` con CRLF, puede reportar la migración como modificada. **No forzar LF 
 a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
+### 6.13. Días de gracia: cómo se cuentan (decidido, no reabrir)
+
+`DIAS_DE_GRACIA = 5` en `lib/suscripciones.ts`. La comparación es `diasVencido < DIAS_DE_GRACIA`
+y **es correcta; no es un off-by-one**. `diasVencido` cuenta días completos desde el
+vencimiento, empezando en 0: el valor 0 es el "día 1" para el dueño. Así, los valores 0 a 4
+son los días 1 a 5 (gracia, con banner) y el valor 5 es el día 6 (solo la pantalla de pago).
+Cambiar a `<=` daría 6 días de gracia y un banner con "quedan 0 días". Lo cubre
+`scripts/test-acceso-suscripcion.mts`.
+
 ---
 
 ## 7. Historial de este documento
