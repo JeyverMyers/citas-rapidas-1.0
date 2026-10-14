@@ -21,7 +21,9 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     title,
     description,
     alternates: { canonical: `/c/${params.slug}` },
-    openGraph: { title, description, type: "website", locale: "es_CO", images: negocio.logoUrl ? [negocio.logoUrl] : undefined },
+    // Imagen: el logo del negocio si tiene; si no, la de la plataforma (app/opengraph-image.tsx).
+    // Una imagen propia con nombre y color queda pendiente (D-116).
+    openGraph: { title, description, type: "website", locale: "es_CO", images: negocio.logoUrl ? [negocio.logoUrl] : "/opengraph-image" },
   };
 }
 

@@ -18,6 +18,8 @@ export const metadata: Metadata = {
     title: "Negocios para reservar — Citas Rápidas",
     description: "Encuentra tu negocio y reserva tu turno en línea.",
     type: "website",
+    // Un openGraph propio reemplaza el heredado: la imagen de la plataforma va explícita.
+    images: "/opengraph-image",
   },
 };
 

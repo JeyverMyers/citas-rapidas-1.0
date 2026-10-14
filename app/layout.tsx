@@ -19,6 +19,8 @@ export const metadata: Metadata = {
     icon: "/icon.svg",
     apple: { url: "/apple-icon", sizes: "180x180", type: "image/png" },
   },
+  // Fase 16: X/Twitter usa la imagen de og:image (app/opengraph-image.tsx) en formato grande.
+  twitter: { card: "summary_large_image" },
   appleWebApp: {
     statusBarStyle: "black-translucent",
     title: "Citas Rápidas",
