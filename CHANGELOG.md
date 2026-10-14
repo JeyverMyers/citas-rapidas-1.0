@@ -1,5 +1,32 @@
 # CHANGELOG
 
+## [D-86] — 2026-10-14 — Landing: canonical, foco, salto al contenido y agenda visible (Fase 5)
+
+### Cambios
+- `04de827`: `metadataBase` en `app/layout.tsx` (desde `NEXT_PUBLIC_APP_URL`, con respaldo en
+  localhost); el `canonical` de `/` y `/negocios` sale absoluto.
+- `638e825`: `:focus-visible` con contorno de 2 px en `--tenant` (= `--brand` fuera de las
+  páginas de un negocio) y separación de 2 px, como pide `DESIGN.md` §7.
+- `88bfa99`: enlace "Saltar al contenido" como primer elemento enfocable de la landing; lleva a
+  `#turno`, que recibe el foco.
+- `f288276`: `TurnoReverso` arranca inclinado 18° con opacidad completa (antes, opacidad 0 hasta
+  que disparara el observer); no se arma si ya está en pantalla al montar o si no hay
+  `IntersectionObserver`.
+
+### Verificación
+- `tsc --noEmit`: 0 errores en los 4 commits.
+- Lighthouse (servidor de desarrollo), móvil y escritorio: accesibilidad 100, buenas prácticas
+  100, SEO 100 (antes 91: `canonical` relativo); 0 auditorías fallidas. Rendimiento sin medir.
+- Contraste: "Saltar al contenido" 8,62 : 1; anillo dorado sobre el fondo 8,62 : 1; agenda sin
+  scroll con opacidad 1, mínimo 4,86 : 1.
+- Tab real (18 paradas): saltar al contenido → logo → Para negocios → Precio → Entrar → buscador
+  (tipo, nombre, Buscar turno) → Quiero mi página ×2 → formulario (5 campos + Pedir mi página) →
+  Negocios → Entrar al panel. Los campos marcan el foco con su línea inferior dorada de 1 px (D-99).
+
+### Deudas
+- Cerradas: D-86. Nuevas: D-87 (capturas reales), D-99 (foco de los campos y puntos de
+  referencia anidados).
+
 ## [D-85] — 2026-10-14 — Pantallas de suscripción rediseñadas (Fase 4 de la sesión autónoma)
 
 ### Cambios
