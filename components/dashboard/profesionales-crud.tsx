@@ -10,6 +10,7 @@ import { Label } from "@/components/ui/label";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 import { ImageUploader } from "@/components/image-uploader";
 import { getLabels } from "@/lib/nicho";
+import { extractErrorMessage } from "@/lib/utils";
 import type { TipoNegocio } from "@prisma/client";
 
 type Profesional = {
@@ -65,8 +66,8 @@ export function ProfesionalesCrud({ negocioId, initial, tipoNegocio }: { negocio
   async function remove(id: string) {
     const res = await fetch(`/api/profesionales?negocioId=${negocioId}&id=${id}`, { method: "DELETE" });
     if (!res.ok) {
-      const data = (await res.json().catch(() => null)) as { error?: string } | null;
-      toast.error(data?.error ?? "No se pudo eliminar"); // muestra el 409 del server
+      const data: unknown = await res.json().catch(() => null);
+      toast.error(extractErrorMessage(data, "No se pudo eliminar")); // muestra el 409 del server
       return;
     }
     setRows((prev) => prev.filter((r) => r.id !== id));

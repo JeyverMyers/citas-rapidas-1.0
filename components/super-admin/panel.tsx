@@ -10,6 +10,7 @@ import { Badge } from "@/components/ui/badge";
 import { HorariosFields, HorarioDia } from "@/components/horarios-fields";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { NICHO_LABELS, TIPO_NEGOCIO_OPCIONES } from "@/lib/nicho";
+import { extractErrorMessage } from "@/lib/utils";
 import type { TipoNegocio } from "@prisma/client";
 
 type NegocioRow = {
@@ -60,8 +61,8 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
       }),
     });
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      toast.error(data.error ?? "No se pudo crear");
+      const data: unknown = await res.json().catch(() => null);
+      toast.error(extractErrorMessage(data, "No se pudo crear"));
       return;
     }
     const data = (await res.json().catch(() => ({}))) as { adminPassword?: string };
@@ -84,8 +85,8 @@ export function SuperAdminPanel({ initial }: { initial: NegocioRow[] }) {
       body: JSON.stringify({ id: row.id, estadoSuscripcion: next }),
     });
     if (!res.ok) {
-      const data = await res.json().catch(() => ({}));
-      toast.error(data.error ?? "No se pudo cambiar el estado");
+      const data: unknown = await res.json().catch(() => null);
+      toast.error(extractErrorMessage(data, "No se pudo cambiar el estado"));
       return;
     }
     setRows((prev) => prev.map((r) => (r.id === row.id ? { ...r, estadoSuscripcion: next } : r)));

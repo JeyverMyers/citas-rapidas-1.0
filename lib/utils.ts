@@ -66,3 +66,20 @@ export function whatsappLink(phone: string, message: string): string {
   const digits = phone.replace(/\D/g, "");
   return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
 }
+
+// Fase 3.4c (D-02): el backend puede devolver error string o el objeto de Zod
+// ({formErrors, fieldErrors}); React crashea si se renderiza el objeto crudo.
+export function extractErrorMessage(data: unknown, fallback: string): string {
+  const err = (data as { error?: unknown } | null)?.error;
+  if (typeof err === "string" && err.trim()) return err;
+  if (err && typeof err === "object") {
+    const { formErrors, fieldErrors } = err as { formErrors?: unknown; fieldErrors?: unknown };
+    if (Array.isArray(formErrors) && typeof formErrors[0] === "string") return formErrors[0];
+    if (fieldErrors && typeof fieldErrors === "object") {
+      for (const value of Object.values(fieldErrors as Record<string, unknown>)) {
+        if (Array.isArray(value) && typeof value[0] === "string") return value[0];
+      }
+    }
+  }
+  return fallback;
+}
