@@ -144,7 +144,9 @@ export async function POST(req: NextRequest) {
 
         const cliente = await tx.cliente.upsert({
           where: { negocioId_telefono: { negocioId: data.negocioId, telefono: data.telefono } },
-          update: { nombre: data.nombre },
+          // D-90: un cliente existente no se modifica desde la reserva pública; quien conozca el
+          // teléfono podría cambiar el CRM del negocio. Solo se vincula la cita.
+          update: {},
           create: { negocioId: data.negocioId, nombre: data.nombre, telefono: data.telefono },
         });
 

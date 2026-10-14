@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [D-90] — 2026-10-14 — La reserva pública no modifica clientes existentes
+
+### Cambios
+- `app/api/citas/route.ts`: el `upsert` del cliente usa `update: {}`. Si el teléfono ya existe,
+  la cita se vincula al cliente sin cambiar su nombre (decisión del usuario: con solo conocer
+  el teléfono, cualquiera podía modificar el CRM del negocio).
+- `scripts/test-booking-race.mts`: casos "Teléfono existente: reserva aceptada" y
+  "Teléfono existente: nombre sin cambios".
+
+### Verificación
+- `tsc --noEmit`: 0 errores · `test-booking-race.mts` 8/8. La prueba se escribió junto con el
+  fix (no se corrió antes contra el código viejo).
+
+### Deudas
+- Cerradas: D-90.
+
 ## [Fase 3 de la sesión autónoma] — 2026-10-14 — Configuración y documentación
 
 ### Cambios

@@ -89,6 +89,22 @@ try {
   });
   record("Respuesta pública: solo el id", "id", Object.keys(await unica.json()).join(","));
 
+  // D-90: reservar con el teléfono de un cliente existente no le cambia el nombre.
+  const repetida = await fetch(`${BASE_URL}/api/citas`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
+      fecha: FECHA, horaInicio: "15:00", nombre: "Nombre cambiado", telefono: `30001${suffix}`,
+    }),
+  });
+  record("Teléfono existente: reserva aceptada", 200, repetida.status);
+  const clienteRepetido = await prisma.cliente.findFirst({
+    where: { negocioId: negocio.id, telefono: `30001${suffix}` },
+    select: { nombre: true },
+  });
+  record("Teléfono existente: nombre sin cambios", "Cliente respuesta", clienteRepetido?.nombre ?? "null");
+
   // 3. Estado final en la DB: ninguna cita activa se pisa con otra.
   const citas = await prisma.cita.findMany({
     where: { profesionalId: profesional.id, estado: { in: ["pendiente", "confirmada", "en_silla"] } },
@@ -96,7 +112,7 @@ try {
     orderBy: { horaInicio: "asc" },
   });
   const solapes = citas.filter((c, i) => i > 0 && c.horaInicio < citas[i - 1].horaFin).length;
-  record("DB: citas activas", 3, citas.length);
+  record("DB: citas activas", 4, citas.length);
   record("DB: pares de citas solapadas", 0, solapes);
 
   console.log(`Respuestas — mismo horario: ${resumen(mismos)} · solapados: ${resumen(solapados)}`);
