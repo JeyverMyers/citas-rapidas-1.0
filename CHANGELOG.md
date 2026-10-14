@@ -7,9 +7,11 @@
   `NEXTAUTH_SECRET`, `NEXTAUTH_URL`, `NEXT_PUBLIC_APP_URL`, `WOMPI_ENV` y las 4 llaves de Wompi),
   comentadas; sin `NEXT_PUBLIC_WOMPI_CHECKOUT_URL`. El README ya no dice que está incompleto.
 - **D-83:** quitado el script `db:push` de `package.json` (el flujo es `migrate diff` + `deploy`).
+- **D-84:** consulta de limpieza del Instagram de Zebulum documentada en `docs/DEUDAS.md`, con
+  verificación y rollback. **No ejecutada** (escritura en DB: requiere OK).
 
 ### Deudas
-- Cerradas: D-82, D-83.
+- Cerradas: D-82, D-83. D-84 sigue abierta hasta ejecutar el `UPDATE`.
 
 ## [Fase 2 de la auditoría] — 2026-10-14 — Fixes de seguridad
 
