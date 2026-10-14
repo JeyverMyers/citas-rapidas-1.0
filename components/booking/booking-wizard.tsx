@@ -415,7 +415,7 @@ export function BookingWizard({
                 <span className="text-right text-white">{servicio.duracion} min</span>
                 <span>{L.profesionalSingular}</span>
                 <span className="text-right text-white">
-                  {profesionalSeleccionado?.nombre ?? "Cualquiera disponible"}
+                  {profesionalSeleccionado?.nombre ?? `Cualquier ${L.profesionalSingular.toLowerCase()} disponible`}
                 </span>
                 <span>Fecha</span>
                 <span className="text-right text-white">{fecha}</span>
