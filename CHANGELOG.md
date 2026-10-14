@@ -1,5 +1,25 @@
 # CHANGELOG
 
+## [D-77] — 2026-10-14 — Dos pagos aprobados a la vez ya no pierden un periodo
+
+### Cambios
+- `lib/suscripciones.ts` (`aplicarTransaccionWompi`): candado por negocio
+  (`pg_advisory_xact_lock(hashtext('renovacion:<negocioId>'))`) al principio de la
+  transacción, y el vencimiento y el estado del negocio se leen adentro, con el candado tomado.
+  Antes se leían afuera y dos pagos simultáneos calculaban el mismo fin.
+- El candado va antes del `INSERT` del `Pago`: con el candado después, la clave foránea del
+  `Pago` bloqueaba la fila del `Negocio` y las dos transacciones se trababan (deadlock `40P01`,
+  visto en la primera versión del arreglo).
+- `scripts/test-wompi-suscripcion.mts`: caso nuevo, dos pagos aprobados en paralelo deben sumar
+  los dos periodos.
+
+### Verificación
+- Antes del arreglo: la prueba falló (90 días en lugar de 120).
+- Después: `tsc --noEmit` 0 errores · `test-wompi-suscripcion.mts` 21/21, tres corridas seguidas.
+
+### Deudas
+- Cerradas: D-77.
+
 ## [D-56, parcial] — 2026-10-13 — Landing "El turno", directorio y formulario de contacto
 
 ### Cambios

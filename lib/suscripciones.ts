@@ -90,7 +90,7 @@ export async function aplicarTransaccionWompi(
 
   const suscripcion = await prisma.suscripcion.findUnique({
     where: { wompiReference: tx.reference },
-    include: { plan: true, negocio: { select: { estadoSuscripcion: true, fechaVencimiento: true } } },
+    include: { plan: true },
   });
   if (!suscripcion) return "referencia_desconocida";
 
@@ -100,6 +100,11 @@ export async function aplicarTransaccionWompi(
 
   try {
     return await prisma.$transaction(async (db) => {
+      // D-77: dos pagos del mismo negocio aplicados a la vez leerían el mismo vencimiento y uno
+      // pisaría al otro. El candado serializa los pagos del negocio; va antes de cualquier
+      // escritura (el INSERT del Pago ya bloquea la fila del Negocio) para no causar deadlocks.
+      await db.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`renovacion:${suscripcion.negocioId}`}))`;
+
       // Primero el Pago: si el evento es repetido, el unique corta toda la transacción.
       await db.pago.create({
         data: {
@@ -125,10 +130,16 @@ export async function aplicarTransaccionWompi(
       }
       if (suscripcion.estado === "activa") return "registrado";
 
-      const vigenteHasta = suscripcion.negocio.fechaVencimiento;
+      // Se lee adentro, con el candado tomado: el valor de afuera puede estar viejo.
+      const negocio = await db.negocio.findUniqueOrThrow({
+        where: { id: suscripcion.negocioId },
+        select: { estadoSuscripcion: true, fechaVencimiento: true },
+      });
+
+      const vigenteHasta = negocio.fechaVencimiento;
       const inicio = vigenteHasta && vigenteHasta > ahora ? vigenteHasta : ahora;
       const fin = new Date(inicio.getTime() + suscripcion.plan.duracionDias * MS_POR_DIA);
-      const estadoActual = suscripcion.negocio.estadoSuscripcion;
+      const estadoActual = negocio.estadoSuscripcion;
 
       await db.suscripcion.update({
         where: { id: suscripcion.id },

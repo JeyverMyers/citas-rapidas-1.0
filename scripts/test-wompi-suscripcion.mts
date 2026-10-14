@@ -87,6 +87,15 @@ try {
   record("Renovación anticipada", "activada", await aplicarTransaccionWompi(tx(s3.wompiReference, "APPROVED"), payload, unDiaDespues));
   record("  → se suma al vencimiento vigente (60 días)", iso(new Date(T0.getTime() + 60 * DIA_MS)), iso((await estadoNegocio()).fechaVencimiento));
 
+  // D-77: dos pagos distintos del mismo negocio aplicados a la vez deben sumar los dos periodos.
+  const [s5, s6] = [await nuevaSuscripcion(), await nuevaSuscripcion()];
+  const simultaneos = await Promise.all([
+    aplicarTransaccionWompi(tx(s5.wompiReference, "APPROVED"), payload, unDiaDespues),
+    aplicarTransaccionWompi(tx(s6.wompiReference, "APPROVED"), payload, unDiaDespues),
+  ]);
+  record("Dos pagos aprobados a la vez", "activada,activada", simultaneos.join(","));
+  record("  → se suman los dos periodos (120 días)", iso(new Date(T0.getTime() + 120 * DIA_MS)), iso((await estadoNegocio()).fechaVencimiento));
+
   await prisma.negocio.update({ where: { id: negocio.id }, data: { estadoSuscripcion: "pausada" } });
   const s4 = await nuevaSuscripcion();
   record("Pago de un negocio pausado por el super-admin", "activada", await aplicarTransaccionWompi(tx(s4.wompiReference, "APPROVED"), payload, unDiaDespues));
