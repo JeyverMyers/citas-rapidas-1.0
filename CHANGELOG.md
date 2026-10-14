@@ -7,12 +7,19 @@
   marcarla dos veces sumaba dos). Al revertir no se descuenta. `test-tenant-isolation.mts` suma el
   caso "completar dos veces suma una sola visita".
 
+- **D-94:** largos máximos en `configNegocioSchema`; `GET /api/citas` valida `fecha` con
+  `citasQuerySchema` (400 en lugar de 500); `POST /api/upload` decide el tipo por los primeros bytes
+  del archivo y corta cuerpos de más de 2 MB + 64 KB (413) antes de leerlos.
+
 ### Verificación
 - D-70: la prueba nueva falló con el código viejo (2 visitas) y pasa con el fix;
   `test-tenant-isolation.mts` 47/47 · `test-booking-race.mts` 8/8 · `tsc --noEmit` 0 errores.
+- D-94: los 3 casos nuevos fallaron con el código viejo (500, 200 y 200: el texto declarado como
+  PNG se guardaba en `public/uploads/`; se borró) y pasan con el fix; `test-tenant-isolation.mts`
+  50/50 · `test-booking-race.mts` 8/8. La detección reconoce el JPG y el PNG reales del proyecto.
 
 ### Deudas
-- Cerradas: D-70.
+- Cerradas: D-70, D-94.
 
 ## [D-80] — 2026-10-14 — Todo negocio nuevo nace con fecha de vencimiento (Fase 10)
 

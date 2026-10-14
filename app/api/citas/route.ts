@@ -6,7 +6,7 @@ import { releaseHold } from "@/lib/holds";
 import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
-import { crearCitaSchema } from "@/lib/validations";
+import { citasQuerySchema, crearCitaSchema } from "@/lib/validations";
 import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
 
 const CITAS_MAX_PER_WINDOW = 30;
@@ -19,8 +19,14 @@ export async function GET(req: NextRequest) {
   try {
     const negocioId = requireNegocioId(req.nextUrl.searchParams);
     await requireTenantAccess(negocioId);
-    const fecha = req.nextUrl.searchParams.get("fecha");
-    const profesionalId = req.nextUrl.searchParams.get("profesionalId");
+    const filtros = citasQuerySchema.safeParse({
+      fecha: req.nextUrl.searchParams.get("fecha") ?? undefined,
+      profesionalId: req.nextUrl.searchParams.get("profesionalId") ?? undefined,
+    });
+    if (!filtros.success) {
+      return NextResponse.json({ error: filtros.error.errors[0]?.message ?? "Filtros inválidos" }, { status: 400 });
+    }
+    const { fecha, profesionalId } = filtros.data;
 
     const citas = await prisma.cita.findMany({
       where: {

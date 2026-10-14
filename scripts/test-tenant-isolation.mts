@@ -162,6 +162,15 @@ try {
     select: { cliente: { select: { totalVisitas: true } } },
   });
   record("D-70: completar dos veces suma una sola visita", 1, citaCompletada.cliente.totalVisitas);
+
+  // D-94: validaciones de entrada.
+  await check("D-94: GET citas con fecha inválida → 400", 400, "GET", `/api/citas?negocioId=${A.negocioId}&fecha=no-es-fecha`);
+  await check("D-94: config con instagram demasiado largo → 400", 400, "PATCH", "/api/negocios/config", { negocioId: A.negocioId, instagram: "x".repeat(61) });
+  const subidaFalsa = new FormData();
+  subidaFalsa.append("type", "logo");
+  subidaFalsa.append("file", new Blob(["esto no es una imagen"], { type: "image/png" }), "falso.png");
+  const subida = await fetch(`${BASE_URL}/api/upload`, { method: "POST", headers: { Cookie: cookie }, body: subidaFalsa });
+  record("D-94: subir texto declarado como PNG → 400", 400, subida.status);
   await check("Control: disponibilidad propia", 200, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
 
   // --- Fase 7.4: acceso según el vencimiento de la suscripción de A ---

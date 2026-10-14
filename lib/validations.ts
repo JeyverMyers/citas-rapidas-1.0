@@ -56,13 +56,24 @@ export const clienteSchema = z.object({
   notas: z.string().optional(),
 });
 
+// D-94: largos máximos; antes cualquier texto llegaba a la DB y a la página pública.
 export const configNegocioSchema = z.object({
-  nombre: z.string().min(2).optional(),
-  logoUrl: z.string().optional(),
+  nombre: z.string().min(2).max(80).optional(),
+  logoUrl: z.string().max(500).optional(),
   colorPrimario: z.string().regex(/^#([0-9A-Fa-f]{6})$/).optional(),
-  direccion: z.string().optional(),
-  whatsapp: z.string().optional(),
-  instagram: z.string().optional(),
+  direccion: z.string().max(200).optional(),
+  whatsapp: z.string().max(20).optional(),
+  instagram: z.string().max(60).optional(),
+});
+
+// D-94: filtros de GET /api/citas. Una fecha imposible (2026-13-45) también se rechaza.
+export const citasQuerySchema = z.object({
+  fecha: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/, "Fecha YYYY-MM-DD")
+    .refine((v) => !Number.isNaN(Date.parse(`${v}T00:00:00.000Z`)), "Fecha inválida")
+    .optional(),
+  profesionalId: z.string().min(1).optional(),
 });
 
 export const estadoCitaSchema = z.object({

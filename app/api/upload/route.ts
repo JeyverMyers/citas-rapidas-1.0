@@ -10,6 +10,17 @@ const ALLOWED_TYPES: Record<string, string> = {
   "image/webp": "webp",
 };
 const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+// D-94: tope del cuerpo completo (archivo + campos del formulario) antes de leerlo.
+const MAX_BODY = MAX_SIZE + 64 * 1024;
+
+// D-94: el tipo se decide por los primeros bytes del archivo, no por lo que declara el navegador.
+function detectarTipo(bytes: Buffer): string | null {
+  if (bytes[0] === 0xff && bytes[1] === 0xd8 && bytes[2] === 0xff) return "image/jpeg";
+  const png = [0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a];
+  if (png.every((b, i) => bytes[i] === b)) return "image/png";
+  if (bytes.toString("ascii", 0, 4) === "RIFF" && bytes.toString("ascii", 8, 12) === "WEBP") return "image/webp";
+  return null;
+}
 
 export async function POST(req: Request) {
   try {
@@ -20,6 +31,9 @@ export async function POST(req: Request) {
     await requireTenantAccess(session.negocioId);
     const negocioId = session.negocioId;
 
+    if (Number(req.headers.get("content-length") ?? 0) > MAX_BODY) {
+      return NextResponse.json({ error: "Máximo 2MB" }, { status: 413 });
+    }
     const formData = await req.formData();
     const type = formData.get("type");
     const file = formData.get("file");
@@ -37,11 +51,16 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Máximo 2MB" }, { status: 400 });
     }
 
-    const ext = ALLOWED_TYPES[file.type];
+    const contenido = Buffer.from(await file.arrayBuffer());
+    const tipoReal = detectarTipo(contenido);
+    if (!tipoReal) {
+      return NextResponse.json({ error: "El archivo no es una imagen JPG, PNG o WebP válida" }, { status: 400 });
+    }
+    const ext = ALLOWED_TYPES[tipoReal];
     const filename = `${type}-${negocioId}-${randomUUID()}.${ext}`;
     const dir = path.join(process.cwd(), "public", "uploads");
     await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, filename), Buffer.from(await file.arrayBuffer()));
+    await writeFile(path.join(dir, filename), contenido);
 
     return NextResponse.json({ url: `/uploads/${filename}` });
   } catch (error) {
