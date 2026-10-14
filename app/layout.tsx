@@ -14,8 +14,10 @@ export const metadata: Metadata = {
   metadataBase: getSiteUrl(),
   title: "Citas Rápidas — Reservas para negocios",
   description: "Reserva tu turno en barberías, estudios de uñas, spas y más, o recibe reservas en tu negocio.",
+  // Declarar `icons` reemplaza los íconos por archivo: el de Apple (app/apple-icon.tsx) va explícito.
   icons: {
     icon: "/icon.svg",
+    apple: { url: "/apple-icon", sizes: "180x180", type: "image/png" },
   },
   appleWebApp: {
     statusBarStyle: "black-translucent",
