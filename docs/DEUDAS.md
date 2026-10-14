@@ -49,9 +49,9 @@
 | 🔴 Crítica | 0 | (ninguna) |
 | 🟠 Alta | 4 | D-15, D-47, **D-56**, **D-59** |
 | 🟡 Media | 11 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-65**, **D-69**, **D-71** |
-| 🟢 Baja | 23 | 23 deudas (ver tabla) |
+| 🟢 Baja | 22 | 22 deudas (ver tabla) |
 
-**Total:** 72 registros · 38 abiertas · 24 resueltas ·
+**Total:** 72 registros · 37 abiertas · 25 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -93,7 +93,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-23 | Fila duplicada de `20260922235259_fase3_1_horario_default_barberia` en `_prisma_migrations` (una con `finished_at` NULL). Obsoleta si D-52 se ejecuta (nueva DB limpia) | — | ⚪ Absorbida | Fase 7.0 → D-52 (DB nueva) |
 | D-24 | `migrate dev` falla con P3006: el historial no se puede reproducir desde cero (`20260925_fase6_1_rename`, errno 150 en `_profesionaltoservicio`). **Reclasificada: bloquea el deploy.** Solución definitiva en D-52 (nuevo baseline PostgreSQL) | — | ⚪ Absorbida | Fase 7.0 → D-52 (baseline `0_init_postgres`) |
 | D-25 | DDL no transaccional en MariaDB: `migrate deploy` puede dejar `finished_at = NULL`; ninguna migración es re-ejecutable (sin `IF NOT EXISTS`). Obsoleta si D-52 se ejecuta | — | ⚪ Absorbida | Fase 7.0 → D-52 (PostgreSQL tiene DDL transaccional) |
-| D-26 | CTA "Ver demo" en `app/page.tsx:17` hardcodea `/c/Zebulum-Barber`. **Se cierra con D-56** (la nueva landing elimina ese CTA) | 🟢 Baja | Abierta | Fase 6.6 → absorber por D-56 |
+| D-26 | CTA "Ver demo" en `app/page.tsx:17` hardcodea `/c/Zebulum-Barber`. **Se cierra con D-56** (la nueva landing elimina ese CTA) | 🟢 Baja | ✅ Resuelta | `df89b9c` · 2026-10-13 (la landing nueva no tiene ese enlace) |
 | D-27 | Nota de proceso: al grepear la marca, las keys de `TipoNegocio` y `NICHO_LABELS` contienen "barberia" a propósito; el scope de búsqueda debe cubrir todo `app/` y `components/` | — | 📝 Nota | 6.7.1 (vigente) |
 | D-28 | Sidebar con `w-64` hardcodeado causaba desborde horizontal en mobile | — | ✅ Resuelta | 6.8.1 |
 | D-29 | `app/api/citas/[id]`: la hipótesis original (fuga por orden de autenticación) se descartó; el problema real era un filtro de tenant *fail-open*. Seguimiento: D-49 | — | ✅ Resuelta | 6.8.4 · `edc72ee` (reclasificada) |
@@ -993,6 +993,7 @@ a ciegas:** `1_enable_rls` se aplicó con CRLF. Registrado como **D-71**.
 
 ## 7. Historial de este documento
 
+- **2026-10-13** — **D-56 en curso (`df89b9c`), D-26 resuelta.** Hechos: landing "El turno" (`app/page.tsx`), directorio `/negocios` y formulario de contacto con tabla `SolicitudContacto` (migración `3_solicitud_contacto`, RLS). Proceso de la skill `impeccable`: `PRODUCT.md` y brief en `.impeccable/surfaces/`. **D-56 sigue abierta:** faltan la pantalla de super-admin para ver las solicitudes, la captura real del panel en lugar de la agenda de ejemplo, los temas del navegador (selección, foco, scroll), Lighthouse y la revisión final de la skill. La tabla guarda nombre y teléfono: suma a D-47. Total: 72 registros · 37 abiertas · 25 resueltas.
 - **2026-10-13** — **Fase 7.2 (Wompi backend) escrita; D-46 sigue abierta.** Cubierto del checklist de D-46: firma de integridad en el servidor, monto y referencia desde el servidor, checksum del webhook, idempotencia, re-consulta de la transacción, manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING, cobro manual, 5 días de gracia (decidido; lógica en 7.4). Falta: probar en sandbox (bloqueado: `.env` tiene llaves de producción), eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env.example` y el código muerto del wizard, y agregar las variables de Wompi a `.env.example`.
 - **2026-10-13** — **D-72 resuelta:** quitadas la calificación "4.9 · 128 reseñas" y la etiqueta "más popular" de la landing del negocio. La duda del caché estático pasa a D-11. Total: 72 registros · 38 abiertas · 24 resueltas.
 - **2026-10-13** — **D-12 resuelta:** la landing del negocio muestra el horario real. Añadida **D-72** (calificación y "más popular" inventados en esa misma landing). `docs/HANDOFF.md` reescrito. Total: 72 registros · 39 abiertas · 23 resueltas.

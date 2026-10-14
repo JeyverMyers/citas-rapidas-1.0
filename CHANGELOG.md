@@ -1,5 +1,28 @@
 # CHANGELOG
 
+## [D-56, parcial] — 2026-10-13 — Landing "El turno", directorio y formulario de contacto
+
+### Cambios
+- `app/page.tsx`: landing nueva construida sobre un turno (cuerpo con buscador de negocio,
+  talón con el precio para dueños), reverso con la agenda, cuatro pasos, qué recibe el
+  negocio, plan único y formulario. El precio se lee de `PlanSuscripcion`. Sin el enlace
+  fijo a `/c/Zebulum-Barber` (cierra D-26).
+- `app/negocios/page.tsx`: directorio público con filtro por tipo y nombre, 12 por página,
+  solo negocios operativos y solo campos públicos.
+- `SolicitudContacto` (migración `3_solicitud_contacto`, con RLS), `POST /api/contacto`
+  (Zod, 5 envíos / hora por IP, señuelo anti-bots) y `components/landing/contacto-form.tsx`.
+- Fase A de D-57 (commit `05b1157`): tokens de diseño, `docs/DESIGN.md`, contraste AA en
+  textos tenues y zoom habilitado en móvil (`470e7d0`).
+
+### Verificación
+- `tsc --noEmit`: 0 errores · detector de la skill `impeccable`: sin hallazgos.
+- Manual (usuario): landing, botón "Quiero mi página", envío del formulario y búsqueda en
+  `/negocios`. Solicitud guardada y RLS activo, confirmados por `SELECT`.
+- Sin hacer: Lighthouse, revisión completa a 1440 px, teclado, revisión final de la skill.
+
+### Deudas
+- Cerradas: D-26. D-56 sigue abierta (ver `docs/HANDOFF.md`).
+
 ## [Fase 7.4] — 2026-10-13 — Acceso según la suscripción (vencimiento + 5 días de gracia)
 
 ### Regla
