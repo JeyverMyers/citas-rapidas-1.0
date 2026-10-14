@@ -1,5 +1,39 @@
 # CHANGELOG
 
+## [Fase 16] — 2026-10-14 — Assets de producción (cierre de la sesión autónoma, Fases 13-16)
+
+### Cambios
+- **`.env.example`:** `SUPABASE_URL` y `SUPABASE_SERVICE_ROLE_KEY` comentadas (D-15) y nota sobre las
+  variables de la plataforma (`NODE_ENV`, `VERCEL`). Las 11 variables en uso ya estaban.
+- **Íconos:** `app/favicon.ico` (`/favicon.ico` daba 404) y `app/apple-icon.tsx` (180×180). El layout
+  declara el ícono de Apple explícito porque su `icons` reemplaza los íconos por archivo.
+- **Imágenes para compartir:** `app/opengraph-image.tsx` (1200×630) para la landing, `/negocios` y las
+  páginas sin imagen propia; `/c/[slug]` usa el logo del negocio o, sin logo, la de la plataforma;
+  `twitter:card` grande.
+- **robots/sitemap:** verificados; toman `NEXT_PUBLIC_APP_URL` (en dev, el túnel; en producción, el dominio).
+
+### Hallazgos
+- D-116: la imagen propia de cada negocio (nombre y color) se probó y se quitó. Necesita Prisma
+  (runtime de Node) y `next/og` de Next 14.2 falla en Node en Windows al cargar su fuente; el ícono de
+  Apple y la imagen de la plataforma usan `runtime = "edge"`.
+- El build falló una vez por un corte del pooler de Supabase al prerenderizar la landing (D-115);
+  la base volvió a responder y el reintento pasó.
+- El manifest (`app/manifest.ts`, límite duro) todavía dice "SaaS multi-tenant white-label" en su
+  descripción: cambiarla requiere OK.
+
+### Verificación
+- `test-assets` 12/12 (falló 12/12 antes) en dev y sobre el build de producción; `test-metadatos`
+  15/15, `test-404` 10/10, `test-seo` 15/15 y `test-optimizador` 8/8 como regresión.
+- `tsc` 0 errores · `npm run build` OK · Lighthouse landing 100/100/100 en móvil y escritorio.
+
+### Resumen de la sesión (Fases 13-16)
+- Fase 13: JSON-LD, sitemap y robots, 404 propia, metadatos, anti-spam en reservas, WhatsApp para
+  prospectos, Vercel Analytics (solo en Vercel).
+- Cierre: D-101 (optimizador acotado), D-114 (mitigación decidida), JSDoc de fechas, D-115 con fix
+  sugerido.
+- Fase 14: `docs/TEST-WOMPI-REFERENCE.md` (D-88). Fase 15: D-71 resuelta por verificación.
+- Deudas resueltas en la sesión: D-71, D-101, D-106, D-109. Nuevas: D-109 a D-116.
+
 ## [Fase 15] — 2026-10-14 — D-71: checksum de migraciones (análisis, sin fix)
 
 ### Hallazgos

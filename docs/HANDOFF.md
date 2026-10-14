@@ -30,7 +30,7 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/AUDITORIA-FASE4.md` (segu
   con las pruebas de Wompi en sandbox), `12345-1` (prueba), 3 usuarios, 1 solicitud de contacto de
   prueba. **0 datos `test-*` sueltos** (verificado al cierre).
 - **Wompi:** verificado de punta a punta en sandbox (página de resultado y webhook con evento real).
-- **Deudas:** 115 registros · 57 abiertas · 48 resueltas · **1 crítica (D-114) · 5 altas** (D-15,
+- **Deudas:** 116 registros · 58 abiertas · 48 resueltas · **1 crítica (D-114) · 5 altas** (D-15,
   D-47, D-56, D-59, D-100).
 - **Árbol de git:** limpio al cierre. Rama `master`, sin `push` (todo local).
 
@@ -77,6 +77,8 @@ reales.
 | `npx tsx --tsconfig tsconfig.json scripts/test-seo.mts` | 15 casos: JSON-LD (escape de `<`), sitemap y robots | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-antispam.mts` | 9 casos: señuelo y tiempo mínimo de las reservas públicas (D-111) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-whatsapp-plataforma.mts` | 7 casos: enlace de WhatsApp de la plataforma (sin número no hay enlace) | No |
+| `npx tsx scripts/test-optimizador.mts` | 8 casos: el optimizador de imágenes solo acepta los orígenes permitidos (D-101); necesita internet | Sí |
+| `npx tsx scripts/test-assets.mts` | 12 casos: favicon, ícono de Apple, imágenes para compartir y `twitter:card` | Sí |
 | `npx tsx scripts/test-404.mts` | 10 casos: la 404 no manda a ningún negocio y ofrece directorio e inicio (D-109) | Sí |
 | `npx tsx scripts/test-metadatos.mts` | 15 casos: título, descripción y canonical de las páginas públicas; login con `noindex` | Sí |
 
