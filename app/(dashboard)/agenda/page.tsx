@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { getDashboardContext } from "@/lib/dashboard";
 import { AgendaCalendar } from "@/components/dashboard/agenda-calendar";
-import { toMinutes } from "@/lib/utils";
+import { instanteCita, toMinutes } from "@/lib/utils";
 
 const COLORS = ["#C5A880", "#8EC5C5", "#E8A0A0", "#A0C4E8", "#D4C08C"];
 
@@ -18,13 +18,9 @@ export default async function AgendaPage() {
     if (!profesionalIndex.has(c.profesionalId)) {
       profesionalIndex.set(c.profesionalId, i++);
     }
-    const date = new Date(c.fecha);
-    const start = new Date(date);
-    const startMin = toMinutes(c.horaInicio);
-    start.setHours(Math.floor(startMin / 60), startMin % 60, 0, 0);
-    const end = new Date(start);
-    const endMin = toMinutes(c.horaFin);
-    end.setHours(Math.floor(endMin / 60), endMin % 60, 0, 0);
+    // D-106: en hora de Bogotá; con setHours() dependía de la zona del servidor.
+    const start = instanteCita(c.fecha, toMinutes(c.horaInicio));
+    const end = instanteCita(c.fecha, toMinutes(c.horaFin));
     return {
       id: c.id,
       title: `${c.cliente.nombre} · ${c.servicio.nombre} · ${c.profesional.nombre}`,

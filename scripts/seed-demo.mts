@@ -14,6 +14,7 @@ import { randomBytes } from "node:crypto";
 import { writeFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
 import { PrismaClient, type EstadoCita } from "@prisma/client";
+import { instanteCita, toMinutes } from "@/lib/utils";
 
 const SLUG = "demo-citas-rapidas";
 const ADMIN_EMAIL = "demo-admin@example.test";
@@ -116,11 +117,13 @@ async function crear(credPath: string) {
   for (const cliente of clientes) {
     const completadas = await prisma.cita.findMany({
       where: { clienteId: cliente.id, estado: "completada" },
-      select: { fecha: true },
+      select: { fecha: true, horaInicio: true },
       orderBy: { fecha: "desc" },
     });
     if (completadas.length > 0) {
-      await prisma.cliente.update({ where: { id: cliente.id }, data: { totalVisitas: completadas.length, ultimaVisita: completadas[0].fecha } });
+      // Como en la app: ultimaVisita es un instante real (la hora de la cita en Bogotá), no un DATE.
+      const ultima = instanteCita(completadas[0].fecha, toMinutes(completadas[0].horaInicio));
+      await prisma.cliente.update({ where: { id: cliente.id }, data: { totalVisitas: completadas.length, ultimaVisita: ultima } });
     }
   }
 

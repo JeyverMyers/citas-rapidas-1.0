@@ -2,12 +2,12 @@ import { EstadoCita } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { getDashboardContext } from "@/lib/dashboard";
 import { KpiGrid } from "@/components/dashboard/kpi-grid";
+import { hoyEnBogota } from "@/lib/utils";
 
 export default async function DashboardPage() {
   const { negocio } = await getDashboardContext();
-  const start = new Date();
-  start.setHours(0, 0, 0, 0);
-  const fecha = new Date(Date.UTC(start.getFullYear(), start.getMonth(), start.getDate()));
+  // D-106: "hoy" en Bogotá; con la fecha del servidor (UTC en Vercel), de 19:00 a 24:00 era mañana.
+  const fecha = new Date(`${hoyEnBogota()}T00:00:00.000Z`);
 
   const citasHoy = await prisma.cita.findMany({
     where: { negocioId: negocio.id, fecha },

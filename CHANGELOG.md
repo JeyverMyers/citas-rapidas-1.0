@@ -1,5 +1,21 @@
 # CHANGELOG
 
+## [Fix D-106] — 2026-10-14 — Fechas de citas en hora de Bogotá
+
+### Cambios
+- `lib/utils.ts`: `instanteCita` (fecha DATE + minutos → instante en Bogotá, desfase fijo -05:00),
+  `hoyEnBogota`, `formatFechaDB` (DATE sin correr de día) y `formatInstanteBogota`.
+- Agenda: los eventos se arman con `instanteCita` en lugar de `setHours` (zona del servidor).
+- Dashboard: "hoy" se calcula en Bogotá (con servidor en UTC, de 19:00 a 24:00 era mañana).
+- Clientes: "Última visita" e historial ya no muestran un día antes.
+- `scripts/seed-demo.mts`: `ultimaVisita` como instante real, igual que la app.
+
+### Verificación
+- `scripts/test-fechas.mts` (nuevo, 8 casos): falló sin los helpers; pasa con `TZ=UTC` y
+  `TZ=America/Bogota`. `test-tenant-isolation.mts` 51/51 · `tsc --noEmit` 0 errores.
+- Con el negocio demo: las 15 citas de la agenda caen en su día y hora de Bogotá (las de hoy,
+  mié 14, de 09:00 a 16:00), Clientes muestra 14/10/2026 para la visita de hoy y "Citas Hoy" = 5.
+
 ## [Fase 12] — 2026-10-14 — Negocio demo y capturas del panel (D-87)
 
 ### Cambios

@@ -3,6 +3,7 @@
 import { useMemo, useState } from "react";
 import { Input } from "@/components/ui/input";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
+import { formatFechaDB, formatInstanteBogota } from "@/lib/utils";
 
 type Cliente = {
   id: string;
@@ -46,9 +47,10 @@ export function ClientesTable({ initial }: { initial: Cliente[] }) {
               <TableCell>{c.nombre}</TableCell>
               <TableCell>{c.telefono}</TableCell>
               <TableCell>{c.totalVisitas}</TableCell>
-              <TableCell>{c.ultimaVisita ? new Date(c.ultimaVisita).toLocaleDateString("es-CO") : "—"}</TableCell>
+              {/* D-106: ultimaVisita es un instante (Bogotá); cita.fecha es DATE (sin correr de día). */}
+              <TableCell>{c.ultimaVisita ? formatInstanteBogota(c.ultimaVisita) : "—"}</TableCell>
               <TableCell className="text-xs text-white/60">
-                {c.citas.map((cita) => `${new Date(cita.fecha).toLocaleDateString("es-CO")} ${cita.servicio.nombre}`).join(" · ") || "Sin citas"}
+                {c.citas.map((cita) => `${formatFechaDB(cita.fecha)} ${cita.servicio.nombre}`).join(" · ") || "Sin citas"}
               </TableCell>
             </TableRow>
           ))}

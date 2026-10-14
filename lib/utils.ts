@@ -15,6 +15,34 @@ export function formatCOP(value: number | string): string {
   }).format(amount);
 }
 
+// D-106: las fechas de citas se resuelven en hora de Bogotá, nunca con la zona del servidor
+// (en Vercel el servidor está en UTC). Colombia no tiene horario de verano: el desfase es fijo.
+const ZONA_NEGOCIO = "America/Bogota";
+const DESFASE_BOGOTA = "-05:00";
+
+/** Fecha calendario de hoy en Bogotá (YYYY-MM-DD). */
+export function hoyEnBogota(ahora: Date = new Date()): string {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_NEGOCIO }).format(ahora);
+}
+
+/** Instante de una cita: su `fecha` (DATE, medianoche UTC) + minutos desde las 00:00, en hora de Bogotá. */
+export function instanteCita(fecha: Date, minutos: number): Date {
+  const dia = fecha.toISOString().slice(0, 10);
+  const hh = String(Math.floor(minutos / 60)).padStart(2, "0");
+  const mm = String(minutos % 60).padStart(2, "0");
+  return new Date(`${dia}T${hh}:${mm}:00${DESFASE_BOGOTA}`);
+}
+
+/** Muestra una columna DATE (guardada como medianoche UTC) sin correrla de día. */
+export function formatFechaDB(fecha: Date | string): string {
+  return new Date(fecha).toLocaleDateString("es-CO", { timeZone: "UTC" });
+}
+
+/** Muestra la fecha de un instante real (p. ej. `ultimaVisita`) en el calendario de Bogotá. */
+export function formatInstanteBogota(instante: Date | string): string {
+  return new Date(instante).toLocaleDateString("es-CO", { timeZone: ZONA_NEGOCIO });
+}
+
 export function toMinutes(date: Date): number {
   return date.getUTCHours() * 60 + date.getUTCMinutes();
 }
