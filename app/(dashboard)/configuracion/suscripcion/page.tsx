@@ -2,7 +2,12 @@ import { PagarSuscripcionButton } from "@/components/dashboard/suscripcion/pagar
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { getDashboardContext } from "@/lib/dashboard";
 import { prisma } from "@/lib/prisma";
-import { calcularPeriodoRenovacion, getAccesoSuscripcion, type EstadoAcceso } from "@/lib/suscripciones";
+import {
+  calcularPeriodoRenovacion,
+  ESTADO_PAGO_MONTO_INVALIDO,
+  getAccesoSuscripcion,
+  type EstadoAcceso,
+} from "@/lib/suscripciones";
 import { cn, formatCOP } from "@/lib/utils";
 
 const FECHA_BOGOTA = new Intl.DateTimeFormat("es-CO", { dateStyle: "long", timeZone: "America/Bogota" });
@@ -15,6 +20,8 @@ const ESTADO_PAGO_LABEL: Record<string, string> = {
   DECLINED: "Rechazado · no se cobró",
   VOIDED: "Anulado",
   ERROR: "No se cobró",
+  // D-78: cobrado, pero el monto no coincide con el plan; se concilia a mano.
+  [ESTADO_PAGO_MONTO_INVALIDO]: "En revisión",
 };
 const TITULO_TARJETA = "font-display text-2xl font-semibold leading-none tracking-tight";
 

@@ -22,8 +22,14 @@
   el formulario manda `null` y el esquema lo rechazaba (400). Ahora esos campos aceptan `null`.
   El caso nuevo falló antes (400) y pasa (200); `test-tenant-isolation.mts` 51/51.
 
+- **D-78** (con OK del usuario, toca `lib/suscripciones.ts`): un pago aprobado con monto o moneda que
+  no coinciden con el plan se guarda como `Pago` `MONTO_INVALIDO` ("En revisión" en la pantalla de
+  suscripción), sin activar nada. `test-wompi-suscripcion.mts`: el caso pasa a esperar 1 pago en
+  revisión y la suscripción pendiente; los ids de las transacciones simuladas incluyen el monto.
+  Falló con el código viejo (0 pagos) y pasa con el fix: 25/25; acceso 16/16; firmas 20/20.
+
 ### Deudas
-- Cerradas: D-70, D-94, D-104.
+- Cerradas: D-70, D-94, D-104, D-78.
 
 ## [D-80] — 2026-10-14 — Todo negocio nuevo nace con fecha de vencimiento (Fase 10)
 

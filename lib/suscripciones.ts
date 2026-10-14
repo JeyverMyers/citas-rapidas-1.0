@@ -11,6 +11,9 @@ const MS_POR_DIA = 24 * 60 * 60 * 1000;
 // a mano (pausada, suspendida, cancelada) no se revierten por pagar.
 const ESTADOS_QUE_EL_PAGO_ACTIVA: EstadoSuscripcion[] = ["pendiente", "activa", "vencida"];
 
+/** D-78: estado de un `Pago` aprobado por Wompi cuyo monto o moneda no coinciden con el plan. */
+export const ESTADO_PAGO_MONTO_INVALIDO = "MONTO_INVALIDO";
+
 export type ResultadoPago =
   | "activada" // pago aprobado: suscripción activa y vencimiento extendido
   | "registrado" // evento guardado sin activar (rechazado, anulado, error o ya activa)
@@ -109,7 +112,27 @@ export async function aplicarTransaccionWompi(
 
   const montoCorrecto =
     tx.currency === WOMPI_CURRENCY && tx.amount_in_cents === precioEnCentavos(suscripcion.plan.precio);
-  if (tx.status === "APPROVED" && !montoCorrecto) return "monto_invalido";
+  if (tx.status === "APPROVED" && !montoCorrecto) {
+    // D-78: el dinero se cobró pero no coincide con el plan: queda registrado para conciliar,
+    // sin activar nada. Un evento repetido choca con el wompiEventId único y se ignora.
+    try {
+      await prisma.pago.create({
+        data: {
+          negocioId: suscripcion.negocioId,
+          suscripcionId: suscripcion.id,
+          wompiEventId: `${tx.id}:${tx.status}`,
+          monto: tx.amount_in_cents / 100,
+          metodo: "wompi",
+          estado: ESTADO_PAGO_MONTO_INVALIDO,
+          referencia: tx.id,
+          payload,
+        },
+      });
+    } catch (error) {
+      if (!(error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002")) throw error;
+    }
+    return "monto_invalido";
+  }
 
   try {
     return await prisma.$transaction(async (db) => {

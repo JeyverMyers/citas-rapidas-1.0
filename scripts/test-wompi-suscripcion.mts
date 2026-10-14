@@ -46,7 +46,8 @@ try {
       data: { negocioId: negocio.id, planId: plan.id, wompiReference: `test_${suffix}_${(seq += 1)}` },
     });
   const tx = (reference: string, status: "PENDING" | "APPROVED" | "DECLINED", amount = monto) => ({
-    id: `tx-${suffix}-${reference}-${status}`,
+    // El monto va en el id: en Wompi, un pago con otro monto es otra transacción (D-78).
+    id: `tx-${suffix}-${reference}-${status}-${amount}`,
     reference,
     status,
     amount_in_cents: amount,
@@ -61,7 +62,13 @@ try {
 
   const s1 = await nuevaSuscripcion();
   record("Aprobado con monto alterado", "monto_invalido", await aplicarTransaccionWompi(tx(s1.wompiReference, "APPROVED", 100), payload, T0));
-  record("  → no se registró ningún pago", 0, await prisma.pago.count({ where: { negocioId: negocio.id } }));
+  // D-78: el cobro queda registrado para conciliar, sin activar nada.
+  const enRevision = await prisma.pago.findMany({ where: { negocioId: negocio.id }, select: { estado: true } });
+  record("  → queda 1 pago registrado", 1, enRevision.length);
+  record("  → con estado MONTO_INVALIDO", "MONTO_INVALIDO", enRevision[0]?.estado ?? "null");
+  record("  → la suscripción no se activó", "pendiente", (await prisma.suscripcion.findUniqueOrThrow({ where: { id: s1.id } })).estado);
+  record("  → mismo evento otra vez", "monto_invalido", await aplicarTransaccionWompi(tx(s1.wompiReference, "APPROVED", 100), payload, T0));
+  record("  → sigue habiendo 1 solo pago", 1, await prisma.pago.count({ where: { negocioId: negocio.id } }));
   record("  → el negocio sigue vencido", "vencida", (await estadoNegocio()).estadoSuscripcion);
 
   record("Pendiente: no activa", "registrado", await aplicarTransaccionWompi(tx(s1.wompiReference, "PENDING"), payload, T0));
@@ -75,7 +82,7 @@ try {
   record("Mismo evento otra vez", "duplicado", await aplicarTransaccionWompi(tx(s1.wompiReference, "APPROVED"), payload, T0));
   n = await estadoNegocio();
   record("  → el vencimiento no se extendió dos veces", iso(new Date(T0.getTime() + 30 * DIA_MS)), iso(n.fechaVencimiento));
-  record("  → un solo pago registrado", 1, await prisma.pago.count({ where: { negocioId: negocio.id } }));
+  record("  → un solo pago aprobado registrado", 1, await prisma.pago.count({ where: { negocioId: negocio.id, estado: "APPROVED" } }));
 
   const s2 = await nuevaSuscripcion();
   record("Rechazado", "registrado", await aplicarTransaccionWompi(tx(s2.wompiReference, "DECLINED"), payload, T0));
