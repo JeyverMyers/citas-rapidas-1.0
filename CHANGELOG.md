@@ -1,5 +1,26 @@
 # CHANGELOG
 
+## [Fase 15] — 2026-10-14 — D-71: checksum de migraciones (análisis, sin fix)
+
+### Hallazgos
+- `_prisma_migrations` guarda checksums que coinciden con los bytes actuales del disco: 0, 2 y 3
+  en LF; `1_enable_rls` en CRLF (git la guarda en LF).
+- Clon limpio en Linux (`core.autocrlf=false`, como Vercel): difiere `1_enable_rls`. Clon en
+  Windows (`core.autocrlf=true`): difieren 0, 2 y 3.
+- Prisma 5.22 compara con `script_matches_checksum` (prisma-engines), que acepta el archivo tal
+  cual, con CRLF→LF o con LF→CRLF. Réplica sobre los dos clones: 8/8 aceptadas.
+  `prisma migrate status` en ambos clones: "Database schema is up to date!" (exit 0).
+
+### Decisión
+- D-71 resuelta por verificación: opción (d), documentar sin tocar nada. Descartadas
+  `.gitattributes -text`, editar `_prisma_migrations` y regenerar migraciones.
+- Repetir la comprobación al subir Prisma de versión mayor.
+
+### Notas
+- Prisma corrió desde el proyecto apuntando al schema de cada clon: no se copió el `.env`.
+  Imprimió el host del pooler y la base, sin contraseña ni cadena de conexión.
+- Clones temporales en el scratchpad de la sesión, borrados al terminar.
+
 ## [Fase 14] — 2026-10-14 — Plan del test de reuso de `reference` en Wompi (D-88)
 
 ### Cambios

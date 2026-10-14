@@ -30,7 +30,7 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/AUDITORIA-FASE4.md` (segu
   con las pruebas de Wompi en sandbox), `12345-1` (prueba), 3 usuarios, 1 solicitud de contacto de
   prueba. **0 datos `test-*` sueltos** (verificado al cierre).
 - **Wompi:** verificado de punta a punta en sandbox (página de resultado y webhook con evento real).
-- **Deudas:** 115 registros · 58 abiertas · 47 resueltas · **1 crítica (D-114) · 5 altas** (D-15,
+- **Deudas:** 115 registros · 57 abiertas · 48 resueltas · **1 crítica (D-114) · 5 altas** (D-15,
   D-47, D-56, D-59, D-100).
 - **Árbol de git:** limpio al cierre. Rama `master`, sin `push` (todo local).
 
@@ -129,7 +129,7 @@ teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe 
    - **D-101** — resuelta (dominios acotados). Al implementar D-15, agregar a `next.config.mjs` el host exacto del storage.
    - **D-92** — cabeceras de seguridad; **D-91** — IP real en el rate limit; **D-100** —
      `NEXTAUTH_URL`/`NEXT_PUBLIC_APP_URL` con el dominio. Las tres dependen del hosting elegido.
-   - **D-71** — checksum de migraciones desde un clon limpio (D-80 ya resuelta en la Fase 10).
+   - **D-71** — resuelta por verificación (Fase 15): Prisma 5.22 tolera CRLF/LF. D-80 ya resuelta.
 4. **D-47 — Ley 1581:** texto legal (requiere abogado) y consentimiento en el wizard y en el
    formulario de contacto (toca `prisma/schema.prisma`, con OK). Sin esto el formulario no va a
    producción.

@@ -39,8 +39,8 @@
       sobrescribe `x-forwarded-for` (o usar su header propio). Sin esto, los límites se esquivan.
 - [ ] **D-80 — Fecha de vencimiento obligatoria** al crear un negocio desde el super-admin
       (`now() + 30 días`), para que ningún negocio nuevo quede con acceso indefinido.
-- [ ] **D-71 — Checksum de migraciones con CRLF.** Verificar `prisma migrate status` desde un
-      clon limpio antes de correr `migrate deploy` contra producción.
+- [x] **D-71 — Checksum de migraciones con CRLF.** Verificado (2026-10-14): Prisma 5.22 tolera las
+      diferencias de fin de línea; un clon limpio da "up to date". Sin fix (ver DEUDAS §6.12).
 
 ### 2.2 Bloqueantes legales
 
