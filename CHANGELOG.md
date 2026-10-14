@@ -18,8 +18,12 @@
   PNG se guardaba en `public/uploads/`; se borró) y pasan con el fix; `test-tenant-isolation.mts`
   50/50 · `test-booking-race.mts` 8/8. La detección reconoce el JPG y el PNG reales del proyecto.
 
+- D-104 (hallazgo de la fase): el panel no podía guardar la configuración con un campo vacío, porque
+  el formulario manda `null` y el esquema lo rechazaba (400). Ahora esos campos aceptan `null`.
+  El caso nuevo falló antes (400) y pasa (200); `test-tenant-isolation.mts` 51/51.
+
 ### Deudas
-- Cerradas: D-70, D-94.
+- Cerradas: D-70, D-94, D-104.
 
 ## [D-80] — 2026-10-14 — Todo negocio nuevo nace con fecha de vencimiento (Fase 10)
 

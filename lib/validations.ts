@@ -57,13 +57,14 @@ export const clienteSchema = z.object({
 });
 
 // D-94: largos máximos; antes cualquier texto llegaba a la DB y a la página pública.
+// D-104: el formulario manda los campos vacíos como null; se aceptan y se guardan vacíos.
 export const configNegocioSchema = z.object({
   nombre: z.string().min(2).max(80).optional(),
-  logoUrl: z.string().max(500).optional(),
+  logoUrl: z.string().max(500).nullish(),
   colorPrimario: z.string().regex(/^#([0-9A-Fa-f]{6})$/).optional(),
-  direccion: z.string().max(200).optional(),
-  whatsapp: z.string().max(20).optional(),
-  instagram: z.string().max(60).optional(),
+  direccion: z.string().max(200).nullish(),
+  whatsapp: z.string().max(20).nullish(),
+  instagram: z.string().max(60).nullish(),
 });
 
 // D-94: filtros de GET /api/citas. Una fecha imposible (2026-13-45) también se rechaza.

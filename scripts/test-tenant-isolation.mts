@@ -171,6 +171,8 @@ try {
   subidaFalsa.append("file", new Blob(["esto no es una imagen"], { type: "image/png" }), "falso.png");
   const subida = await fetch(`${BASE_URL}/api/upload`, { method: "POST", headers: { Cookie: cookie }, body: subidaFalsa });
   record("D-94: subir texto declarado como PNG → 400", 400, subida.status);
+  // D-104: el formulario de configuración manda los campos vacíos como null.
+  await check("D-104: config con campos vacíos (null) → 200", 200, "PATCH", "/api/negocios/config", { negocioId: A.negocioId, nombre: "Negocio a", logoUrl: null, whatsapp: null, instagram: null, direccion: null });
   await check("Control: disponibilidad propia", 200, "GET", `/api/disponibilidad?negocioId=${A.negocioId}&profesionalId=${A.profesionalId}&fecha=${FECHA}&duracion=30`);
 
   // --- Fase 7.4: acceso según el vencimiento de la suscripción de A ---
