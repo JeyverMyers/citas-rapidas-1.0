@@ -1,5 +1,24 @@
 # CHANGELOG
 
+## [Fase 12] — 2026-10-14 — Negocio demo y capturas del panel (D-87)
+
+### Cambios
+- `scripts/seed-demo.mts` (nuevo): crea y borra el negocio demo "Estudio Bella" (uñas) con datos
+  genéricos para capturas; la contraseña del admin se escribe en una ruta fuera del repo.
+- Capturas en `docs/screenshots/demo/` (fuera del repo): dashboard, agenda, profesionales,
+  servicios, clientes y finanzas a 1440 y 393 px, y el super-admin a 1440 px. El demo y el
+  super_admin temporal se borraron al terminar (verificado: 0 filas de demo o prueba).
+- Landing: se mantiene la agenda ilustrativa de `TurnoReverso` (recomendación; decisión del usuario).
+
+### Hallazgos
+- D-106 (Alta): la agenda muestra las citas un día antes en desarrollo (o 5 h antes con servidor
+  en UTC) por armar la fecha con la zona horaria del servidor; Clientes, un día antes.
+- D-107: barra del calendario en inglés y títulos de eventos cortados.
+- D-108: el panel se desborda en 393 px (clientes, agenda, servicios, profesionales).
+
+### Deudas
+- D-87 actualizada (capturas hechas; reemplazar la ilustrativa queda pendiente de decisión).
+
 ## [Fase 11] — 2026-10-14 — Fixes menores
 
 ### Cambios

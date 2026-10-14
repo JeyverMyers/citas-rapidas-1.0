@@ -59,14 +59,27 @@ reales.
 
 | Comando | Qué verifica | Requiere `npm run dev` |
 |---|---|---|
-| `npx tsx --tsconfig tsconfig.json scripts/test-tenant-isolation.mts` | 44 casos: un negocio no puede leer ni escribir datos de otro | Sí |
+| `npx tsx --tsconfig tsconfig.json scripts/test-tenant-isolation.mts` | 51 casos: un negocio no puede leer ni escribir datos de otro, más validaciones (D-70, D-94, D-104) | Sí |
 | `npx tsx --tsconfig tsconfig.json scripts/test-booking-race.mts` | 8 casos: reservas simultáneas, respuesta pública solo con `id` (D-89), cliente existente sin cambios (D-90) | Sí |
 | `npx tsx scripts/test-wompi-signature.mts` | Firmas de Wompi | No |
-| `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | 21 casos: activación de suscripciones con pagos simulados, incluidos dos pagos simultáneos (D-77) | No |
+| `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | 25 casos: activación de suscripciones con pagos simulados, dos pagos simultáneos (D-77) y monto inválido en revisión (D-78) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-acceso-suscripcion.mts` | 16 casos: acceso por vencimiento y días de gracia | No |
 
 `POST /api/citas` tiene un límite de 30 reservas por hora por IP: correr `test-booking-race` muchas
 veces seguidas lo agota (ver `docs/DEUDAS.md` §6.11 para destrabarlo).
+
+### 2.1 Negocio demo para capturas (D-87)
+
+`scripts/seed-demo.mts` crea "Estudio Bella" (`/c/demo-citas-rapidas`, nicho uñas): 3 profesionales,
+5 servicios, 8 clientes y 15 citas entre hace 3 días y dentro de 3, con nombres genéricos y
+teléfonos ficticios (`30000001xx`). **No se deja en la base:** mientras existe aparece en
+`/negocios`. Flujo: crear → capturar → borrar, en la misma sesión.
+
+- Crear: `npx tsx --tsconfig tsconfig.json scripts/seed-demo.mts crear --cred <ruta fuera del repo>.json`
+  (la contraseña del admin `demo-admin@example.test` se escribe solo en esa ruta).
+- Borrar: `npx tsx --tsconfig tsconfig.json scripts/seed-demo.mts borrar`.
+- Para entrar al panel con el demo: login y luego ir directo a `http://localhost:3000/<ruta>` (D-100).
+- Nunca correrlo contra producción.
 
 ---
 
