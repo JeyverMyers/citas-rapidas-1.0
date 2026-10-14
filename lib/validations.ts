@@ -82,6 +82,17 @@ export const horariosUpdateSchema = z.array(z.object({
     "La hora de cierre debe ser mayor a la de apertura"
   );
 
+// D-56: formulario "Quiero mi página" de la landing. `sitioWeb` es un señuelo anti-bots:
+// las personas no lo ven; si llega con contenido, el endpoint descarta la solicitud.
+export const solicitudContactoSchema = z.object({
+  nombre: z.string().trim().min(2, "Escribe tu nombre").max(80),
+  nombreNegocio: z.string().trim().min(2, "Escribe el nombre de tu negocio").max(80),
+  tipoNegocio: z.enum(["barberia", "unas", "spa", "tatuajes", "otro"]),
+  whatsapp: z.string().trim().regex(/^\+?[\d\s-]{7,20}$/, "Escribe un número de WhatsApp válido"),
+  mensaje: z.string().trim().max(500, "El mensaje es demasiado largo").optional(),
+  sitioWeb: z.string().optional(),
+});
+
 // Fase 7.2: el cliente solo elige el plan; monto y referencia los pone el servidor.
 export const wompiCheckoutSchema = z.object({
   planId: z.string().min(1),

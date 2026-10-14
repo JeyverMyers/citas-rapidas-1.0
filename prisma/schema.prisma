@@ -283,6 +283,21 @@ model Pago {
 
 // D-45: contador de rate limiting (ventana fija). Sin negocioId a propósito:
 // las claves son IP/email de visitantes anónimos, no datos de un tenant.
+// D-56: solicitudes del formulario de la landing ("Quiero mi página"). Sin negocioId a
+// propósito: es un dueño interesado que todavía no tiene negocio en la plataforma.
+model SolicitudContacto {
+  id            String      @id @default(uuid())
+  nombre        String
+  nombreNegocio String
+  tipoNegocio   TipoNegocio
+  whatsapp      String
+  mensaje       String?     @db.Text
+  atendida      Boolean     @default(false)
+  createdAt     DateTime    @default(now())
+
+  @@index([atendida, createdAt])
+}
+
 model RateLimit {
   key     String   @id // "<scope>:<ip|email>"
   count   Int      @default(1)
