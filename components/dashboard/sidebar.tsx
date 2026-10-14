@@ -35,31 +35,34 @@ export function Sidebar({ nombre, tipoNegocio, className, onNavigate }: { nombre
         <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
         <h2 className="font-display text-2xl">{nombre}</h2>
       </div>
-      <nav className="flex flex-1 flex-col gap-1">
+      <nav aria-label="Navegación del panel" className="flex flex-1 flex-col gap-1">
         {items.map((item) => {
           const Icon = item.icon;
-          const active = pathname === item.href;
+          // Las subrutas (p. ej. /configuracion/suscripcion) marcan a su sección como activa.
+          const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
           return (
             <Link
               key={item.href}
               href={item.href}
               onClick={onNavigate}
+              aria-current={active ? "page" : undefined}
               className={cn(
                 "flex items-center gap-3 rounded-lg px-3 py-2 text-sm",
                 active ? "bg-gold text-ink" : "text-white/70 hover:bg-white/5",
               )}
             >
-              <Icon className="h-4 w-4" />
+              <Icon className="h-4 w-4" aria-hidden="true" />
               {item.label}
             </Link>
           );
         })}
       </nav>
       <button
+        type="button"
         onClick={() => void signOut({ callbackUrl: "/login" })}
         className="mt-4 flex items-center gap-2 rounded-lg px-3 py-2 text-sm text-white/60 hover:bg-white/5"
       >
-        <LogOut className="h-4 w-4" />
+        <LogOut className="h-4 w-4" aria-hidden="true" />
         Salir
       </button>
     </aside>

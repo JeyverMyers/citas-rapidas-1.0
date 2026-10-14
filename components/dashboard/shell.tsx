@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Sidebar } from "@/components/dashboard/sidebar";
@@ -19,6 +19,16 @@ export function Shell({
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setOpen(false);
+  const menuButtonRef = useRef<HTMLButtonElement>(null);
+  const panelRef = useRef<HTMLDivElement>(null);
+  const wasOpen = useRef(false);
+
+  // Foco del drawer (D-31): al abrir va al panel; al cerrar vuelve al botón Menú.
+  useEffect(() => {
+    if (open) panelRef.current?.focus();
+    else if (wasOpen.current) menuButtonRef.current?.focus();
+    wasOpen.current = open;
+  }, [open]);
 
   // ESC cierra + bloqueo de scroll de fondo mientras el drawer esta abierto.
   useEffect(() => {
@@ -50,9 +60,11 @@ export function Shell({
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-white/10 bg-[#0F0F0F]/95 px-4 backdrop-blur md:px-8">
           <div className="flex items-center gap-3">
             <button
+              ref={menuButtonRef}
               type="button"
               onClick={() => setOpen(true)}
               aria-label="Abrir menú"
+              aria-expanded={open}
               className="-ml-2 p-2 md:hidden"
             >
               <Menu className="h-5 w-5" />
@@ -69,7 +81,14 @@ export function Shell({
       {open && (
         <div className="fixed inset-0 z-50 md:hidden">
           <div className="absolute inset-0 bg-black/60" onClick={close} aria-hidden="true" />
-          <div className="relative flex h-full w-72 max-w-[85vw] flex-col">
+          <div
+            ref={panelRef}
+            role="dialog"
+            aria-modal="true"
+            aria-label="Menú"
+            tabIndex={-1}
+            className="relative flex h-full w-72 max-w-[85vw] flex-col outline-none"
+          >
             <Sidebar nombre={nombre} tipoNegocio={tipoNegocio} className="w-full" onNavigate={close} />
             <button
               type="button"
