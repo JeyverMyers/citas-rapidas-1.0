@@ -1,5 +1,31 @@
 # CHANGELOG
 
+## [Quick wins] — 2026-10-14 — D-31, D-02, D-21, D-38 y D-55
+
+### Cambios
+- **D-31** (`a27a03d`): `components/dashboard/sidebar.tsx` con `<nav aria-label>`,
+  `aria-current="page"` (también en subrutas, p. ej. `/configuracion/suscripcion` marca
+  "Configuración") e íconos `aria-hidden`. `components/dashboard/shell.tsx`: el drawer móvil es
+  un `dialog` modal; el foco entra al panel al abrir y vuelve al botón Menú al cerrar
+  (`Escape` ya lo cerraba).
+- **D-02** (`28e5486`): `extractErrorMessage` pasa a `lib/utils.ts`; la usan el wizard,
+  `profesionales-crud.tsx` y el panel del super-admin (antes esos dos podían mostrar el objeto
+  de error de Zod crudo en el toast).
+- **D-21** (`93155d4`): el resumen del wizard dice "Cualquier <profesional del nicho> disponible",
+  igual que el paso de elegir profesional.
+- **D-38** (`3de5165`): salto de línea final en `components/super-admin/panel.tsx`.
+- **D-55** (`51f71cd`): README reescrito para Citas Rápidas, PostgreSQL/Supabase y el flujo real
+  de migraciones.
+
+### Verificación
+- `tsc --noEmit`: 0 errores después de cada commit.
+- D-21: medido en el navegador con el mismo marcado a 393 px: el texto ocupa 2 líneas, sin
+  desborde horizontal. No se llegó al resumen real para no crear un hold en la agenda de Zebulum.
+- D-31: sin probar en navegador (el panel requiere sesión).
+
+### Deudas
+- Cerradas: D-02, D-21, D-31, D-38, D-55.
+
 ## [D-77] — 2026-10-14 — Dos pagos aprobados a la vez ya no pierden un periodo
 
 ### Cambios
