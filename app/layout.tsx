@@ -2,23 +2,15 @@ import type { Metadata, Viewport } from "next";
 import { Inter, Oswald } from "next/font/google";
 import { Providers } from "@/components/providers";
 import { PwaRegister } from "@/components/pwa-register";
+import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
 
-// D-86: con metadataBase, los `alternates.canonical` relativos de cada página salen absolutos.
-const LOCAL_URL = "http://localhost:3000";
-function getMetadataBase(): URL {
-  try {
-    return new URL(process.env.NEXT_PUBLIC_APP_URL?.trim() || LOCAL_URL);
-  } catch {
-    return new URL(LOCAL_URL);
-  }
-}
-
 export const metadata: Metadata = {
-  metadataBase: getMetadataBase(),
+  // D-86: con metadataBase, los `alternates.canonical` relativos de cada página salen absolutos.
+  metadataBase: getSiteUrl(),
   title: "Citas Rápidas — Reservas para negocios",
   description: "SaaS multi-tenant white-label de reservas para negocios.",
   icons: {

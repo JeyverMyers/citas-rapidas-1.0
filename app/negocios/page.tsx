@@ -5,6 +5,7 @@ import type { TipoNegocio } from "@prisma/client";
 import { ESTADOS_SUSCRIPCION_BLOQUEADOS } from "@/lib/auth";
 import { getLabels, TIPO_NEGOCIO_OPCIONES } from "@/lib/nicho";
 import { prisma } from "@/lib/prisma";
+import { getSiteUrl, jsonLdNegocios, serializarJsonLd } from "@/lib/seo";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 
 const POR_PAGINA = 12;
@@ -67,9 +68,12 @@ export default async function NegociosPage({ searchParams }: Props) {
   const totalPaginas = Math.max(1, Math.ceil(negocios.length / POR_PAGINA));
   const paginaActual = Math.min(pagina, totalPaginas);
   const visibles = negocios.slice((paginaActual - 1) * POR_PAGINA, paginaActual * POR_PAGINA);
+  // serializarJsonLd escapa "<": los nombres los escribe cada negocio.
+  const jsonLd = serializarJsonLd(jsonLdNegocios(getSiteUrl(), visibles));
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
       <div className="mx-auto max-w-4xl px-5 py-10 md:px-8 md:py-16">
         <Link href="/" className="font-display text-lg uppercase tracking-wide text-brand">
           Citas Rápidas

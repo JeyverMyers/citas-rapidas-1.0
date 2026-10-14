@@ -4,6 +4,7 @@ import { ContactoForm } from "@/components/landing/contacto-form";
 import { TurnoReverso } from "@/components/landing/turno-reverso";
 import { getLabels, TIPO_NEGOCIO_OPCIONES } from "@/lib/nicho";
 import { prisma } from "@/lib/prisma";
+import { getSiteUrl, jsonLdLanding, serializarJsonLd } from "@/lib/seo";
 import { formatCOP } from "@/lib/utils";
 
 export const metadata: Metadata = {
@@ -54,9 +55,11 @@ function Corte() {
 export default async function HomePage() {
   const plan = await prisma.planSuscripcion.findFirst({ where: { activo: true }, orderBy: { precio: "asc" } });
   const precio = plan ? formatCOP(Number(plan.precio)) : null;
+  const jsonLd = jsonLdLanding(getSiteUrl(), plan ? { precio: Number(plan.precio), duracionDias: plan.duracionDias } : null);
 
   return (
     <main className="min-h-screen bg-background text-foreground">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLd) }} />
       {/* D-86: primer elemento enfocable; solo se ve al recibir el foco. */}
       <a
         href="#turno"
