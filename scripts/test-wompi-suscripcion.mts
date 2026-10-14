@@ -103,6 +103,24 @@ try {
   record("Dos pagos aprobados a la vez", "activada,activada", simultaneos.join(","));
   record("  → se suman los dos periodos (120 días)", iso(new Date(T0.getTime() + 120 * DIA_MS)), iso((await estadoNegocio()).fechaVencimiento));
 
+  // D-119: con la base lenta, el pago espera adentro de su transacción. Otra transacción retiene el
+  // candado de renovación del negocio 7 s: con el timeout por defecto de Prisma (5 s) el pago fallaba.
+  const s7 = await nuevaSuscripcion();
+  const retencion = prisma.$transaction(
+    async (t) => {
+      await t.$executeRaw`SELECT pg_advisory_xact_lock(hashtext(${`renovacion:${negocio.id}`}))`;
+      await t.$executeRaw`SELECT pg_sleep(7)`;
+    },
+    { timeout: 20_000 },
+  );
+  await new Promise((r) => setTimeout(r, 1000)); // que la retención tome el candado primero
+  const conEspera = await aplicarTransaccionWompi(tx(s7.wompiReference, "APPROVED"), payload, unDiaDespues).catch(
+    (error: unknown) => `error: ${error instanceof Error ? error.message.slice(0, 60) : String(error)}`,
+  );
+  await retencion;
+  record("Pago que espera 7 s el candado (D-119)", "activada", conEspera);
+  record("  → suma su periodo (150 días)", iso(new Date(T0.getTime() + 150 * DIA_MS)), iso((await estadoNegocio()).fechaVencimiento));
+
   await prisma.negocio.update({ where: { id: negocio.id }, data: { estadoSuscripcion: "pausada" } });
   const s4 = await nuevaSuscripcion();
   record("Pago de un negocio pausado por el super-admin", "activada", await aplicarTransaccionWompi(tx(s4.wompiReference, "APPROVED"), payload, unDiaDespues));

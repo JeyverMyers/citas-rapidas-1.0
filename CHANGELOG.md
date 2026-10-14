@@ -1,5 +1,20 @@
 # CHANGELOG
 
+## [D-119] — 2026-10-14 — Timeout de 15 s en la transacción del pago de Wompi
+
+### Cambios (con OK del usuario; `lib/suscripciones.ts` es límite duro)
+- `aplicarTransaccionWompi()`: `prisma.$transaction(…, { timeout: 15_000 })` (antes, 5 s por
+  defecto). Con el pooler lento, un webhook podía fallar y el pago aplicarse recién en el reintento
+  de Wompi.
+
+### Verificación
+- `test-wompi-suscripcion.mts` suma 2 casos: otra transacción retiene 7 s el candado
+  `renovacion:<negocioId>`. Con el código viejo, el pago fallaba y el vencimiento no avanzaba
+  (25/27); con el fix, se activa y suma sus 30 días (27/27). `tsc` 0 errores.
+
+### Nota
+- No se tocó `maxWait` (espera de una conexión libre, 2 s por defecto): queda anotado en D-119.
+
 ## [D-117] — 2026-10-14 — Sin "SaaS multi-tenant" en textos que ve la gente
 
 ### Cambios (con OK del usuario; el manifest es límite duro)

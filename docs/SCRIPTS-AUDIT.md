@@ -15,7 +15,7 @@ app en `http://localhost:3000` (requiere `npm run dev` o `npm run start`).
 | `seed-demo.mts` | Negocio demo "Estudio Bella" para capturas (D-87) | Sí | Crea y borra **solo** el negocio con slug `demo-citas-rapidas` | No | ⚠️ Con cuidado | Mientras existe, aparece en `/negocios`. Escribe la contraseña en la ruta de `--cred` (fuera del repo) |
 | `test-tenant-isolation.mts` | 51 casos de aislamiento multi-tenant (D-42) | Sí | Crea y borra negocios `test-iso-*` | Sí | ✅ (dev) | Cambia el vencimiento de su propio negocio de prueba. Usa 1 login (límite 10 / 15 min) |
 | `test-booking-race.mts` | 11 casos: reservas simultáneas y anti-spam (D-01, D-89, D-90, D-111) | Sí | Crea y borra negocios `test-race-*` | Sí | ✅ (dev) | Hace ~13 reservas por corrida: el límite es 30 por hora por IP (§6.11) |
-| `test-wompi-suscripcion.mts` | 25 casos de activación de suscripciones (Fase 7.2) | Sí | Crea y borra negocios y planes `test-wompi-*` | No | ✅ (dev) | No llama a Wompi ni usa llaves |
+| `test-wompi-suscripcion.mts` | 27 casos de activación de suscripciones (Fase 7.2, D-119) | Sí | Crea y borra negocios y planes `test-wompi-*` | No | ✅ (dev) | No llama a Wompi ni usa llaves |
 | `test-wompi-signature.mts` | Firmas de Wompi contra los ejemplos de su documentación | No | No | No | ✅ | Contiene los secretos **de ejemplo publicados** por Wompi (no reales): un escáner de secretos podría marcarlos |
 | `test-acceso-suscripcion.mts` | 16 casos de acceso por vencimiento y gracia | No | No | No | ✅ | Pura |
 | `test-fechas.mts` | 8 casos de fechas en hora de Bogotá (D-106) | No | No | No | ✅ | Correr también con `TZ=UTC` |

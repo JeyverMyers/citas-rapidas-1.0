@@ -30,8 +30,8 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 - **Base de datos (verificado al cierre):** 4 migraciones aplicadas, RLS sin policies en todas las
   tablas. 2 negocios (`Zebulum-Barber`, real con pruebas de Wompi en sandbox; `12345-1`, de prueba),
   3 usuarios, 3 citas, 1 solicitud de contacto de prueba. **0 datos `test-*` ni `demo-*` sueltos.**
-- **Deudas:** 119 registros · 60 abiertas · 49 resueltas · **1 crítica (D-114, mitigación activa) ·
-  5 altas** (D-15, D-47, D-56, D-59, D-100) · 17 medias · 37 bajas.
+- **Deudas:** 119 registros · 59 abiertas · 50 resueltas · **1 crítica (D-114, mitigación activa) ·
+  5 altas** (D-15, D-47, D-56, D-59, D-100) · 17 medias · 36 bajas.
 - **Wompi:** ✅ de punta a punta en sandbox (resultado + webhook). Pendiente la prueba de reuso de
   `reference` (D-88).
 - **Landing y páginas públicas:** ✅ Lighthouse 100/100/100 (accesibilidad, buenas prácticas, SEO)
@@ -69,7 +69,7 @@ corren sin pedir OK porque no tocan datos reales. Inventario y riesgos: `docs/SC
 | `npx tsx --tsconfig tsconfig.json scripts/test-tenant-isolation.mts` | 51 casos: un negocio no puede leer ni escribir datos de otro, más validaciones (D-70, D-94, D-104) | Sí |
 | `npx tsx --tsconfig tsconfig.json scripts/test-booking-race.mts` | 11 casos: reservas simultáneas, respuesta pública solo con `id` (D-89), cliente existente sin cambios (D-90), rechazos del anti-spam (D-111) | Sí |
 | `npx tsx scripts/test-wompi-signature.mts` | 20 casos: firmas de Wompi | No |
-| `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | 25 casos: activación de suscripciones, dos pagos simultáneos (D-77), monto inválido (D-78) | No |
+| `npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts` | 27 casos: activación de suscripciones, dos pagos simultáneos (D-77), monto inválido (D-78), pago que espera 7 s el candado (D-119) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-acceso-suscripcion.mts` | 16 casos: acceso por vencimiento y días de gracia | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-fechas.mts` | 8 casos: fechas en hora de Bogotá (D-106); correr también con `TZ=UTC` | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-seo.mts` | 15 casos: JSON-LD (escape de `<`), sitemap y robots | No |
@@ -93,7 +93,7 @@ corren sin pedir OK porque no tocan datos reales. Inventario y riesgos: `docs/SC
 | 7 | test-optimizador | 8/8 | ✅ |
 | 8 | test-assets | 12/12 | ✅ |
 | 9 | test-wompi-signature | 20/20 | ✅ |
-| 10 | test-wompi-suscripcion | 25/25 | ✅ al reintentar (1ª: timeout de transacción por latencia, D-119) |
+| 10 | test-wompi-suscripcion | 25/25 | ✅ al reintentar (1ª: timeout de transacción por latencia, D-119; hoy 27 casos con el fix) |
 | 11 | test-acceso-suscripcion | 16/16 | ✅ |
 | 12 | test-tenant-isolation | 51/51 | ✅ |
 | 13 | test-booking-race | 11/11 | ✅ |
@@ -149,7 +149,7 @@ sesión.
 | 3 | **D-47: Ley 1581** | Con abogado. Consentimiento en wizard y contacto (toca el schema, con OK) |
 | 4 | **D-15: storage externo** | Supabase Storage (`docs/STORAGE-OPTIONS.md`), 3-4 h. Agregar el host exacto en `next.config.mjs` (D-101) |
 | 5 | **Decisiones del usuario** | Sección 5 |
-| 6 | **Pre-deploy:** D-91 (IP real), D-92 (cabeceras), D-100 (URLs con el dominio), D-118 (guardia de pruebas), D-119 (timeout del pago) | D-91, D-92 y D-100 dependen del hosting |
+| 6 | **Pre-deploy:** D-91 (IP real), D-92 (cabeceras), D-100 (URLs con el dominio), D-118 (guardia de pruebas) | D-91, D-92 y D-100 dependen del hosting |
 | 7 | **Fase 8: deploy real** | Después de todo lo anterior |
 | 8 | Visual | D-87, D-97, D-98, D-99, D-73, D-107, D-108, D-110 (con las skills de diseño) |
 
@@ -157,12 +157,7 @@ sesión.
 
 **D-117:** aplicada el 2026-10-14 (manifest y pie de la página de negocio).
 
-**D-119 — Timeout de la transacción del pago (`lib/suscripciones.ts`, línea 198, límite duro):**
-```diff
--    });
-+    }, { timeout: 15_000 });
-```
-Cierre de `prisma.$transaction(async (db) => { … })` en `aplicarTransaccionWompi`.
+**D-119:** aplicada el 2026-10-14 (timeout de 15 s en la transacción del pago).
 
 **D-88 — Segundo cobro sobre la misma `reference` (`lib/suscripciones.ts`, límite duro):** hoy un
 APPROVED sobre una suscripción ya `activa` devuelve `"registrado"` sin extender. Opción 1: extender

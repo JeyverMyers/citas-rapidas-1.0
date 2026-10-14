@@ -195,7 +195,7 @@ export async function aplicarTransaccionWompi(
         },
       });
       return "activada";
-    });
+    }, { timeout: 15_000 });
   } catch (error) {
     if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === "P2002") return "duplicado";
     throw error;
