@@ -55,7 +55,8 @@
       2026-10-13 (`docs/DEUDAS.md` §6.10), y las contraseñas memorables de desarrollo (§6.6).
 - [ ] **`NEXTAUTH_SECRET` nuevo** para producción (más de 32 caracteres aleatorios); no reusar el
       de desarrollo.
-- [ ] **D-100 — `NEXTAUTH_URL` y `NEXT_PUBLIC_APP_URL`** con el dominio real (no el túnel de ngrok).
+- [x] **D-100 — `NEXTAUTH_URL` y `NEXT_PUBLIC_APP_URL`** con el dominio real (no el túnel de ngrok).
+      Desarrollo: `NEXTAUTH_URL` en localhost (2026-10-15). Producción: cargarlas en Railway antes del build.
 - [ ] **Wompi a producción:** `WOMPI_ENV="production"` y las cuatro llaves `pub_prod_…`,
       `prv_prod_…`, `prod_integrity_…`, `prod_events_…`. La app se niega a cobrar si no coinciden
       (`getWompiConfig()`).

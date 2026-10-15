@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [D-100] — 2026-10-15 — NEXTAUTH_URL a localhost para desarrollo (Fase 8.1)
+
+### Cambios (con OK del usuario; `.env` es límite duro y no se versiona)
+- `.env` de desarrollo: `NEXTAUTH_URL="http://localhost:3000"` (antes, el túnel de ngrok). Respaldo
+  del archivo en el scratchpad de la sesión, fuera del repo. `NEXT_PUBLIC_APP_URL` sigue con el
+  túnel para las pruebas de Wompi.
+
+### Verificación
+- `/api/auth/providers`: `signinUrl` y `callbackUrl` en `http://localhost:3000`.
+  `test-tenant-isolation` 51/51 (login por API).
+
 ## [D-92] — 2026-10-15 — Cabeceras de seguridad HTTP (Fase 8.1)
 
 ### Cambios
