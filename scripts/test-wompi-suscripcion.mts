@@ -5,7 +5,10 @@
 // Uso:  npx tsx --tsconfig tsconfig.json scripts/test-wompi-suscripcion.mts
 import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import { exigirBaseDeDesarrollo } from "./guardia-db.mts";
 
+// D-118: abortar antes de cualquier consulta si la base no es de desarrollo.
+exigirBaseDeDesarrollo();
 const mod = await import("../lib/suscripciones.ts");
 const { aplicarTransaccionWompi, precioEnCentavos } = (mod.default ?? mod) as typeof import("../lib/suscripciones");
 

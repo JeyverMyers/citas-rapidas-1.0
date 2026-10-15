@@ -30,8 +30,8 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 - **Base de datos (verificado al cierre):** 4 migraciones aplicadas, RLS sin policies en todas las
   tablas. 2 negocios (`Zebulum-Barber`, real con pruebas de Wompi en sandbox; `12345-1`, de prueba),
   3 usuarios, 3 citas, 1 solicitud de contacto de prueba. **0 datos `test-*` ni `demo-*` sueltos.**
-- **Deudas:** 119 registros · 59 abiertas · 50 resueltas · **1 crítica (D-114, mitigación activa) ·
-  5 altas** (D-15, D-47, D-56, D-59, D-100) · 17 medias · 36 bajas.
+- **Deudas:** 119 registros · 58 abiertas · 51 resueltas · **1 crítica (D-114, mitigación activa) ·
+  5 altas** (D-15, D-47, D-56, D-59, D-100) · 17 medias · 35 bajas.
 - **Wompi:** ✅ de punta a punta en sandbox (resultado + webhook). Pendiente la prueba de reuso de
   `reference` (D-88).
 - **Landing y páginas públicas:** ✅ Lighthouse 100/100/100 (accesibilidad, buenas prácticas, SEO)
@@ -61,7 +61,8 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 
 Apuntan al proyecto de Supabase del `.env` (hoy el único, que hace de desarrollo). Crean datos
 temporales con prefijo `test-` y los borran. **Nunca correrlas contra producción**
-(`docs/DEPLOY-PLAN.md` §3.3; hoy no hay guardia en el código: D-118). Decidido el 2026-10-14: se
+(`docs/DEPLOY-PLAN.md` §3.3). Desde D-118 los scripts con base abortan si `DATABASE_URL` no es de
+desarrollo (`scripts/guardia-db.mts`; forzar con `PERMITIR_PRUEBAS_DB=1`). Decidido el 2026-10-14: se
 corren sin pedir OK porque no tocan datos reales. Inventario y riesgos: `docs/SCRIPTS-AUDIT.md`.
 
 | Comando | Qué verifica | Requiere `npm run dev` |
@@ -75,6 +76,7 @@ corren sin pedir OK porque no tocan datos reales. Inventario y riesgos: `docs/SC
 | `npx tsx --tsconfig tsconfig.json scripts/test-seo.mts` | 15 casos: JSON-LD (escape de `<`), sitemap y robots | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-antispam.mts` | 9 casos: señuelo y tiempo mínimo de las reservas (D-111) | No |
 | `npx tsx --tsconfig tsconfig.json scripts/test-whatsapp-plataforma.mts` | 7 casos: enlace de WhatsApp de la plataforma | No |
+| `npx tsx scripts/test-guardia-db.mts` | 9 casos: la guardia de los scripts con base solo permite desarrollo (D-118) | No |
 | `npx tsx scripts/test-404.mts` | 10 casos: la 404 no manda a ningún negocio (D-109) | Sí |
 | `npx tsx scripts/test-metadatos.mts` | 17 casos: título, descripción y canonical; login con `noindex`; sin jerga en manifest y pie (D-117) | Sí |
 | `npx tsx scripts/test-optimizador.mts` | 8 casos: optimizador de imágenes acotado (D-101); necesita internet | Sí |
@@ -149,7 +151,7 @@ sesión.
 | 3 | **D-47: Ley 1581** | Con abogado. Consentimiento en wizard y contacto (toca el schema, con OK) |
 | 4 | **D-15: storage externo** | Supabase Storage (`docs/STORAGE-OPTIONS.md`), 3-4 h. Agregar el host exacto en `next.config.mjs` (D-101) |
 | 5 | **Decisiones del usuario** | Sección 5 |
-| 6 | **Pre-deploy:** D-91 (IP real), D-92 (cabeceras), D-100 (URLs con el dominio), D-118 (guardia de pruebas) | D-91, D-92 y D-100 dependen del hosting |
+| 6 | **Pre-deploy:** D-91 (IP real), D-92 (cabeceras), D-100 (URLs con el dominio) | D-91, D-92 y D-100 dependen del hosting |
 | 7 | **Fase 8: deploy real** | Después de todo lo anterior |
 | 8 | Visual | D-87, D-97, D-98, D-99, D-73, D-107, D-108, D-110 (con las skills de diseño) |
 
@@ -197,8 +199,8 @@ también (si `suscripcion.wompiTransactionId !== tx.id`); opción 2: guardar el 
   2026-10-13, `docs/DEUDAS.md` §6.10).
 - **Pooler de Supabase:** cortes transitorios (P1001) que rompen requests y el build; protocolo en
   `docs/DEUDAS.md` §6.8. La landing lee la base al compilar (D-115).
-- **Pruebas sin guardia contra producción (D-118):** verificar a qué proyecto apunta el `.env` antes
-  de correrlas.
+- **Guardia de pruebas (D-118):** `scripts/guardia-db.mts` solo permite el proyecto de desarrollo.
+  **No agregar el proyecto de producción** a `PROYECTOS_DE_DESARROLLO`.
 - **`next/og` en Windows:** en el runtime de Node no carga su fuente; las imágenes usan `edge` (D-116).
 - **No actualizar Prisma** a 8.x (D-64). Al subir de versión mayor, repetir la comprobación de D-71.
 - **Patrón de fuga entre negocios a vigilar:** todo `update`/`delete` lleva `where: { id, negocioId }`;

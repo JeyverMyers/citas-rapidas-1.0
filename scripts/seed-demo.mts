@@ -15,10 +15,13 @@ import { writeFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
 import { PrismaClient, type EstadoCita } from "@prisma/client";
 import { instanteCita, toMinutes } from "@/lib/utils";
+import { exigirBaseDeDesarrollo } from "./guardia-db.mts";
 
 const SLUG = "demo-citas-rapidas";
 const ADMIN_EMAIL = "demo-admin@example.test";
 const DIA_MS = 24 * 60 * 60 * 1000;
+// D-118: abortar antes de cualquier consulta si la base no es de desarrollo.
+exigirBaseDeDesarrollo();
 const prisma = new PrismaClient();
 
 const hora = (hhmm: string) => new Date(`1970-01-01T${hhmm}:00.000Z`);

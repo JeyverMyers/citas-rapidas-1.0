@@ -6,6 +6,7 @@
 //       npx tsx scripts/test-booking-race.mts
 import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
+import { exigirBaseDeDesarrollo } from "./guardia-db.mts";
 
 const BASE_URL = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 const PREFIX = "test-race-";
@@ -13,6 +14,8 @@ const FECHA = new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().slic
 const DURACION_MIN = 30;
 const SIMULTANEAS = 4;
 
+// D-118: abortar antes de cualquier consulta si la base no es de desarrollo.
+exigirBaseDeDesarrollo();
 const prisma = new PrismaClient();
 
 async function cleanup() {

@@ -1,5 +1,23 @@
 # CHANGELOG
 
+## [D-118] — 2026-10-14 — Guardia contra producción en los scripts con base de datos
+
+### Cambios
+- `scripts/guardia-db.mts` (nuevo): `exigirBaseDeDesarrollo()` lee `DATABASE_URL` (entorno o `.env`),
+  saca el project-ref de Supabase (usuario `postgres.<ref>` del pooler o host `db.<ref>.supabase.co`)
+  y aborta con exit 1 si no está en `PROYECTOS_DE_DESARROLLO` ni es una base local, salvo
+  `PERMITIR_PRUEBAS_DB=1`. Nunca imprime la URL.
+- La llaman al empezar, antes de cualquier consulta: `test-tenant-isolation`, `test-booking-race`,
+  `test-wompi-suscripcion` y `seed-demo`.
+
+### Verificación
+- `test-guardia-db.mts` (nuevo) 9/9: falló antes de crear la guardia.
+- Con un `DATABASE_URL` ajeno en el entorno, los 4 scripts abortan con exit 1 y un mensaje que no
+  muestra la URL. Con el `.env` real: `test-tenant-isolation` 51/51, `test-booking-race` 11/11,
+  `test-wompi-suscripcion` 27/27.
+- Durante la verificación se corrompió otra vez el caché `.next` del servidor de desarrollo; se
+  regeneró (no relacionado con el cambio).
+
 ## [D-119] — 2026-10-14 — Timeout de 15 s en la transacción del pago de Wompi
 
 ### Cambios (con OK del usuario; `lib/suscripciones.ts` es límite duro)

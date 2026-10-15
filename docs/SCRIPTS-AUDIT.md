@@ -22,6 +22,8 @@ app en `http://localhost:3000` (requiere `npm run dev` o `npm run start`).
 | `test-antispam.mts` | 9 casos de señuelo y tiempo mínimo (D-111) | No | No | No | ✅ | Pura |
 | `test-whatsapp-plataforma.mts` | 7 casos del enlace de WhatsApp | No | No | No | ✅ | Pura |
 | `test-seo.mts` | 15 casos de JSON-LD, sitemap y robots | No | No | No | ✅ | Pura |
+| `guardia-db.mts` | Guardia compartida de los scripts con base (D-118) | Lee `DATABASE_URL` | No | No | ✅ | No imprime la URL |
+| `test-guardia-db.mts` | 9 casos de la guardia | No | No | No | ✅ | Pura, con URLs inventadas |
 | `test-404.mts` | 10 casos de la página 404 (D-109) | No | No | Sí | ✅ | Solo GET |
 | `test-metadatos.mts` | 15 casos de títulos, descripciones y canonical | No | No | Sí | ✅ | Solo GET; toma un negocio del sitemap |
 | `test-optimizador.mts` | 8 casos del optimizador de imágenes (D-101) | No | No | Sí | ✅ | Solo GET; necesita internet |
@@ -44,10 +46,10 @@ Todas acotadas a datos que el propio script creó:
 
 ## Riesgos
 
-1. **Ninguna prueba se protege contra producción (D-118).** Usan el `DATABASE_URL` del `.env`: si
-   apunta al proyecto de producción, crean y borran datos `test-*` allí, y las reservas de prueba
-   consumen el límite por IP. Hoy la única barrera es la regla escrita ("nunca contra producción",
-   `docs/DEPLOY-PLAN.md` §3.3).
+1. ~~**Ninguna prueba se protege contra producción (D-118).**~~ **Resuelto el 2026-10-14:** las 3
+   pruebas con base y `seed-demo.mts` llaman a `exigirBaseDeDesarrollo()` (`scripts/guardia-db.mts`)
+   antes de cualquier consulta; abortan si `DATABASE_URL` no es del proyecto de desarrollo o local,
+   salvo `PERMITIR_PRUEBAS_DB=1`. Prueba: `test-guardia-db.mts`.
 2. **`migrate-mariadb-to-supabase.mjs` imprime contraseñas en la terminal** (`console.table` de las
    credenciales nuevas). Es seguro de re-ejecutar contra la base actual (aborta porque ya hay datos),
    pero contra un proyecto **vacío** (por ejemplo, el de producción recién creado) migraría la base
@@ -66,9 +68,8 @@ solo crean y borran sus propios datos con prefijo.
 
 ## Recomendaciones
 
-1. **D-118:** agregar en las 3 pruebas con base de datos y en `seed-demo.mts` una guardia al empezar
-   que aborte si el host de `DATABASE_URL` no es el del proyecto de desarrollo (o si falta una
-   variable explícita como `PERMITIR_PRUEBAS_DB=1`). Un helper compartido en `scripts/`.
+1. ~~**D-118:** guardia contra producción.~~ Aplicada (`scripts/guardia-db.mts`). Al crear el
+   proyecto de producción, **no** agregarlo a `PROYECTOS_DE_DESARROLLO`.
 2. **`migrate-mariadb-to-supabase.mjs`:** decidir si se archiva o se borra (ya no hay MariaDB en el
    flujo). Si se conserva, escribir las contraseñas en un archivo fuera del repo (como hace
    `seed-demo.mts --cred`) en lugar de imprimirlas.

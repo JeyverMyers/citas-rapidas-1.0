@@ -23,7 +23,7 @@ Confirmame que leíste y esperá mi "arrancá".
 ## Contexto
 
 - Fase pre-deploy. Wompi funciona de punta a punta en sandbox.
-- Deudas: 119 registros · 59 abiertas · 1 crítica (**D-114**: Next 14.2.35 sin parches de
+- Deudas: 119 registros · 58 abiertas · 1 crítica (**D-114**: Next 14.2.35 sin parches de
   seguridad, mitigación activa) · 5 altas (D-15, D-47, D-56, D-59, D-100).
 - Pruebas: 13/13 en verde en la última corrida (`docs/HANDOFF.md` §2).
 - Pendientes: decisiones de negocio (hosting, dominio, Supabase Pro, Zebulum, fecha de Next 15),
@@ -40,7 +40,7 @@ Elegí una:
   son la red. Revisar NextAuth 4 y `next/og` (D-116).
 - **(C) Storage externo (D-15)** → 3-4 h, Supabase Storage; agregar el host exacto en
   `next.config.mjs` (D-101).
-- **(D) Pre-deploy** → D-91, D-92, D-100 (dependen del hosting), D-118 (guardia de pruebas).
+- **(D) Pre-deploy** → D-91, D-92, D-100 (dependen del hosting).
 
 ## Reglas
 
