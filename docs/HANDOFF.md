@@ -1,6 +1,6 @@
 # HANDOFF — Citas Rápidas
 
-> **Sesión cerrada:** 2026-10-15 — Fase 8: deploy a Railway en producción, verificado (+ D-121).
+> **Sesión cerrada:** 2026-10-15 — Fase 8 (deploy a Railway) + D-47 + Fase 1 del rediseño: páginas públicas en el mundo Dock.
 > **Para quién:** el agente que retome el proyecto.
 > **Mantenimiento:** reemplazar este archivo al cierre de cada sesión; el historial vive en `CHANGELOG.md`.
 > **Prompt de apertura para la próxima sesión:** `docs/NEXT-SESSION.md`.
@@ -35,18 +35,27 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
     RLS, 4 migraciones, bucket `media`, Plan Básico y super_admin `owner@barberflow.com` (contraseña
     en `.claude/credenciales-prod.json`, ignorado por git). El usuario ya creó 1 negocio con su admin.
   - Wompi en **sandbox** (`WOMPI_ENV=sandbox`). Falta configurar la URL de eventos en el panel.
+  - 5 migraciones aplicadas (la 5.ª, `4_consentimiento_datos` de D-47, la corrió el pre-deploy).
 - **Desarrollo:** proyecto Supabase **"Citas rapidas"** (`fkxvfwlkvzixecddqiue`), el del `.env` local.
   Tras el incidente del seed (DEUDAS §6.14) quedan 2 cuentas (`.claude/credenciales-dev.json`) y
   Zebulum sin servicios ni profesionales.
-- **Deudas:** 121 registros · 54 abiertas · 57 resueltas · **1 crítica (D-114, mitigación activa) ·
-  3 altas** (D-47, D-56, D-59) · 15 medias · 35 bajas.
+- **Deudas:** 127 registros · 57 abiertas · 60 resueltas · **1 crítica (D-114, mitigación activa) ·
+  1 alta** (D-59) · 18 medias · 37 bajas.
 - **Wompi:** ✅ de punta a punta en sandbox (resultado + webhook). Pendiente la prueba de reuso de
   `reference` (D-88).
-- **Landing y páginas públicas:** ✅ Lighthouse 100/100/100 (accesibilidad, buenas prácticas, SEO)
-  en móvil y escritorio sobre el build de producción. JSON-LD, sitemap, robots, 404, imágenes para
-  compartir, anti-spam en reservas.
+- **Dos mundos visuales (`docs/DESIGN.md`):**
+  - **Dock (claro, cobalto, Figtree):** `/`, `/negocios`, `/login`, `/privacidad` y `/terminos`. Piezas
+    compartidas: `MundoDock` (`components/landing/dock/mundo-dock.tsx`: fuente + `.mundo-dock` +
+    encabezado y pie opcionales) y `components/landing/dock/estilos.ts` (píldoras, títulos, tarjetas,
+    campos). Landing y D-47 verificados en producción; `/negocios`, `/login` y legales verificados en
+    local (escritorio 1440 y celular 375).
+  - **Oscuro y dorado (Oswald + Inter):** panel del negocio, super-admin y `/c/[slug]` (incluido el
+    wizard). Verificado con sesión local que el panel y el super-admin no cambiaron (`#0F0F0F`, `--brand`
+    dorado, Oswald, sin `.mundo-dock`).
+- **D-47 (Ley 1581):** casilla obligatoria en reserva y contacto, constancia en la base, `/privacidad`
+  y `/terminos` con los datos reales del responsable (`lib/legal.ts`). Pendiente: revisión legal.
 - **Panel de suscripción:** ✅ rediseñado con tokens (Fase 4).
-- **Deploy:** ✅ en Railway, verificado (ver §1.2). Abrir al público: pendiente de D-47 y D-114.
+- **Deploy:** ✅ en Railway, verificado (ver §1.2). Abrir al público: pendiente de D-114 y de la revisión legal.
 - **Árbol de git:** limpio al cierre, `master` igual a `origin/master`. El usuario hace los `push`;
   el agente nunca.
 
@@ -65,6 +74,10 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 | Cierre final | D-117 a D-119, §6.8 ampliada, `docs/SCRIPTS-AUDIT.md`, corrida completa de pruebas, este archivo, `docs/NEXT-SESSION.md` |
 | Fase 8 (2026-10-15, preparación Railway) | D-118 cerrada; D-91 (IP desde la derecha), D-92 (cabeceras), D-100 (`NEXTAUTH_URL` local), D-120 (seed con frenos), D-15 (Supabase Storage); build con `prisma generate`, `db:deploy`, Node 22, `sharp`; `docs/DEPLOY-RAILWAY.md`. **Incidente:** el seed borró datos de desarrollo (DEUDAS §6.14) |
 | Fase 8 (2026-10-15, deploy) | Puerto del dominio 1505 → 8080; pre-deploy `db:deploy` (tablas creadas); healthcheck `/login`; datos iniciales (SQL corrido por el usuario); **D-121** (IP desde `x-real-ip` en Railway, `c05c0b0`) verificada en producción |
+| D-47 (`d6709cf`) | Autorización de datos: casilla, constancia en `Cita`/`SolicitudContacto` (migración 4), `/privacidad`, `/terminos`. Datos reales del responsable en `10674c0` (usuario) |
+| Rediseño landing (`a473980`) | D-56 + D-122: mundo Dock, pestañas por nicho que tiñen el hero y re-arman la maqueta, formulario con vista previa en vivo; revisión de cierre del skill en dos rondas |
+| Fase 1 (`6b307ca`) | `/negocios`, `/login`, `/privacidad`, `/terminos` en el mundo Dock; `MundoDock` y `estilos.ts` compartidos |
+| Deudas (`16e1b94`) | D-123 a D-127: mitigaciones contra el sobrecupo (registro del cliente evaluado y pospuesto; una reserva por teléfono; texto de confirmación; cancelación en 1 clic; lista de espera) |
 
 ### 1.2 Verificación de producción (2026-10-15)
 
@@ -170,12 +183,15 @@ sesión.
 |---|---|---|
 | 1 | **Prueba de Wompi en sandbox (D-88)** | Con el usuario presente; plan en `docs/TEST-WOMPI-REFERENCE.md`. Recomendado en un negocio de prueba, no en Zebulum |
 | 2 | **D-114: migración a Next 15.5.24+** | Sesión dedicada, 4-8 h, antes del deploy. Revisar NextAuth 4, `params` asíncronos, `next/og` (D-116) |
-| 3 | **D-47: Ley 1581** | Con abogado. Consentimiento en wizard y contacto (toca el schema, con OK) |
+| 3 | **Fase 1.5: `/c/[slug]` y el wizard en el mundo Dock** | Solo visual; sin tocar `lib/`, `prisma/` ni APIs. Riesgo: el color del negocio como texto en fondo claro (D-110, fuera de alcance; si rompe el contraste, parar). Un commit por pantalla, diff antes de commitear |
 | 4 | **Pruebas manuales en producción (usuario)** | Subir un logo; en el panel de Wompi (pruebas) URL de eventos `https://citas-rapidas-jba.up.railway.app/api/wompi/webhook` y un pago con Nequi `3991111111` |
 | 5 | **Decisiones del usuario** | Sección 5 |
 | 6 | **Dominio propio** | Opcional; al cambiarlo, actualizar `NEXTAUTH_URL` y `NEXT_PUBLIC_APP_URL` en Railway y redeployar (se fijan al compilar) |
 | 7 | **Abrir al público** | Después de D-47 y, recomendado, D-114 |
 | 8 | Visual | D-87, D-97, D-98, D-99, D-73, D-107, D-108, D-110 (con las skills de diseño) |
+| 9 | **D-124 + D-125** | Una reserva activa por teléfono + texto de confirmación. Sesión aparte (toca lógica de reserva) |
+| 10 | **Fase 2: panel en el mundo nuevo** | Con otro enfoque (decisión del usuario); acá sí corre el revisor de cierre |
+| 11 | Pendientes sueltos del usuario | Scripts de administración, botón "olvidé mi contraseña" y decisión sobre registro del cliente (D-123: re-evaluar en 6 meses) |
 
 ### 4.1 Diffs propuestos sin aplicar (requieren OK)
 
@@ -247,7 +263,7 @@ también (si `suscripcion.wompiTransactionId !== tx.id`); opción 2: guardar el 
 
 ## 7. Bloqueantes para abrir al público
 
-- **D-47** (Ley 1581): consentimiento en el formulario de contacto y en el de reserva; requiere abogado.
+- **D-47** (Ley 1581): implementada; falta que un abogado revise `/privacidad` y `/terminos`.
 - **D-114:** migrar a Next 15.5.24+ (sesión dedicada) — muy recomendado antes de recibir clientes.
 - Pago de Wompi en sandbox contra producción (y D-88), luego llaves `prod_` + `WOMPI_ENV=production`.
 - Supabase Pro para tener backups.
