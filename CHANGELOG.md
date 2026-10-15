@@ -9,7 +9,7 @@
 
 ### Verificación
 - Contra `https://citas-rapidas-jba.up.railway.app`: `test-headers` 24/24, `test-404` 10/10, `test-optimizador` 8/8, `test-metadatos` 17/17, `test-assets` 12/12. RLS en las 16 tablas; 4 migraciones, igual que desarrollo; bucket `media` presente.
-- `test-client-ip` 12/12; `tsc --noEmit` OK. Pendiente tras el push: repetir la prueba de D-91 en producción.
+- `test-client-ip` 12/12; `tsc --noEmit` OK. Tras el push (`c05c0b0`): con `X-Forwarded-For` y `X-Real-IP` falsos, la clave fue la IP real del cliente (D-121 verificada).
 
 ## [Fase 8 — preparación] — 2026-10-15 — Checklist de deploy a Railway
 
