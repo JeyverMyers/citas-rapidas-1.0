@@ -144,28 +144,31 @@ model Cliente {
 }
 
 model Cita {
-  id            String      @id @default(uuid())
-  negocioId     String
-  clienteId     String
-  profesionalId String
-  servicioId    String
-  fecha         DateTime    @db.Date
-  horaInicio    DateTime    @db.Time
-  horaFin       DateTime    @db.Time
-  slotKey       Int? // (6) NUEVO Fase 2: minutos desde 00:00; null al cancelar/no_show -> libera el slot (NULL != NULL en unique)
-  estado        EstadoCita  @default(pendiente)
-  precioFinal   Decimal     @db.Decimal(10, 2)
-  abonoPagado   Decimal     @default(0) @db.Decimal(10, 2)
-  metodoPago    MetodoPago  @default(efectivo)
-  notas         String?     @db.Text // (6) NUEVO Fase 2
-  createdById   String? // (6) NUEVO Fase 2: null = reserva publica web
-  negocio       Negocio     @relation(fields: [negocioId], references: [id], onDelete: Cascade)
-  cliente       Cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade)
-  profesional   Profesional @relation(fields: [profesionalId], references: [id], onDelete: Restrict)
-  servicio      Servicio    @relation(fields: [servicioId], references: [id], onDelete: Restrict)
-  createdBy     Usuario?    @relation("CitaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull) // (6) NUEVO Fase 2
-  pagos         Pago[] // back-ref requerida por (5)
-  createdAt     DateTime    @default(now())
+  id                    String      @id @default(uuid())
+  negocioId             String
+  clienteId             String
+  profesionalId         String
+  servicioId            String
+  fecha                 DateTime    @db.Date
+  horaInicio            DateTime    @db.Time
+  horaFin               DateTime    @db.Time
+  slotKey               Int? // (6) NUEVO Fase 2: minutos desde 00:00; null al cancelar/no_show -> libera el slot (NULL != NULL en unique)
+  estado                EstadoCita  @default(pendiente)
+  precioFinal           Decimal     @db.Decimal(10, 2)
+  abonoPagado           Decimal     @default(0) @db.Decimal(10, 2)
+  metodoPago            MetodoPago  @default(efectivo)
+  notas                 String?     @db.Text // (6) NUEVO Fase 2
+  createdById           String? // (6) NUEVO Fase 2: null = reserva publica web
+  negocio               Negocio     @relation(fields: [negocioId], references: [id], onDelete: Cascade)
+  cliente               Cliente     @relation(fields: [clienteId], references: [id], onDelete: Cascade)
+  profesional           Profesional @relation(fields: [profesionalId], references: [id], onDelete: Restrict)
+  servicio              Servicio    @relation(fields: [servicioId], references: [id], onDelete: Restrict)
+  createdBy             Usuario?    @relation("CitaCreatedBy", fields: [createdById], references: [id], onDelete: SetNull) // (6) NUEVO Fase 2
+  pagos                 Pago[] // back-ref requerida por (5)
+  // D-47 (Ley 1581): constancia de la autorización de datos en la reserva pública. Null = cita del panel.
+  consentimientoDatosAt DateTime?
+  politicaDatosVersion  String?
+  createdAt             DateTime    @default(now())
 
   @@unique([profesionalId, fecha, slotKey]) // (6) NUEVO Fase 2: anti doble-booking a nivel DB (solo citas activas, por slotKey nullable)
   @@index([negocioId, fecha, profesionalId])
@@ -286,14 +289,17 @@ model Pago {
 // D-56: solicitudes del formulario de la landing ("Quiero mi página"). Sin negocioId a
 // propósito: es un dueño interesado que todavía no tiene negocio en la plataforma.
 model SolicitudContacto {
-  id            String      @id @default(uuid())
-  nombre        String
-  nombreNegocio String
-  tipoNegocio   TipoNegocio
-  whatsapp      String
-  mensaje       String?     @db.Text
-  atendida      Boolean     @default(false)
-  createdAt     DateTime    @default(now())
+  id                    String      @id @default(uuid())
+  nombre                String
+  nombreNegocio         String
+  tipoNegocio           TipoNegocio
+  whatsapp              String
+  mensaje               String?     @db.Text
+  atendida              Boolean     @default(false)
+  // D-47 (Ley 1581): constancia de la autorización de datos del formulario de contacto.
+  consentimientoDatosAt DateTime?
+  politicaDatosVersion  String?
+  createdAt             DateTime    @default(now())
 
   @@index([atendida, createdAt])
 }

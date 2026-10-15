@@ -259,6 +259,12 @@ export default async function HomePage() {
             <Link href="/login" className="underline-offset-4 hover:underline">
               Entrar al panel
             </Link>
+            <Link href="/privacidad" className="underline-offset-4 hover:underline">
+              Datos personales
+            </Link>
+            <Link href="/terminos" className="underline-offset-4 hover:underline">
+              Términos
+            </Link>
           </nav>
         </div>
       </footer>

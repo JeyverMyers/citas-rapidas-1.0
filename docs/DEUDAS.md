@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 1 | **D-114** |
-| 🟠 Alta | 3 | D-47, **D-56**, **D-59** |
+| 🟠 Alta | 2 | **D-56**, **D-59** |
 | 🟡 Media | 15 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-108**, **D-110** |
 | 🟢 Baja | 35 | 35 deudas (ver tabla; nuevas: D-74, D-79, D-81, D-84, D-93, D-95, D-96, D-97, D-98, D-99, D-102, D-103, D-105, D-107, D-111, D-112, D-113, D-115, D-116) |
 
-**Total:** 121 registros · 54 abiertas · 57 resueltas ·
+**Total:** 121 registros · 53 abiertas · 58 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -114,7 +114,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-44 | `requireSession()` no relee el estado desde la DB (`usuario.activo`, `negocio.activo`, suscripción). **Bloquea Fase 7.4** (suspensión por pago). Verificar en código antes de la Fase 7.4 | 🟠 Alta | ✅ Resuelta | Fase 4.1 · `1e471a1` · 2026-10-13 |
 | D-45 | Rate limiting en endpoints públicos (login, reservas, tracking); en serverless usar Redis o DB, no memoria. **Supabase ofrece rate limiting nativo; evaluar con D-52** | 🟠 Alta | ✅ Resuelta | Fase 4.2 · `4ea0797` · 2026-10-13 |
 | D-46 | Checklist de seguridad Wompi en sandbox. Incluye: checkout con firma de integridad en el servidor; webhook validado con checksum y respondido rápido; idempotencia por referencia única; re-consulta de la transacción; manejo de APPROVED/DECLINED/VOIDED/ERROR/PENDING; decidir cobro manual vs automático; período de gracia; probar en sandbox antes de producción. **Sub-tarea:** eliminar `NEXT_PUBLIC_WOMPI_CHECKOUT_URL` de `.env` y `.env.example` cuando Fase 7.2 implemente el checkout firmado | 🟡 Media | Abierta | Fase 7.2–7.6 |
-| D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada) | 🟠 Alta | Abierta | Antes de abrir al público (Fase 8) |
+| D-47 | Legal Ley 1581 (Colombia): consentimiento en el wizard, política de tratamiento de datos y términos para negocios (el negocio es responsable; la plataforma es encargada). **Resuelta en código (2026-10-15):** casilla obligatoria y sin marcar (`components/legal/casilla-datos.tsx`) en el wizard y en el formulario de contacto; `aceptaDatos: z.literal(true)` en `crearCitaSchema` y `solicitudContactoSchema`; constancia en `Cita` y `SolicitudContacto` (`consentimientoDatosAt` + `politicaDatosVersion`, migración `4_consentimiento_datos`); páginas `/privacidad` y `/terminos` (responsable: Jeyver Ballesteros Aguas, persona natural; versión en `lib/legal.ts`). Pruebas: `test-consentimiento` 6/6 (falló antes), API sin la casilla → 400. **Falta (usuario):** completar cédula/NIT y dirección en `lib/legal.ts`; revisión de un abogado; aplicar la migración en desarrollo (`npx prisma migrate deploy`; producción la aplica el pre-deploy) | 🟠 Alta | ✅ Resuelta | Antes de abrir al público (Fase 8) |
 | D-48 | Baseline de migraciones nuevo para un deploy limpio en Linux (ver D-24, D-34, D-35). **Se ejecuta como parte de D-52** (baseline PostgreSQL) | — | ⚪ Absorbida | Fase 7.0 → D-52 (baseline `0_init_postgres`) |
 | D-49 | Defensa en profundidad: `update`/`delete` por `id` sin `negocioId` en el `where` (seguimiento de D-29). Nota: `updateMany` puede romper `include`; validar `negocioId` antes del `update` como alternativa | 🟡 Media | ✅ Resuelta | Fase 4.4 · `e6eb729` · 2026-10-13 |
 | D-50 | Zona horaria: guardar en UTC y mostrar en America/Bogota; verificar el manejo actual de fechas. PostgreSQL maneja `TIMESTAMPTZ` nativo (mejora con D-52) | 🟡 Media | Abierta | Propuesta del auditor (verificar) · mejora con D-52 |
@@ -1155,6 +1155,7 @@ volver a cargarlos desde el panel.
 
 ## 7. Historial de este documento
 
+- **2026-10-15** — **D-47 resuelta en código** (casilla de autorización, constancia en la base, `/privacidad` y `/terminos`; falta revisión legal y completar identificación y dirección). Total: 121 registros · 53 abiertas · 58 resueltas.
 - **2026-10-15** — **D-121 verificada en producción** (la clave del límite por IP es la IP real; los headers falsos se ignoran).
 - **2026-10-15** — Añadida y resuelta en código **D-121** (en Railway el límite por IP usaba un salto interno; ahora `x-real-ip`). Deploy verificado: tablas creadas por el pre-deploy, datos iniciales cargados. Total: 121 registros · 54 abiertas · 57 resueltas.
 - **2026-10-15** — **D-15 resuelta en código** (Supabase Storage; falta crear el bucket y cargar las variables). Total: 120 registros · 54 abiertas · 56 resueltas.

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { CasillaDatos } from "@/components/legal/casilla-datos";
 
 type Props = {
   tipos: { valor: string; etiqueta: string }[];
@@ -19,7 +20,9 @@ export function ContactoForm({ tipos }: Props) {
     event.preventDefault();
     setEstado("enviando");
     setError("");
-    const datos = Object.fromEntries(new FormData(event.currentTarget));
+    const form = Object.fromEntries(new FormData(event.currentTarget));
+    // La casilla llega como "on"; la API exige el booleano (D-47).
+    const datos = { ...form, aceptaDatos: form.aceptaDatos === "on" };
     try {
       const res = await fetch("/api/contacto", {
         method: "POST",
@@ -83,6 +86,10 @@ export function ContactoForm({ tipos }: Props) {
           <input name="sitioWeb" tabIndex={-1} autoComplete="off" />
         </label>
       </div>
+      <CasillaDatos
+        name="aceptaDatos"
+        finalidad="Autorizo a Citas Rápidas a tratar mis datos para contactarme por WhatsApp sobre el servicio"
+      />
       {error && (
         <p role="alert" className="rounded-md border border-danger/30 bg-danger/10 p-3 text-sm text-danger-foreground">
           {error}

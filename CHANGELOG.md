@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [D-47] — 2026-10-15 — Autorización de datos personales (Ley 1581)
+
+### Cambios
+- Casilla obligatoria, sin marcar, en la reserva (`booking-wizard`) y en el formulario de contacto (`components/legal/casilla-datos.tsx`), con enlace a la política.
+- `lib/validations.ts`: `aceptaDatos: z.literal(true)` en `crearCitaSchema` y `solicitudContactoSchema`.
+- `prisma/schema.prisma` + migración `4_consentimiento_datos`: `consentimientoDatosAt` y `politicaDatosVersion` en `Cita` y `SolicitudContacto` (sin tabla nueva). Las rutas `/api/citas` y `/api/contacto` guardan la constancia.
+- Páginas `/privacidad` (política de tratamiento) y `/terminos` (términos para negocios), con `components/legal/documento-legal.tsx`; versión y datos del responsable en `lib/legal.ts`. Enlaces en el pie de la landing.
+
+### Verificación
+- `test-consentimiento` 6/6 (falló 4/6 antes de validar); `test-client-ip` 12/12; `test-seo` 15/15; `tsc --noEmit` OK.
+- Servidor de desarrollo: la casilla se ve y es obligatoria; `/api/contacto` y `/api/citas` sin la casilla → 400; `/terminos` sin desborde a 375 px.
+- Pendiente: aplicar la migración en desarrollo y probar una reserva completa; revisión legal; cédula/NIT y dirección en `lib/legal.ts`.
+
 ## [Fase 8 — deploy] — 2026-10-15 — Railway en marcha + D-121
 
 ### Cambios

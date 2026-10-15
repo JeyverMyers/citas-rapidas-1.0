@@ -8,6 +8,7 @@ import { ChevronLeft, ChevronRight, Check } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { CasillaDatos } from "@/components/legal/casilla-datos";
 import { extractErrorMessage, formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
 import { getLabels } from "@/lib/nicho";
 import type { TipoNegocio } from "@prisma/client";
@@ -45,6 +46,7 @@ export function BookingWizard({
   const [nombre, setNombre] = useState("");
   const [telefono, setTelefono] = useState("");
   const [website, setWebsite] = useState("");
+  const [aceptaDatos, setAceptaDatos] = useState(false);
   const [loading, setLoading] = useState(false);
   const [submitted, setSubmitted] = useState(false);
 
@@ -92,6 +94,7 @@ export function BookingWizard({
         telefono,
         website,
         iniciadoEn: cargadoEn,
+        aceptaDatos,
         metodoPago: mode === "wompi" ? "wompi" : "efectivo",
       }),
     });
@@ -471,12 +474,19 @@ export function BookingWizard({
               </div>
             </div>
 
+            <CasillaDatos
+              id="acepta-datos"
+              checked={aceptaDatos}
+              onChange={(e) => setAceptaDatos(e.target.checked)}
+              finalidad={`Autorizo a ${negocio.nombre} a tratar mis datos para gestionar mi cita y escribirme por WhatsApp`}
+            />
+
             {/* Actions */}
             <div className="space-y-2">
               <Button
                 className="w-full gap-2 font-bold text-[#0F0F0F]"
                 style={{ backgroundColor: color }}
-                disabled={loading || !nombre || !telefono}
+                disabled={loading || !nombre || !telefono || !aceptaDatos}
                 onClick={() => void confirmCita("whatsapp")}
               >
                 ✅ Confirmar por WhatsApp

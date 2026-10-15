@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { motivoSpam } from "@/lib/antispam";
 import { getBusyIntervals, getHorarioEfectivo, pickAnyProfesional } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
+import { POLITICA_DATOS_VERSION } from "@/lib/legal";
 import { checkRateLimit, ipDelRequest, rateLimitResponse } from "@/lib/rate-limit";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
@@ -176,6 +177,9 @@ export async function POST(req: NextRequest) {
             precioFinal: servicio.precio,
             // D-66: abonoPagado queda en su default (0); solo un pago verificado lo modifica.
             metodoPago: data.metodoPago,
+            // D-47: constancia de la autorización de datos (aceptaDatos ya validado por el schema).
+            consentimientoDatosAt: new Date(),
+            politicaDatosVersion: POLITICA_DATOS_VERSION,
           },
           // D-89: endpoint público; solo el id. Antes devolvía cliente, negocio y profesional completos.
           select: { id: true },

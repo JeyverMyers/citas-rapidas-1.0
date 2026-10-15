@@ -15,6 +15,11 @@ export const disponibilidadQuerySchema = z.object({
   servicioId: z.string().optional(),
 });
 
+// D-47 (Ley 1581): la autorización de datos es obligatoria en los formularios públicos.
+const aceptaDatosSchema = z.literal(true, {
+  errorMap: () => ({ message: "Debes autorizar el tratamiento de tus datos" }),
+});
+
 export const crearCitaSchema = z.object({
   negocioId: z.string().min(1),
   profesionalId: z.string().min(1).optional(),
@@ -32,6 +37,7 @@ export const crearCitaSchema = z.object({
   // D-111: señuelo y marca de tiempo del anti-spam (lib/antispam.ts). No se guardan.
   website: z.string().max(200).optional(),
   iniciadoEn: z.number().int().positive().optional(),
+  aceptaDatos: aceptaDatosSchema,
 });
 
 export const profesionalSchema = z.object({
@@ -106,6 +112,7 @@ export const solicitudContactoSchema = z.object({
   whatsapp: z.string().trim().regex(/^\+?[\d\s-]{7,20}$/, "Escribe un número de WhatsApp válido"),
   mensaje: z.string().trim().max(500, "El mensaje es demasiado largo").optional(),
   sitioWeb: z.string().optional(),
+  aceptaDatos: aceptaDatosSchema,
 });
 
 // Fase 7.2: el cliente solo elige el plan; monto y referencia los pone el servidor.
