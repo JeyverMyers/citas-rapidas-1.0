@@ -1,5 +1,19 @@
 # CHANGELOG
 
+## [D-56 + D-122] — 2026-10-15 — Landing rediseñada (mundo Dock)
+
+### Cambios
+- Identidad nueva solo para `/`, tomada del estilo "Dock" de styles.refero.design: papel crema `#faf9f7`, cobalto `#0068f9` como único color de acción, píldoras, tarjetas de 16 px, bordes hairline, Figtree como única familia. Tokens `dock.*` y `font-dock` en `tailwind.config.ts`; scope `.mundo-dock` en `app/globals.css` (re-declara los tokens para que componentes compartidos tengan contraste en fondo claro). El panel y el resto de rutas siguen en el tema oscuro.
+- `components/landing/dock/`: `hero-nichos.tsx` (D-122: pestañas por nicho que cambian el degradado y la maqueta de reserva de ejemplo), `nichos-demo.ts` (datos ficticios rotulados "Ejemplo"), `secciones-producto.tsx`, `secciones-cierre.tsx`, `instalar-app.tsx` (PWA: botón real con `beforeinstallprompt` o pasos).
+- `components/landing/contacto-form.tsx`: formulario corto con vista previa en vivo de la página del negocio (columna en escritorio, compacta dentro del formulario en el celular). Misma API y casilla de D-47.
+- Solo funciones reales (sin cifras de uso, uptime, APK, push ni WhatsApp automático). Sección "Sobre nosotros" con la historia del fundador.
+- Eliminado `components/landing/turno-reverso.tsx` (mundo anterior). `PRODUCT.md` y `docs/DESIGN.md` (§11) documentan los dos mundos.
+
+### Verificación
+- `tsc --noEmit` OK; detector de diseño sin hallazgos; `test-metadatos` 17/17, `test-assets` 12/12, `test-headers` 24/24, `test-consentimiento` 6/6 (servidor local).
+- Escritorio 1440×900 y celular 375×812: sin desborde horizontal; las 5 pestañas caben; tinte y maqueta en el primer pantallazo.
+- Revisión de cierre independiente (skill impeccable): dos rondas; aplicadas las correcciones de vista previa en celular, primer pantallazo, íconos, tarjeta de Android, estado de pestañas y fondo crema.
+
 ## [D-47] — 2026-10-15 — Autorización de datos personales (Ley 1581)
 
 ### Cambios

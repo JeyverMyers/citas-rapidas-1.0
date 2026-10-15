@@ -13,12 +13,30 @@ const config: Config = {
       fontFamily: {
         display: ["var(--font-oswald)", "Oswald", "sans-serif"],
         sans: ["var(--font-inter)", "Inter", "sans-serif"],
+        // Landing (mundo Dock, D-56): una sola familia para títulos y texto.
+        dock: ["var(--font-figtree)", "Figtree", "Inter", "sans-serif"],
       },
       colors: {
         // Alias históricos de `brand` y `background`. Deuda: eliminar cuando la Fase C de D-57
         // reemplace los colores escritos a mano (docs/DESIGN.md §10).
         gold: "#C5A880",
         ink: "#0F0F0F",
+        // Mundo Dock de la landing (D-56). Solo se usan dentro de `.mundo-dock` (app/page.tsx).
+        dock: {
+          canvas: "#faf9f7",
+          surface: "#fbfaf7",
+          ink: "#121722",
+          slate: "#5c6270", // texto secundario: 5,9:1 sobre el canvas (el #777c86 de Dock no llega a AA)
+          steel: "#8a8f99",
+          hairline: "#efefef",
+          faint: "#e2e2e2",
+          cobalt: "#0068f9",
+          "cobalt-deep": "#024bb1",
+          violet: "#6736eb",
+          lavender: "#f4f0ff",
+          powder: "#d6e4f1",
+          forest: "#046645",
+        },
         // Tokens de diseño (docs/DESIGN.md). Las variables guardan canales HSL opacos.
         surface: {
           1: "hsl(var(--surface-1) / <alpha-value>)",

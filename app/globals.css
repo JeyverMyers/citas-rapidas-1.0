@@ -90,6 +90,51 @@
   }
 }
 
+/* Mundo Dock de la landing (D-56). Re-declara los tokens dentro del contenedor para que los
+   componentes compartidos (p. ej. la casilla de datos de D-47) tengan contraste en fondo claro.
+   El resto de la app sigue en el tema oscuro de :root. */
+.mundo-dock {
+  --background: 40 23% 97%;
+  --foreground: 221 31% 10%;
+  --muted-foreground: 222 10% 40%;
+  --subtle-foreground: 222 7% 45%;
+  --border: 0 0% 94%;
+  --border-strong: 220 6% 58%;
+  --input: 220 6% 58%;
+  --brand: 215 100% 49%;
+  --brand-foreground: 0 0% 100%;
+  --tenant: var(--brand);
+  --danger-foreground: 0 72% 38%;
+  color-scheme: light;
+  caret-color: #0068f9;
+  font-family: var(--font-figtree), Figtree, Inter, sans-serif;
+  font-feature-settings: "kern" 1;
+}
+.mundo-dock h1,
+.mundo-dock h2,
+.mundo-dock h3 {
+  font-family: inherit;
+  letter-spacing: -0.025em;
+}
+.mundo-dock ::selection {
+  background: #d6e4f1;
+  color: #121722;
+}
+/* D-122: la maqueta del nicho entra con un fundido corto; visible desde el primer cuadro. */
+@keyframes dock-aparece {
+  from {
+    opacity: 0.35;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.dock-aparece {
+  animation: dock-aparece var(--duration-slow) var(--ease-enter) both;
+}
+
 .rbc-calendar {
   color: #ece6da;
   font-family: inherit;

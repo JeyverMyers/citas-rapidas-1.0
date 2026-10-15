@@ -54,8 +54,13 @@ pagando la suscripción mensual y recibiendo reservas.
 ## Brand Commitments
 
 - Nombre: **Citas Rápidas**.
-- Visual, fijado por el usuario: solo modo oscuro, dorado `#C5A880` como color de marca,
-  tipografías Oswald (títulos) e Inter (texto). Detalle en `docs/DESIGN.md`.
+- Visual, fijado por el usuario:
+  - **Landing (`/`), desde 2026-10-15:** estilo "Dock" (styles.refero.design): papel crema
+    `#faf9f7`, cobalto `#0068f9` como único color de acción, botones en píldora, una sola sans.
+  - **Panel, `/c/[slug]`, `/negocios` y el resto:** solo modo oscuro, dorado `#C5A880`, Oswald +
+    Inter (`docs/DESIGN.md`), hasta que el usuario decida extender el mundo claro.
+- En la landing solo se afirma lo que existe hoy (decisión del usuario 2026-10-15): nada de
+  cifras de uso, uptime, APK, notificaciones push ni WhatsApp automático.
 - En la página pública de cada negocio manda la identidad del negocio, no la de la plataforma.
 
 ## Evidence on Hand
