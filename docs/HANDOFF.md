@@ -1,6 +1,6 @@
 # HANDOFF — Citas Rápidas
 
-> **Sesión cerrada:** 2026-10-14 — sesión autónoma pre-deploy (Fases 1 a 16 + cierre).
+> **Sesión cerrada:** 2026-10-15 — Fase 8: deploy a Railway en producción, verificado (+ D-121).
 > **Para quién:** el agente que retome el proyecto.
 > **Mantenimiento:** reemplazar este archivo al cierre de cada sesión; el historial vive en `CHANGELOG.md`.
 > **Prompt de apertura para la próxima sesión:** `docs/NEXT-SESSION.md`.
@@ -24,23 +24,31 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 
 ## 1. Estado del proyecto
 
-- **Stack:** Next.js **14.2.35**, Prisma 5.22, PostgreSQL en Supabase (proyecto "Citas rapidas",
-  `us-east-1`), NextAuth 4 (JWT + credenciales), Wompi, `@vercel/analytics` 2.0.1, Windows +
+- **Stack:** Next.js **14.2.35**, Prisma 5.22, PostgreSQL en Supabase (`us-east-1`; desarrollo y
+  producción en proyectos separados, ver abajo), NextAuth 4 (JWT + credenciales), Wompi, `@vercel/analytics` 2.0.1, Windows +
   PowerShell 5.1.
-- **Base de datos (verificado al cierre):** 4 migraciones aplicadas, RLS sin policies en todas las
-  tablas. 2 negocios (`Zebulum-Barber`, real con pruebas de Wompi en sandbox; `12345-1`, de prueba),
-  3 usuarios, 3 citas, 1 solicitud de contacto de prueba. **0 datos `test-*` ni `demo-*` sueltos.**
-- **Deudas:** 120 registros · 54 abiertas · 56 resueltas · **1 crítica (D-114, mitigación activa) ·
+- **Producción (en línea desde 2026-10-15):** https://citas-rapidas-jba.up.railway.app
+  - Railway: proyecto `surprising-growth`, servicio `citas-rapidas-1.0`, entorno `production`; deploy
+    automático con cada push a `master` (repo `JeyverMyers/citas-rapidas-1.0`). Railpack, Node 22,
+    puerto 8080 (el dominio apunta al 8080), pre-deploy `npm run db:deploy`, healthcheck `/login`.
+  - Supabase de producción: proyecto **"Citas-rapidas-v1.0"** (`gkwzauptdlylishlwpnc`). 16 tablas con
+    RLS, 4 migraciones, bucket `media`, Plan Básico y super_admin `owner@barberflow.com` (contraseña
+    en `.claude/credenciales-prod.json`, ignorado por git). El usuario ya creó 1 negocio con su admin.
+  - Wompi en **sandbox** (`WOMPI_ENV=sandbox`). Falta configurar la URL de eventos en el panel.
+- **Desarrollo:** proyecto Supabase **"Citas rapidas"** (`fkxvfwlkvzixecddqiue`), el del `.env` local.
+  Tras el incidente del seed (DEUDAS §6.14) quedan 2 cuentas (`.claude/credenciales-dev.json`) y
+  Zebulum sin servicios ni profesionales.
+- **Deudas:** 121 registros · 54 abiertas · 57 resueltas · **1 crítica (D-114, mitigación activa) ·
   3 altas** (D-47, D-56, D-59) · 15 medias · 35 bajas.
-- **Hosting decidido: Railway** (Hobby). Código listo; checklist del deploy en `docs/DEPLOY-RAILWAY.md`.
 - **Wompi:** ✅ de punta a punta en sandbox (resultado + webhook). Pendiente la prueba de reuso de
   `reference` (D-88).
 - **Landing y páginas públicas:** ✅ Lighthouse 100/100/100 (accesibilidad, buenas prácticas, SEO)
   en móvil y escritorio sobre el build de producción. JSON-LD, sitemap, robots, 404, imágenes para
   compartir, anti-spam en reservas.
 - **Panel de suscripción:** ✅ rediseñado con tokens (Fase 4).
-- **Deploy:** 🟡 plan escrito (`docs/DEPLOY-PLAN.md`), decisiones del usuario pendientes.
-- **Árbol de git:** limpio al cierre. Rama `master`, sin `push` (todo local).
+- **Deploy:** ✅ en Railway, verificado (ver §1.2). Abrir al público: pendiente de D-47 y D-114.
+- **Árbol de git:** limpio al cierre, `master` igual a `origin/master`. El usuario hace los `push`;
+  el agente nunca.
 
 ### 1.1 Qué se hizo en la sesión (resumen; detalle en `CHANGELOG.md`)
 
@@ -56,6 +64,18 @@ Según la tarea: `docs/DEPLOY-PLAN.md` (deploy), `docs/TEST-WOMPI-REFERENCE.md` 
 | Fase 16 | `.env.example`, favicon, ícono de Apple, imágenes para compartir, robots/sitemap verificados |
 | Cierre final | D-117 a D-119, §6.8 ampliada, `docs/SCRIPTS-AUDIT.md`, corrida completa de pruebas, este archivo, `docs/NEXT-SESSION.md` |
 | Fase 8 (2026-10-15, preparación Railway) | D-118 cerrada; D-91 (IP desde la derecha), D-92 (cabeceras), D-100 (`NEXTAUTH_URL` local), D-120 (seed con frenos), D-15 (Supabase Storage); build con `prisma generate`, `db:deploy`, Node 22, `sharp`; `docs/DEPLOY-RAILWAY.md`. **Incidente:** el seed borró datos de desarrollo (DEUDAS §6.14) |
+| Fase 8 (2026-10-15, deploy) | Puerto del dominio 1505 → 8080; pre-deploy `db:deploy` (tablas creadas); healthcheck `/login`; datos iniciales (SQL corrido por el usuario); **D-121** (IP desde `x-real-ip` en Railway, `c05c0b0`) verificada en producción |
+
+### 1.2 Verificación de producción (2026-10-15)
+
+| Prueba | Resultado |
+|---|---|
+| `/`, `/negocios`, `/login`, `/sitemap.xml`, `/robots.txt`, `/api/auth/csrf` | 200 |
+| `test-headers` · `test-404` · `test-optimizador` · `test-metadatos` · `test-assets` (`TEST_BASE_URL` = dominio) | 24/24 · 10/10 · 8/8 · 17/17 · 12/12 |
+| RLS en todas las tablas · migraciones · bucket `media` | 16/16 · 4 (igual que desarrollo) · ✅ |
+| Límite por IP con `X-Forwarded-For` y `X-Real-IP` falsos (D-91/D-121) | La clave es la IP real del cliente ✅ |
+| Login del super_admin y alta de un negocio | ✅ (lo hizo el usuario) |
+| Subir un logo a Supabase Storage · pago de Wompi en sandbox | ⏳ pendientes (usuario, con su sesión) |
 
 ---
 
@@ -151,9 +171,9 @@ sesión.
 | 1 | **Prueba de Wompi en sandbox (D-88)** | Con el usuario presente; plan en `docs/TEST-WOMPI-REFERENCE.md`. Recomendado en un negocio de prueba, no en Zebulum |
 | 2 | **D-114: migración a Next 15.5.24+** | Sesión dedicada, 4-8 h, antes del deploy. Revisar NextAuth 4, `params` asíncronos, `next/og` (D-116) |
 | 3 | **D-47: Ley 1581** | Con abogado. Consentimiento en wizard y contacto (toca el schema, con OK) |
-| 4 | **Deploy a Railway** | Seguir `docs/DEPLOY-RAILWAY.md`: Supabase de producción + bucket `media`, repo en GitHub, variables, pre-deploy `npm run db:deploy`, datos iniciales, verificación |
+| 4 | **Pruebas manuales en producción (usuario)** | Subir un logo; en el panel de Wompi (pruebas) URL de eventos `https://citas-rapidas-jba.up.railway.app/api/wompi/webhook` y un pago con Nequi `3991111111` |
 | 5 | **Decisiones del usuario** | Sección 5 |
-| 6 | **Post-deploy** | Verificar D-91 con un `X-Forwarded-For` falso y las pruebas HTTP con `TEST_BASE_URL` (`docs/DEPLOY-RAILWAY.md` §6) |
+| 6 | **Dominio propio** | Opcional; al cambiarlo, actualizar `NEXTAUTH_URL` y `NEXT_PUBLIC_APP_URL` en Railway y redeployar (se fijan al compilar) |
 | 7 | **Abrir al público** | Después de D-47 y, recomendado, D-114 |
 | 8 | Visual | D-87, D-97, D-98, D-99, D-73, D-107, D-108, D-110 (con las skills de diseño) |
 
@@ -172,9 +192,9 @@ también (si `suscripcion.wompiTransactionId !== tx.id`); opción 2: guardar el 
 
 ## 5. Decisiones pendientes del usuario
 
-1. **Hosting:** Vercel en `iad1` (recomendado, `docs/DEPLOY-PLAN.md` §3.1) vs alternativas.
+1. **Hosting:** ✅ decidido y en marcha: Railway.
 2. **Dominio:** `.co` + `.com` redirigido (recomendado).
-3. **Supabase:** plan Pro + proyecto de producción separado del de desarrollo (recomendado).
+3. **Supabase:** ✅ proyecto de producción separado. Pendiente: plan Pro (backups) antes de tener clientes reales.
 4. **Zebulum:** cuándo limpiar sus datos de prueba (SQL de `docs/DEPLOY-PLAN.md` §5), su vencimiento
    real (hoy 20/01/2028 por las pruebas de Wompi), su `createdAt` (D-76) y su Instagram (D-84).
 5. **Fecha de la migración a Next 15** (D-114), antes del deploy real.
@@ -200,8 +220,11 @@ también (si `suscripcion.wompiTransactionId !== tx.id`); opción 2: guardar el 
   `admin@zebulum.com`) están en `.claude/credenciales-dev.json` (ignorado por git).
 - **Zebulum (desarrollo) quedó sin servicios ni profesionales** tras el incidente del seed (DEUDAS §6.14):
   cargarlos desde el panel si hacen falta para probar reservas.
-- **Rotar antes del deploy** la contraseña de la cuenta super_admin (quedó en un log de desarrollo el
-  2026-10-13, `docs/DEUDAS.md` §6.10).
+- El super_admin de **producción** tiene contraseña nueva (`.claude/credenciales-prod.json`); la de
+  desarrollo que quedó en un log (§6.10) no se usa en producción.
+- **Railway:** un "Redeploy" desde el panel reutiliza la configuración del deploy anterior; los cambios
+  de configuración entran con un deploy nuevo (push o "Deploy" de los cambios). No cargar
+  `PERMITIR_PRUEBAS_DB` ni `CONFIRMAR_SEED` en Railway.
 - **Pooler de Supabase:** cortes transitorios (P1001) que rompen requests y el build; protocolo en
   `docs/DEUDAS.md` §6.8. La landing lee la base al compilar (D-115).
 - **Guardia de pruebas (D-118):** `scripts/guardia-db.ts` solo permite el proyecto de desarrollo.
@@ -222,10 +245,9 @@ también (si `suscripcion.wompiTransactionId !== tx.id`); opción 2: guardar el 
 
 ---
 
-## 7. Bloqueantes para avanzar al deploy
+## 7. Bloqueantes para abrir al público
 
-- Decisiones del usuario: hosting, dominio, Supabase Pro.
-- D-47 requiere abogado.
-- D-114 requiere sesión dedicada (migración a Next 15) antes del deploy.
-- D-88 requiere la prueba en sandbox con el usuario.
-- La configuración en Railway y Supabase de producción (usuario; `docs/DEPLOY-RAILWAY.md`).
+- **D-47** (Ley 1581): consentimiento en el formulario de contacto y en el de reserva; requiere abogado.
+- **D-114:** migrar a Next 15.5.24+ (sesión dedicada) — muy recomendado antes de recibir clientes.
+- Pago de Wompi en sandbox contra producción (y D-88), luego llaves `prod_` + `WOMPI_ENV=production`.
+- Supabase Pro para tener backups.
