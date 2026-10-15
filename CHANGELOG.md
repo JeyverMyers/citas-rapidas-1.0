@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [Fase 8 — deploy] — 2026-10-15 — Railway en marcha + D-121
+
+### Cambios
+- Railway: target port del dominio 1505 → 8080 (daba 502); pre-deploy `npm run db:deploy` (creó las 16 tablas con RLS en la base nueva); healthcheck `/login`.
+- Producción: plan "Plan Básico" y super_admin cargados por el usuario (contraseña en `.claude/credenciales-prod.json`, ignorado por git).
+- **D-121:** `ipDelRequest()` en `lib/rate-limit.ts`: en Railway, IP del cliente desde `x-real-ip` (el último valor de `x-forwarded-for` es un salto interno de CDN77 y agrupaba a todos los visitantes). Rutas `citas`, `contacto`, `disponibilidad`.
+
+### Verificación
+- Contra `https://citas-rapidas-jba.up.railway.app`: `test-headers` 24/24, `test-404` 10/10, `test-optimizador` 8/8, `test-metadatos` 17/17, `test-assets` 12/12. RLS en las 16 tablas; 4 migraciones, igual que desarrollo; bucket `media` presente.
+- `test-client-ip` 12/12; `tsc --noEmit` OK. Pendiente tras el push: repetir la prueba de D-91 en producción.
+
 ## [Fase 8 — preparación] — 2026-10-15 — Checklist de deploy a Railway
 
 ### Cambios

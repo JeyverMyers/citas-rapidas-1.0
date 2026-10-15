@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
-import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkRateLimit, ipDelRequest, rateLimitResponse } from "@/lib/rate-limit";
 import { solicitudContactoSchema } from "@/lib/validations";
 
 // Endpoint público: guarda datos personales, así que va acotado por IP.
@@ -9,7 +9,7 @@ const CONTACTO_WINDOW_MS = 60 * 60 * 1000;
 
 // Recibe el formulario "Quiero mi página" de la landing (D-56).
 export async function POST(req: NextRequest) {
-  const ip = getClientIp(req.headers.get("x-forwarded-for"));
+  const ip = ipDelRequest(req.headers);
   const limit = await checkRateLimit("contacto", ip, CONTACTO_MAX_PER_WINDOW, CONTACTO_WINDOW_MS);
   if (!limit.allowed) return rateLimitResponse(limit);
 

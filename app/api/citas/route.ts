@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { motivoSpam } from "@/lib/antispam";
 import { getBusyIntervals, getHorarioEfectivo, pickAnyProfesional } from "@/lib/availability";
 import { releaseHold } from "@/lib/holds";
-import { checkRateLimit, getClientIp, rateLimitResponse } from "@/lib/rate-limit";
+import { checkRateLimit, ipDelRequest, rateLimitResponse } from "@/lib/rate-limit";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { citasQuerySchema, crearCitaSchema } from "@/lib/validations";
@@ -58,7 +58,7 @@ export async function GET(req: NextRequest) {
 export async function POST(req: NextRequest) {
   try {
     // D-45: endpoint público; límite por IP.
-    const ip = getClientIp(req.headers.get("x-forwarded-for"));
+    const ip = ipDelRequest(req.headers);
     const limit = await checkRateLimit("citas", ip, CITAS_MAX_PER_WINDOW, CITAS_WINDOW_MS);
     if (!limit.allowed) return rateLimitResponse(limit);
 
