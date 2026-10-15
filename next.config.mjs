@@ -1,3 +1,14 @@
+// D-15/D-101: host exacto del storage (Supabase) para el optimizador, solo la ruta pública del bucket
+// `media`. Sale de SUPABASE_URL al compilar: en Railway la variable tiene que estar antes del build.
+function patronStorage() {
+  try {
+    const { hostname } = new URL(process.env.SUPABASE_URL ?? "");
+    return [{ protocol: "https", hostname, pathname: "/storage/v1/object/public/media/**" }];
+  } catch {
+    return [];
+  }
+}
+
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
@@ -11,8 +22,9 @@ const nextConfig = {
       { protocol: "https", hostname: "i.pravatar.cc", pathname: "/**" },
       // Logo actual de Zebulum (miniatura de Bing por id; no `/th?u=`, que haría de proxy). Migra con D-15.
       { protocol: "https", hostname: "tse2.mm.bing.net", pathname: "/th/id/**" },
-      // Storage (D-15): agregar el host exacto del proyecto de Supabase de producción con
-      // pathname "/storage/v1/object/public/**". No usar "*.supabase.co": incluye proyectos ajenos.
+      // Storage (D-15): host exacto del proyecto (de SUPABASE_URL). No usar "*.supabase.co":
+      // incluye proyectos ajenos.
+      ...patronStorage(),
     ],
   },
   // D-92: cabeceras de seguridad en todas las respuestas. La CSP es mínima (sin script-src: restringir

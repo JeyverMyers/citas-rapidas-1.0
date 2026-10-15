@@ -1,7 +1,6 @@
 import { randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
 import { NextResponse } from "next/server";
+import { guardarImagen } from "@/lib/storage";
 import { requireSession, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 
 const ALLOWED_TYPES: Record<string, string> = {
@@ -57,12 +56,14 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "El archivo no es una imagen JPG, PNG o WebP válida" }, { status: 400 });
     }
     const ext = ALLOWED_TYPES[tipoReal];
-    const filename = `${type}-${negocioId}-${randomUUID()}.${ext}`;
-    const dir = path.join(process.cwd(), "public", "uploads");
-    await mkdir(dir, { recursive: true });
-    await writeFile(path.join(dir, filename), contenido);
-
-    return NextResponse.json({ url: `/uploads/${filename}` });
+    // D-15: Supabase Storage (o public/uploads/ solo en desarrollo); carpeta por negocio.
+    const ruta = `${negocioId}/${type}-${randomUUID()}.${ext}`;
+    try {
+      return NextResponse.json({ url: await guardarImagen(contenido, tipoReal, ruta) });
+    } catch (error) {
+      console.error("[upload]", error);
+      return NextResponse.json({ error: "No se pudo guardar la imagen. Intenta de nuevo." }, { status: 502 });
+    }
   } catch (error) {
     return tenantErrorResponse(error);
   }

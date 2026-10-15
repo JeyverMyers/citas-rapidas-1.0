@@ -27,7 +27,8 @@
 
 ### 2.1 Bloqueantes de código (cada uno es una sesión o un commit propio, con OK)
 
-- [ ] **D-15 — Archivos subidos fuera del disco local.** `POST /api/upload` escribe en
+- [x] **D-15 — Archivos subidos fuera del disco local.** (2026-10-15: implementado con Supabase Storage,
+      `lib/storage.ts`; falta crear el bucket `media` y cargar las variables.) `POST /api/upload` escribe en
       `public/uploads/`; en un hosting serverless ese disco no persiste (o es de solo lectura).
       Recomendación: **Supabase Storage** (mismo proveedor, mismo panel; bucket público solo para
       logos y fotos). Incluye migrar los archivos que ya existan en `public/uploads/`.

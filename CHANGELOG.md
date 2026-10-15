@@ -1,5 +1,22 @@
 # CHANGELOG
 
+## [D-15] — 2026-10-15 — Imágenes subidas a Supabase Storage (Fase 8, Railway)
+
+### Cambios
+- `lib/storage.ts` (nuevo): `guardarImagen()` sube al bucket público `media` de Supabase Storage con
+  `fetch` y la llave de servicio (sin dependencias). Sin las variables: `public/uploads/` en
+  desarrollo; error en producción (el disco de Railway se borra en cada deploy).
+- `app/api/upload/route.ts`: misma validación (D-94); ruta `<negocioId>/<tipo>-<uuid>.<ext>`; si el
+  storage falla, 502 con mensaje genérico.
+- `next.config.mjs`: host exacto de `SUPABASE_URL` en `remotePatterns`, solo la ruta pública del bucket.
+- `.env.example`: comentario de Supabase Storage actualizado.
+
+### Verificación
+- `scripts/test-storage.mts` (nuevo) 13/13 (falló antes de crear el módulo). Subida real en desarrollo:
+  200 y la imagen se sirve (archivo de prueba borrado). `test-tenant-isolation` 51/51. Patrón de
+  `next.config` comprobado con una `SUPABASE_URL` inventada.
+- Pendiente (usuario): bucket `media` público y variables en Railway.
+
 ## [D-120] — 2026-10-15 — Frenos en el seed destructivo + incidente en desarrollo
 
 ### Incidente

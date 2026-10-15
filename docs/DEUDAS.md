@@ -47,11 +47,11 @@
 | Severidad | Abiertas | IDs |
 |---|---|---|
 | 🔴 Crítica | 1 | **D-114** |
-| 🟠 Alta | 4 | D-15, D-47, **D-56**, **D-59** |
+| 🟠 Alta | 3 | D-47, **D-56**, **D-59** |
 | 🟡 Media | 15 | D-03, D-08, D-46, D-50, **D-57**, **D-58**, **D-60**, **D-63**, **D-73**, **D-75**, **D-76**, **D-87**, **D-88**, **D-108**, **D-110** |
 | 🟢 Baja | 35 | 35 deudas (ver tabla; nuevas: D-74, D-79, D-81, D-84, D-93, D-95, D-96, D-97, D-98, D-99, D-102, D-103, D-105, D-107, D-111, D-112, D-113, D-115, D-116) |
 
-**Total:** 120 registros · 55 abiertas · 55 resueltas ·
+**Total:** 120 registros · 54 abiertas · 56 resueltas ·
 10 obsoletas, absorbidas o notas.
 
 \* **D-39 quedó resuelta en la UI** (bloque del login eliminado, 2026-10-08), 
@@ -82,7 +82,7 @@ Wompi (Fase 7.2–7.6) → Deploy.
 | D-12 | Landing `/c/[slug]` muestra horarios hardcoded 09:00–19:00; debe usar `getHorarioEfectivo()`. **RESUELTA (2026-10-13):** la landing usa `getResumenHorarioNegocio()` (`lib/availability.ts`), que lee el horario default del negocio y lo agrupa por tramos de días (p. ej. "Lun – Sáb · 12:00 – 22:00"); los días cerrados se omiten | 🟠 Alta | ✅ Resuelta | 2026-10-13 |
 | D-13 | Minutos no múltiplos de 30 (ej. 22:15) insertados por SQL dejan el `SelectValue` vacío | 🟢 Baja | Abierta | Fase 3 |
 | D-14 | Rango del Select de horarios limitado a múltiplos de 30 min (48 opciones). Relacionada con D-13 | 🟢 Baja | Abierta | Fase 3 |
-| D-15 | Upload local (`public/uploads/`) no persiste en serverless/contenedores. Migrar a storage externo (Cloudinary, R2 o S3) | 🟠 Alta | Abierta | Fase 3 → antes de Fase 8 |
+| D-15 | Upload local (`public/uploads/`) no persiste en serverless/contenedores. Migrar a storage externo (Cloudinary, R2 o S3) **Resuelta en código (2026-10-15):** `lib/storage.ts` sube a Supabase Storage (bucket público `media`, ruta `<negocioId>/<tipo>-<uuid>.<ext>`) por la API REST con `fetch` y la llave de servicio, sin dependencias. Sin `SUPABASE_URL`/`SUPABASE_SERVICE_ROLE_KEY`: en desarrollo guarda en `public/uploads/`; en producción responde 502 en lugar de escribir en el disco efímero de Railway. `next.config.mjs` permite el host exacto de `SUPABASE_URL` (solo `/storage/v1/object/public/media/**`). Pruebas: `test-storage.mts` 13/13, subida real en desarrollo 200 y `test-tenant-isolation` 51/51. **Falta configurar (usuario):** crear el bucket público `media` y cargar las 2 variables en Railway antes del build (checklist de `docs/DEPLOY-RAILWAY.md`) | 🟠 Alta | ✅ Resuelta | Fase 3 → antes de Fase 8 |
 | D-16 | Archivos de logo/foto reemplazados no se borran (acumulación) | 🟢 Baja | Abierta | Fase 3 |
 | D-17 | Service Worker con versión manual (`CACHE_NAME`); bump manual al cambiar assets críticos | 🟢 Baja | Abierta | Fase 5 |
 | D-18 | Offline fallback solo sirve `/` cacheada; falta página `/offline` | 🟢 Baja | Abierta | Fase 5 |
@@ -1154,6 +1154,7 @@ volver a cargarlos desde el panel.
 
 ## 7. Historial de este documento
 
+- **2026-10-15** — **D-15 resuelta en código** (Supabase Storage; falta crear el bucket y cargar las variables). Total: 120 registros · 54 abiertas · 56 resueltas.
 - **2026-10-15** — Añadida y resuelta **D-120** (seed destructivo sin frenos); nueva §6.14 con el incidente del seed en desarrollo. Total: 120 registros · 55 abiertas · 55 resueltas.
 - **2026-10-15** — **D-100 resuelta** (`NEXTAUTH_URL` local en `http://localhost:3000`; producción con el dominio real). Total: 119 registros · 55 abiertas · 54 resueltas.
 - **2026-10-15** — **D-92 resuelta** (cabeceras de seguridad HTTP). Total: 119 registros · 56 abiertas · 53 resueltas.
