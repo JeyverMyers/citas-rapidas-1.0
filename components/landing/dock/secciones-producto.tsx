@@ -2,12 +2,10 @@ import Link from "next/link";
 import type { TipoNegocio } from "@prisma/client";
 import { CalendarClock, LockKeyhole, MessageCircle } from "lucide-react";
 import { getLabels } from "@/lib/nicho";
+import { pildora, tarjeta, tituloSeccion } from "./estilos";
 import { NICHOS_DEMO } from "./nichos-demo";
 
-export const pildora =
-  "inline-flex h-12 items-center justify-center gap-2 rounded-[48px] px-6 text-[15px] font-medium transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dock-cobalt";
-const tarjeta = "rounded-[16px] border border-dock-hairline bg-white shadow-[0_1px_1px_rgba(0,0,0,0.07)]";
-const tituloSeccion = "max-w-[18ch] text-balance text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.09] text-dock-ink";
+export { pildora };
 
 export function Encabezado() {
   return (
@@ -21,10 +19,11 @@ export function Encabezado() {
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-1 text-[15px] font-medium text-dock-ink lg:flex">
           {[
-            ["#negocios", "Para negocios"],
-            ["#como-funciona", "Cómo funciona"],
-            ["#instalar", "Instalar"],
-            ["#nosotros", "Nosotros"],
+            // Absolutos: el encabezado también se usa en /negocios, /login y las páginas legales.
+            ["/#negocios", "Para negocios"],
+            ["/#como-funciona", "Cómo funciona"],
+            ["/#instalar", "Instalar"],
+            ["/#nosotros", "Nosotros"],
           ].map(([href, texto]) => (
             <a key={href} href={href} className="rounded-[48px] px-3.5 py-2 hover:bg-dock-surface">
               {texto}

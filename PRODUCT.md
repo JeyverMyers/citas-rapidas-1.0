@@ -46,7 +46,7 @@ pagando la suscripción mensual y recibiendo reservas.
 - **Alta de negocios:** todavía la hace el fundador a mano desde el panel de super-admin. La
   página principal debe ofrecer un **formulario de contacto** para dueños interesados; no existe
   registro automático y no se puede prometer.
-- **Directorio público `/negocios`:** definido (12 negocios por página), aún sin construir.
+- **Directorio público `/negocios`:** construido (12 negocios por página, filtro por tipo y nombre).
 - No existen reseñas, calificaciones ni estadísticas de uso: no se muestran ni se inventan.
 - Accesibilidad: WCAG 2.2 AA. Rendimiento: Lighthouse > 90 y LCP < 2,5 s en la landing.
 - Sin decidir: texto legal (Ley 1581), centro de ayuda, redes sociales.
@@ -55,9 +55,9 @@ pagando la suscripción mensual y recibiendo reservas.
 
 - Nombre: **Citas Rápidas**.
 - Visual, fijado por el usuario:
-  - **Landing (`/`), desde 2026-10-15:** estilo "Dock" (styles.refero.design): papel crema
+  - **Rutas públicas (`/`, `/negocios`, `/login`, `/privacidad`, `/terminos`), desde 2026-10-15:** estilo "Dock" (styles.refero.design): papel crema
     `#faf9f7`, cobalto `#0068f9` como único color de acción, botones en píldora, una sola sans.
-  - **Panel, `/c/[slug]`, `/negocios` y el resto:** solo modo oscuro, dorado `#C5A880`, Oswald +
+  - **Panel del negocio, super-admin y `/c/[slug]`:** solo modo oscuro, dorado `#C5A880`, Oswald +
     Inter (`docs/DESIGN.md`), hasta que el usuario decida extender el mundo claro.
 - En la landing solo se afirma lo que existe hoy (decisión del usuario 2026-10-15): nada de
   cifras de uso, uptime, APK, notificaciones push ni WhatsApp automático.

@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [Mundo Dock] — 2026-10-15 — `/negocios`, `/login`, `/privacidad` y `/terminos` en el mundo de la landing
+
+### Cambios
+- `components/landing/dock/mundo-dock.tsx` (nuevo): envoltorio con Figtree, `.mundo-dock`, enlace "Saltar al contenido" y, opcional, encabezado y pie. `estilos.ts` (nuevo): píldoras, títulos, tarjetas y campos compartidos. El encabezado usa enlaces absolutos (`/#negocios`…) para servir en cualquier ruta.
+- `/negocios`: banda con pestañas por nicho (mismo tono que el hero de la landing; "Todos" en azul neutro), buscador en píldora, tarjetas de negocio con logo o inicial teñida, contador de resultados, "Quitar filtros", estado vacío con salidas, paginación en píldoras y franja "¿Tu negocio no aparece?". Consulta, metadatos y JSON-LD sin cambios.
+- `/login`: tarjeta de una sola tarea, mostrar/ocultar contraseña, enlace "Pide tu página"; en escritorio, panel con la agenda de ejemplo. `signIn`, `callbackUrl` e ids de los campos sin cambios.
+- `/privacidad` y `/terminos` (`components/legal/documento-legal.tsx`): cabecera Dock, índice fijo en escritorio, secciones numeradas con ancla, columna de lectura de ~68 caracteres. La etiqueta sobre el título pasó a la línea de versión.
+- `PRODUCT.md` y `docs/DESIGN.md` §11: el mundo Dock cubre las rutas públicas; el panel, super-admin y `/c/[slug]` siguen oscuros.
+
+### Verificación
+- `tsc --noEmit` OK; detector de diseño sin hallazgos; `test-metadatos` 17/17, `test-assets` 12/12, `test-seo` 15/15, `test-consentimiento` 6/6.
+- Escritorio 1440×900 y celular 375×812: sin desborde; en `/negocios` las 6 pestañas caben (dos filas en el celular).
+
 ## [D-56 + D-122] — 2026-10-15 — Landing rediseñada (mundo Dock)
 
 ### Cambios

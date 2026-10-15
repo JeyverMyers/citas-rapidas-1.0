@@ -3,11 +3,12 @@
 > **Estado:** Fase A de D-57 aprobada en concepto el 2026-10-13. Tokens definidos; su adopción
 > en todas las pantallas es la Fase C.
 > **Dos mundos visuales (desde 2026-10-15):**
-> - **Oscuro y dorado (§1–§10):** panel, login, `/c/[slug]`, `/negocios` y todas las rutas que
->   no son la landing.
-> - **Dock (§11):** solo la landing de la plataforma (`/`), dentro del contenedor `.mundo-dock`.
-> **Decidido por el usuario:** fuera de la landing, solo modo oscuro · dorado `#C5A880` · Oswald + Inter.
-> En la landing, el mundo Dock (PRODUCT.md, "Brand Commitments").
+> - **Oscuro y dorado (§1–§10):** panel del negocio, panel de super-admin, `/c/[slug]` y las demás
+>   rutas privadas o del negocio.
+> - **Dock (§11):** las rutas públicas de la plataforma: `/`, `/negocios`, `/login`, `/privacidad` y
+>   `/terminos`, dentro de `.mundo-dock` (componente `MundoDock`).
+> **Decidido por el usuario:** en el panel y `/c/[slug]`, solo modo oscuro · dorado `#C5A880` · Oswald + Inter.
+> En las rutas públicas de la plataforma, el mundo Dock (PRODUCT.md, "Brand Commitments").
 > **Pendiente (⏳):** principios visuales propios del mockup de D-56, que todavía no se recibió.
 > **Fuente única de los valores:** `app/globals.css` (variables CSS) + `tailwind.config.ts`.
 > Este documento explica; los valores no se copian a ningún otro archivo.
@@ -177,9 +178,12 @@ Con `prefers-reduced-motion: reduce` las tres duraciones pasan a 0 (definido en 
 
 ---
 
-## 11. Mundo Dock: la landing (`/`)
+## 11. Mundo Dock: rutas públicas de la plataforma
 
-> **Alcance:** solo `app/page.tsx` y `components/landing/` (D-56, D-122). Documentado a partir del
+> **Alcance:** `/` (D-56, D-122) y, desde 2026-10-15, `/negocios`, `/login`, `/privacidad` y `/terminos`.
+> Todas se envuelven en `MundoDock` (`components/landing/dock/mundo-dock.tsx`: carga Figtree una vez,
+> aplica `.mundo-dock` y, salvo en `/login`, pone el encabezado y el pie de la plataforma). Las clases
+> compartidas (píldoras, títulos, tarjetas, campos) viven en `components/landing/dock/estilos.ts`. Documentado a partir del
 > código publicado el 2026-10-15. Los valores viven en `tailwind.config.ts` (`colors.dock.*`,
 > `fontFamily.dock`) y en `app/globals.css` (`.mundo-dock`, `dock-aparece`). Los datos legibles
 > por máquina están en `.impeccable/design.json`.

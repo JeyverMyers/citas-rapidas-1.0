@@ -1,22 +1,21 @@
 export const dynamic = 'force-dynamic';
 export const revalidate = 0;
 import type { Metadata, Viewport } from "next";
-import { Figtree } from "next/font/google";
 import { MessageCircle } from "lucide-react";
 import { ContactoForm } from "@/components/landing/contacto-form";
+import { pildoraFantasma, tituloSeccion } from "@/components/landing/dock/estilos";
 import { HeroNichos } from "@/components/landing/dock/hero-nichos";
 import { InstalarApp } from "@/components/landing/dock/instalar-app";
-import { CtaFinal, Pie, SobreNosotros } from "@/components/landing/dock/secciones-cierre";
-import { ComoFunciona, Encabezado, Multiproposito, ParaNegocios, pildora } from "@/components/landing/dock/secciones-producto";
+import { MundoDock } from "@/components/landing/dock/mundo-dock";
+import { CtaFinal, SobreNosotros } from "@/components/landing/dock/secciones-cierre";
+import { ComoFunciona, Multiproposito, ParaNegocios } from "@/components/landing/dock/secciones-producto";
 import { getLabels, TIPO_NEGOCIO_OPCIONES } from "@/lib/nicho";
 import { prisma } from "@/lib/prisma";
 import { getSiteUrl, jsonLdLanding, serializarJsonLd } from "@/lib/seo";
 import { enlaceWhatsappPlataforma, formatCOP } from "@/lib/utils";
 
-// D-56: la landing estrena el mundo Dock (papel crema, cobalto, una sola sans). El resto de la app
-// conserva el tema oscuro; por eso los tokens claros viven en `.mundo-dock` (app/globals.css).
-const figtree = Figtree({ subsets: ["latin"], weight: ["400", "500", "600", "700"], variable: "--font-figtree" });
-
+// D-56: la landing estrena el mundo Dock (papel crema, cobalto, una sola sans). El panel conserva
+// el tema oscuro; los tokens claros viven en `.mundo-dock` (app/globals.css) vía <MundoDock>.
 export const metadata: Metadata = {
   title: "Citas Rápidas — Reserva tu turno o recibe reservas en tu negocio",
   description:
@@ -32,8 +31,6 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = { themeColor: "#faf9f7" };
 
-const tituloSeccion = "max-w-[18ch] text-balance text-[clamp(2.25rem,5vw,3.5rem)] font-semibold leading-[1.09] text-dock-ink";
-
 export default async function HomePage() {
   const plan = await prisma.planSuscripcion.findFirst({ where: { activo: true }, orderBy: { precio: "asc" } });
   // Sin NEXT_PUBLIC_WHATSAPP_PLATFORM no se muestra el enlace (mejor nada que un WhatsApp roto).
@@ -42,17 +39,8 @@ export default async function HomePage() {
   const tipos = TIPO_NEGOCIO_OPCIONES.map((tipo) => ({ valor: tipo, etiqueta: getLabels(tipo).negocioSingular }));
 
   return (
-    <div className={`${figtree.variable} mundo-dock min-h-screen bg-dock-canvas font-dock text-dock-ink antialiased`}>
+    <MundoDock saltarA="#inicio">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: serializarJsonLd(jsonLd) }} />
-      {/* D-86: primer elemento enfocable; solo se ve al recibir el foco. */}
-      <a
-        href="#inicio"
-        className="sr-only rounded-[48px] bg-dock-cobalt text-[15px] font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:px-5 focus:py-3"
-      >
-        Saltar al contenido
-      </a>
-      <Encabezado />
-
       <main>
         <HeroNichos />
         <ParaNegocios plan={plan ? { precio: formatCOP(Number(plan.precio)), duracionDias: plan.duracionDias } : null} />
@@ -90,7 +78,7 @@ export default async function HomePage() {
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label="Prefiero hablar por WhatsApp (abre en una pestaña nueva)"
-                  className={`${pildora} shrink-0 border border-dock-hairline bg-white text-dock-ink hover:border-dock-faint`}
+                  className={`${pildoraFantasma} shrink-0`}
                 >
                   <MessageCircle aria-hidden="true" className="h-4 w-4 text-dock-forest" />
                   Prefiero hablar por WhatsApp
@@ -106,8 +94,6 @@ export default async function HomePage() {
         <SobreNosotros />
         <CtaFinal />
       </main>
-
-      <Pie />
-    </div>
+    </MundoDock>
   );
 }
