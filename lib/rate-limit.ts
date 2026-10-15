@@ -53,12 +53,18 @@ export async function checkRateLimit(
   }
 }
 
+// D-91: cuántos proxies de confianza agregan una IP al final de x-forwarded-for (Railway: 1).
+// Con un CDN delante, subirlo con PROXY_SALTOS=2.
+const PROXY_SALTOS = Math.max(1, Number.parseInt(process.env.PROXY_SALTOS ?? "1", 10) || 1);
+
 /**
- * IP del cliente desde x-forwarded-for (primer valor). Solo es confiable detrás del proxy
- * de la plataforma, que sobrescribe el header; en local todos comparten "unknown".
+ * IP del cliente desde x-forwarded-for, contando desde la DERECHA (D-91). El proxy agrega la IP
+ * real al final; lo que el cliente mande en el header queda a la izquierda y se ignora. Con
+ * menos valores que saltos, el primero. En local (sin header) todos comparten "unknown".
  */
-export function getClientIp(forwardedFor: string | null | undefined): string {
-  return forwardedFor?.split(",")[0]?.trim() || "unknown";
+export function getClientIp(forwardedFor: string | null | undefined, saltos: number = PROXY_SALTOS): string {
+  const ips = (forwardedFor ?? "").split(",").map((ip) => ip.trim()).filter(Boolean);
+  return ips[ips.length - saltos] ?? ips[0] ?? "unknown";
 }
 
 export function rateLimitResponse(result: RateLimitResult): NextResponse {

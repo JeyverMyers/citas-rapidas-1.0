@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [D-91] — 2026-10-15 — IP del cliente desde la derecha de x-forwarded-for (Fase 8.1, Railway)
+
+### Cambios
+- `lib/rate-limit.ts` `getClientIp`: toma la IP contando desde la derecha (`PROXY_SALTOS`, por
+  defecto 1). Antes tomaba el primer valor, que en Railway puede venir del cliente (su proxy agrega la
+  IP real al final). Firma compatible: `lib/auth.ts` y las rutas no cambian.
+- `.env.example`: `PROXY_SALTOS` documentada (opcional).
+
+### Verificación
+- `scripts/test-client-ip.mts` (nuevo) 8/8; 4 casos fallaban con el código viejo (devolvía la IP
+  falsificada). `test-booking-race` 11/11. Pendiente: probar con un header falso ya deployado.
+
 ## [D-118] — 2026-10-14 — Guardia contra producción en los scripts con base de datos
 
 ### Cambios
