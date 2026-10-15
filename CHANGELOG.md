@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [D-120] — 2026-10-15 — Frenos en el seed destructivo + incidente en desarrollo
+
+### Incidente
+- El seed original se ejecutó por error contra la base de desarrollo y borró usuarios, citas,
+  clientes, servicios y profesionales (detalle y lecciones en DEUDAS §6.14). Sin backups (plan Free).
+  Se recrearon las 2 cuentas del usuario con contraseñas nuevas (fuera del repo); login verificado.
+
+### Cambios
+- `prisma/seed.ts`: exige `exigirBaseDeDesarrollo()` y `CONFIRMAR_SEED=borrar-todo` antes de crear
+  el cliente de Prisma. Verificado solo con URLs falsas.
+- `scripts/guardia-db.mts` → `scripts/guardia-db.ts` (importable desde `prisma/`); imports de los 5
+  scripts actualizados. `tsc` 0 errores, `test-guardia-db` 9/9.
+
 ## [D-100] — 2026-10-15 — NEXTAUTH_URL a localhost para desarrollo (Fase 8.1)
 
 ### Cambios (con OK del usuario; `.env` es límite duro y no se versiona)

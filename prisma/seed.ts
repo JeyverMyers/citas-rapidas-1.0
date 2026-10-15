@@ -1,5 +1,15 @@
 import { PrismaClient, Plan, EstadoSuscripcion, Rol, EstadoCita, MetodoPago } from "@prisma/client";
 import bcrypt from "bcryptjs";
+import { exigirBaseDeDesarrollo } from "../scripts/guardia-db";
+
+// D-120: este seed BORRA todos los negocios, usuarios, citas, clientes, servicios y profesionales
+// y crea cuentas con contraseña fija (incluido un super_admin). Solo contra desarrollo y a propósito.
+exigirBaseDeDesarrollo();
+if (process.env.CONFIRMAR_SEED !== "borrar-todo") {
+  console.error("❌ D-120: el seed borra TODOS los datos (también los reales de desarrollo).");
+  console.error("   Si es a propósito: CONFIRMAR_SEED=borrar-todo npm run db:seed");
+  process.exit(1);
+}
 
 const prisma = new PrismaClient();
 

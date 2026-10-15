@@ -1,4 +1,4 @@
-// guardia-db.mts — Impide que los scripts con base de datos corran fuera de desarrollo (D-118).
+// guardia-db.ts — Impide que los scripts con base de datos corran fuera de desarrollo (D-118).
 // Las pruebas y el demo crean y borran datos (`test-*`, `demo-*`): contra producción no deben correr.
 // Se llama al empezar cada script, antes de cualquier consulta. Nunca imprime la URL ni la contraseña.
 import { existsSync, readFileSync } from "node:fs";
@@ -45,7 +45,7 @@ function leerDatabaseUrl(): string | undefined {
 const EXPLICACION: Record<MotivoBloqueo, string> = {
   sin_url: "no hay DATABASE_URL (ni en el entorno ni en .env)",
   url_invalida: "DATABASE_URL no es una URL válida",
-  proyecto_no_permitido: "DATABASE_URL no apunta a un proyecto de desarrollo (scripts/guardia-db.mts)",
+  proyecto_no_permitido: "DATABASE_URL no apunta a un proyecto de desarrollo (scripts/guardia-db.ts)",
 };
 
 /** Aborta el script si la base no es de desarrollo. Para forzarlo a sabiendas: PERMITIR_PRUEBAS_DB=1. */

@@ -22,12 +22,16 @@ app en `http://localhost:3000` (requiere `npm run dev` o `npm run start`).
 | `test-antispam.mts` | 9 casos de señuelo y tiempo mínimo (D-111) | No | No | No | ✅ | Pura |
 | `test-whatsapp-plataforma.mts` | 7 casos del enlace de WhatsApp | No | No | No | ✅ | Pura |
 | `test-seo.mts` | 15 casos de JSON-LD, sitemap y robots | No | No | No | ✅ | Pura |
-| `guardia-db.mts` | Guardia compartida de los scripts con base (D-118) | Lee `DATABASE_URL` | No | No | ✅ | No imprime la URL |
+| `guardia-db.ts` | Guardia compartida de los scripts con base (D-118) | Lee `DATABASE_URL` | No | No | ✅ | No imprime la URL |
 | `test-guardia-db.mts` | 9 casos de la guardia | No | No | No | ✅ | Pura, con URLs inventadas |
 | `test-404.mts` | 10 casos de la página 404 (D-109) | No | No | Sí | ✅ | Solo GET |
 | `test-metadatos.mts` | 15 casos de títulos, descripciones y canonical | No | No | Sí | ✅ | Solo GET; toma un negocio del sitemap |
 | `test-optimizador.mts` | 8 casos del optimizador de imágenes (D-101) | No | No | Sí | ✅ | Solo GET; necesita internet |
 | `test-assets.mts` | 12 casos de íconos e imágenes para compartir | No | No | Sí | ✅ | Solo GET |
+
+> **Actualización 2026-10-15:** `prisma/seed.ts` (fuera de `scripts/`) borraba todo y creaba
+> cuentas con contraseña fija; se corrió por error contra desarrollo (DEUDAS §6.14). Ahora exige la
+> guardia y `CONFIRMAR_SEED=borrar-todo` (D-120). La guardia se renombró a `scripts/guardia-db.ts`.
 
 ## Operaciones destructivas encontradas
 
@@ -47,7 +51,7 @@ Todas acotadas a datos que el propio script creó:
 ## Riesgos
 
 1. ~~**Ninguna prueba se protege contra producción (D-118).**~~ **Resuelto el 2026-10-14:** las 3
-   pruebas con base y `seed-demo.mts` llaman a `exigirBaseDeDesarrollo()` (`scripts/guardia-db.mts`)
+   pruebas con base y `seed-demo.mts` llaman a `exigirBaseDeDesarrollo()` (`scripts/guardia-db.ts`)
    antes de cualquier consulta; abortan si `DATABASE_URL` no es del proyecto de desarrollo o local,
    salvo `PERMITIR_PRUEBAS_DB=1`. Prueba: `test-guardia-db.mts`.
 2. **`migrate-mariadb-to-supabase.mjs` imprime contraseñas en la terminal** (`console.table` de las
@@ -68,7 +72,7 @@ solo crean y borran sus propios datos con prefijo.
 
 ## Recomendaciones
 
-1. ~~**D-118:** guardia contra producción.~~ Aplicada (`scripts/guardia-db.mts`). Al crear el
+1. ~~**D-118:** guardia contra producción.~~ Aplicada (`scripts/guardia-db.ts`). Al crear el
    proyecto de producción, **no** agregarlo a `PROYECTOS_DE_DESARROLLO`.
 2. **`migrate-mariadb-to-supabase.mjs`:** decidir si se archiva o se borra (ya no hay MariaDB en el
    flujo). Si se conserva, escribir las contraseñas en un archivo fuera del repo (como hace

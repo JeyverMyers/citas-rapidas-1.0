@@ -15,7 +15,7 @@ import { writeFileSync } from "node:fs";
 import bcrypt from "bcryptjs";
 import { PrismaClient, type EstadoCita } from "@prisma/client";
 import { instanteCita, toMinutes } from "@/lib/utils";
-import { exigirBaseDeDesarrollo } from "./guardia-db.mts";
+import { exigirBaseDeDesarrollo } from "./guardia-db";
 
 const SLUG = "demo-citas-rapidas";
 const ADMIN_EMAIL = "demo-admin@example.test";

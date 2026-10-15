@@ -1,7 +1,7 @@
 // test-guardia-db.mts — La guardia que impide correr scripts con base de datos fuera de desarrollo (D-118).
 // Prueba pura con URLs inventadas: no lee el .env ni toca la base.
 // Uso: npx tsx scripts/test-guardia-db.mts
-import { motivoBloqueo, PROYECTOS_DE_DESARROLLO } from "./guardia-db.mts";
+import { motivoBloqueo, PROYECTOS_DE_DESARROLLO } from "./guardia-db";
 
 const casos: { caso: string; esperado: unknown; obtenido: unknown }[] = [];
 const check = (caso: string, esperado: unknown, obtenido: unknown) => casos.push({ caso, esperado, obtenido });

@@ -6,7 +6,7 @@
 //       npx tsx scripts/test-booking-race.mts
 import { randomBytes } from "node:crypto";
 import { PrismaClient } from "@prisma/client";
-import { exigirBaseDeDesarrollo } from "./guardia-db.mts";
+import { exigirBaseDeDesarrollo } from "./guardia-db";
 
 const BASE_URL = process.env.TEST_BASE_URL ?? "http://localhost:3000";
 const PREFIX = "test-race-";
