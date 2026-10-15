@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [Fase 8 — preparación] — 2026-10-15 — Checklist de deploy a Railway
+
+### Cambios
+- `docs/DEPLOY-RAILWAY.md` (nuevo): Supabase de producción (bucket `media`), código a Railway (GitHub
+  o CLI), las 13 variables, pre-deploy `npm run db:deploy`, datos iniciales (plan y super_admin con
+  hash generado localmente), Wompi (sandbox primero), verificación post-deploy y qué hacer si falla.
+- `docs/HANDOFF.md`: estado de la Fase 8, totales de deudas y advertencias (credenciales de
+  desarrollo, Zebulum sin servicios).
+
+### Verificación
+- 0 secretos en el checklist. Railway: cuenta vinculada sin proyectos; el repo no tiene remoto.
+
 ## [D-15] — 2026-10-15 — Imágenes subidas a Supabase Storage (Fase 8, Railway)
 
 ### Cambios
