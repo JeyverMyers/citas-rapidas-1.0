@@ -5,8 +5,8 @@ export const POLITICA_DATOS_VERSION = "2026-10-15";
 // Responsable de la plataforma. Completar los campos marcados antes de abrir al público.
 export const RESPONSABLE_PLATAFORMA = {
   nombre: "Jeyver Ballesteros Aguas",
-  identificacion: "[CÉDULA O NIT]",
-  direccion: "[DIRECCIÓN]",
+  identificacion: "1003072526-2",
+  direccion: "Cra 25 17B60",
   ciudad: "Colombia",
   correo: "jballesterosaguas@gmail.com",
 } as const;
