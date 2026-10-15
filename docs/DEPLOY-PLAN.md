@@ -32,10 +32,10 @@
       Recomendación: **Supabase Storage** (mismo proveedor, mismo panel; bucket público solo para
       logos y fotos). Incluye migrar los archivos que ya existan en `public/uploads/`.
 - [x] **D-101 — Acotar `images.remotePatterns`** (2026-10-14: solo https y hosts exactos). Con D-15, agregar el host exacto del proyecto de Supabase de producción.
-- [ ] **D-92 — Cabeceras de seguridad** (`headers()` en `next.config.mjs`): HSTS,
-      `X-Content-Type-Options`, `Referrer-Policy`, `frame-ancestors`, y una CSP probada contra
-      Wompi (redirección a `checkout.wompi.co`), `next/font` y las imágenes del storage.
-- [ ] **D-91 — IP real en el rate limit.** Confirmar en la documentación del hosting elegido que
+- [x] **D-92 — Cabeceras de seguridad** (2026-10-15): HSTS, `X-Frame-Options`,
+      `X-Content-Type-Options`, `Referrer-Policy`, `Permissions-Policy` y una CSP mínima
+      (`frame-ancestors`, `base-uri`, `form-action`, `object-src`). Pendiente como mejora: `script-src`.
+- [x] **D-91 — IP real en el rate limit.** Confirmar en la documentación del hosting elegido que
       sobrescribe `x-forwarded-for` (o usar su header propio). Sin esto, los límites se esquivan.
 - [ ] **D-80 — Fecha de vencimiento obligatoria** al crear un negocio desde el super-admin
       (`now() + 30 días`), para que ningún negocio nuevo quede con acceso indefinido.

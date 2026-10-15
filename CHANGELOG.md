@@ -1,5 +1,17 @@
 # CHANGELOG
 
+## [D-92] — 2026-10-15 — Cabeceras de seguridad HTTP (Fase 8.1)
+
+### Cambios
+- `next.config.mjs` `headers()` para todas las rutas: `X-Frame-Options`, `X-Content-Type-Options`,
+  `Referrer-Policy`, `Permissions-Policy`, `Strict-Transport-Security` (1 año, subdominios) y una
+  CSP mínima (`frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'`).
+
+### Verificación
+- `scripts/test-headers.mts` (nuevo) 24/24 en `/`, `/negocios`, `/login` y `/api/auth/csrf` (fallaban
+  todos antes). `test-assets` 12/12, `test-metadatos` 17/17, `test-optimizador` 8/8, `test-404`
+  10/10; sin violaciones de CSP en el wizard de reservas.
+
 ## [D-91] — 2026-10-15 — IP del cliente desde la derecha de x-forwarded-for (Fase 8.1, Railway)
 
 ### Cambios
