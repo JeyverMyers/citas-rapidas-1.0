@@ -66,6 +66,7 @@ try {
         horaInicio,
         nombre: `Cliente ${seq}`,
         telefono: `30000${suffix}${seq}`,
+        aceptaDatos: true, // D-47: consentimiento de datos obligatorio
       }),
     });
     return res.status;
@@ -89,7 +90,7 @@ try {
     body: JSON.stringify({
       iniciadoEn: Date.now() - 5000, // D-111: tiempo mínimo del anti-spam
       negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
-      fecha: FECHA, horaInicio: "14:00", nombre: "Cliente respuesta", telefono: `30001${suffix}`,
+      fecha: FECHA, horaInicio: "14:00", nombre: "Cliente respuesta", telefono: `30001${suffix}`, aceptaDatos: true,
     }),
   });
   record("Respuesta pública: solo el id", "id", Object.keys(await unica.json()).join(","));
@@ -101,7 +102,7 @@ try {
     body: JSON.stringify({
       iniciadoEn: Date.now() - 5000, // D-111: tiempo mínimo del anti-spam
       negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
-      fecha: FECHA, horaInicio: "15:00", nombre: "Nombre cambiado", telefono: `30001${suffix}`,
+      fecha: FECHA, horaInicio: "15:00", nombre: "Nombre cambiado", telefono: `30001${suffix}`, aceptaDatos: true,
     }),
   });
   record("Teléfono existente: reserva aceptada", 200, repetida.status);
@@ -118,7 +119,7 @@ try {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         negocioId: negocio.id, servicioId: servicio.id, profesionalId: profesional.id,
-        fecha: FECHA, horaInicio: "16:00", nombre: "Bot", telefono: `30002${suffix}`, ...extra,
+        fecha: FECHA, horaInicio: "16:00", nombre: "Bot", telefono: `30002${suffix}`, aceptaDatos: true, ...extra,
       }),
     }).then((res) => res.status);
   record("Anti-spam: señuelo lleno → 400", 400, await intento({ website: "https://spam.example", iniciadoEn: Date.now() - 5000 }));
