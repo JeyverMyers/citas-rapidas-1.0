@@ -3,7 +3,8 @@
 // ≥ 3:1 con la tarjeta (#1e1e1e); si no, se aclara con blanco hasta llegar (conserva su tono). Solo si es
 // nulo o inválido se usa el acento cornflower. Prueba pura, no toca la base.
 // Uso: npx tsx --tsconfig tsconfig.json scripts/test-color-tenant-panel.mts
-import { colorTenantPanel, colorTenantTextoSobre, contraste } from "@/lib/panel-tenant";
+import { contraste } from "@/lib/color";
+import { colorTenantPanel, colorTenantTextoSobre } from "@/lib/panel-tenant";
 
 const CORNFLOWER = "#6798ff";
 const TARJETA = "#1e1e1e";
