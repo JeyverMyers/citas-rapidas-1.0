@@ -172,6 +172,15 @@
   --pd-space-6: 64px;
 }
 
+/* Grilla de plano del panel (D-57 §12): líneas de 1px en el tono del borde sutil, celdas de 48px.
+   Solo da estructura al fondo; nunca lleva contenido. Va sobre el contenedor raíz del panel. */
+.panel-grid-bg {
+  background-color: var(--pd-canvas);
+  background-image:
+    repeating-linear-gradient(0deg, var(--pd-border-subtle) 0, var(--pd-border-subtle) 1px, transparent 1px, transparent 48px),
+    repeating-linear-gradient(90deg, var(--pd-border-subtle) 0, var(--pd-border-subtle) 1px, transparent 1px, transparent 48px);
+}
+
 .rbc-calendar {
   color: #ece6da;
   font-family: inherit;

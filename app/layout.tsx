@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Inter, Oswald } from "next/font/google";
+import { Inter, JetBrains_Mono, Oswald } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/providers";
 import { PwaRegister } from "@/components/pwa-register";
@@ -8,6 +8,8 @@ import "./globals.css";
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-inter" });
 const oswald = Oswald({ subsets: ["latin"], variable: "--font-oswald" });
+// Panel "Dovetail" (D-57, docs/DESIGN.md §12): etiquetas técnicas. Solo 400; no reemplaza a Inter ni Oswald.
+const jetbrainsMono = JetBrains_Mono({ subsets: ["latin"], weight: "400", variable: "--font-jetbrains-mono" });
 
 export const metadata: Metadata = {
   // D-86: con metadataBase, los `alternates.canonical` relativos de cada página salen absolutos.
@@ -39,7 +41,7 @@ export const viewport: Viewport = {
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="es" className="dark">
-      <body className={`${inter.variable} ${oswald.variable} min-h-screen`}>
+      <body className={`${inter.variable} ${oswald.variable} ${jetbrainsMono.variable} min-h-screen`}>
         <Providers>
           <PwaRegister />
           {children}
