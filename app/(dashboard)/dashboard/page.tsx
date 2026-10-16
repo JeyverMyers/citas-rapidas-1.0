@@ -32,7 +32,7 @@ export default async function DashboardPage() {
 
   return (
     <div className="space-y-6">
-      <h1 className="font-display text-4xl">Dashboard</h1>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.5px]">Dashboard</h1>
       <KpiGrid
         citasHoy={citasHoy.length}
         ingresosHoy={ingresosHoy}
