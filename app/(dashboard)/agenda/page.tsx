@@ -3,7 +3,9 @@ import { getDashboardContext } from "@/lib/dashboard";
 import { AgendaCalendar } from "@/components/dashboard/agenda-calendar";
 import { instanteCita, toMinutes } from "@/lib/utils";
 
-const COLORS = ["#C5A880", "#8EC5C5", "#E8A0A0", "#A0C4E8", "#D4C08C"];
+// Marca de cada profesional en el borde del evento (§12): todos ≥ 3:1 sobre el fondo del evento (#313131).
+// El cornflower queda fuera: es el acento funcional del panel.
+const COLORS = ["#4fd1c5", "#f6ad55", "#f687b3", "#b794f4", "#9ae6b4"];
 
 export default async function AgendaPage() {
   const { negocio } = await getDashboardContext();
@@ -23,7 +25,11 @@ export default async function AgendaPage() {
     const end = instanteCita(c.fecha, toMinutes(c.horaFin));
     return {
       id: c.id,
-      title: `${c.cliente.nombre} · ${c.servicio.nombre} · ${c.profesional.nombre}`,
+      // D-107: en el evento solo el cliente; servicio y profesional van en el detalle.
+      title: c.cliente.nombre,
+      cliente: c.cliente.nombre,
+      servicio: c.servicio.nombre,
+      profesional: c.profesional.nombre,
       start,
       end,
       telefono: c.cliente.telefono,
@@ -34,7 +40,7 @@ export default async function AgendaPage() {
 
   return (
     <div className="space-y-4">
-      <h1 className="font-display text-4xl">Agenda</h1>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.5px]">Agenda</h1>
       <AgendaCalendar events={events} />
     </div>
   );

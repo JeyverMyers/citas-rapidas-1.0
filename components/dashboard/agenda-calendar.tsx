@@ -1,12 +1,14 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, dateFnsLocalizer, View } from "react-big-calendar";
+import { Calendar, dateFnsLocalizer, type Messages, type View } from "react-big-calendar";
 import { format, getDay, parse, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Description as DialogDescription } from "@radix-ui/react-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
+import { PanelButton, panelButtonVariants } from "@/components/ui/panel/panel-button";
+import { PanelEyebrow } from "@/components/ui/panel/panel-eyebrow";
 import { whatsappLink } from "@/lib/utils";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
@@ -19,9 +21,33 @@ const localizer = dateFnsLocalizer({
   locales,
 });
 
+// D-107: la barra del calendario venía en inglés porque no recibía `messages`.
+const MENSAJES: Messages = {
+  date: "Fecha",
+  time: "Hora",
+  event: "Cita",
+  allDay: "Todo el día",
+  week: "Semana",
+  work_week: "Semana laboral",
+  day: "Día",
+  month: "Mes",
+  previous: "Atrás",
+  next: "Siguiente",
+  yesterday: "Ayer",
+  tomorrow: "Mañana",
+  today: "Hoy",
+  agenda: "Agenda",
+  noEventsInRange: "No hay citas en estas fechas.",
+  showMore: (total) => `+${total} más`,
+};
+
 export type CitaEvent = {
   id: string;
+  /** Solo el nombre del cliente (D-107): el servicio y el profesional van en el detalle. */
   title: string;
+  cliente: string;
+  servicio: string;
+  profesional: string;
   start: Date;
   end: Date;
   telefono: string;
@@ -30,15 +56,32 @@ export type CitaEvent = {
 };
 
 const ESTADOS = ["pendiente", "confirmada", "en_silla", "completada", "cancelada", "no_show"] as const;
+const ETIQUETA_ESTADO: Record<string, string> = {
+  pendiente: "Pendiente",
+  confirmada: "Confirmada",
+  en_silla: "En silla",
+  completada: "Completada",
+  cancelada: "Cancelada",
+  no_show: "No asistió",
+};
+
+const VISTAS_MOVIL: View[] = ["agenda", "day"];
+const VISTAS_ESCRITORIO: View[] = ["month", "week", "day", "agenda"];
+
+const horaCorta = (d: Date) => format(d, "h:mm a", { locale: es });
 
 export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
   const [selected, setSelected] = useState<CitaEvent | null>(null);
   const [view, setView] = useState<View>("week");
+  const [esMovil, setEsMovil] = useState(false);
 
-  // Móvil: la vista "week" necesita ~700px y rompe el layout a 393px.
-  // Post-mount (evita hydration mismatch con el SSR) cambiamos a "agenda".
+  // Móvil: "week" y "month" necesitan ~700px y rompen el layout a 393px (D-108). Post-mount (evita
+  // hydration mismatch con el SSR) pasamos a "agenda" y dejamos solo las vistas que caben.
   useEffect(() => {
-    if (window.matchMedia("(max-width: 767px)").matches) setView("agenda");
+    if (window.matchMedia("(max-width: 767px)").matches) {
+      setEsMovil(true);
+      setView("agenda");
+    }
   }, []);
   const [date, setDate] = useState(new Date());
   const mapped = useMemo(() => events, [events]);
@@ -60,48 +103,76 @@ export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
 
   return (
     <div className="space-y-4">
-      {/* overflow-x-auto: contención extra en month/week si se eligen a mano desde mobile */}
-      <div className="h-[720px] overflow-x-auto rounded-xl border border-white/10 bg-[#141414] p-3">
+      <div
+        className={`agenda-panel overflow-x-auto rounded-pd border border-pd-border-subtle bg-pd-surface-1 p-3 ${
+          esMovil ? "h-[70vh] min-h-[480px]" : "h-[720px]"
+        }`}
+      >
         <Calendar
           localizer={localizer}
           events={mapped}
           startAccessor="start"
           endAccessor="end"
           view={view}
+          views={esMovil ? VISTAS_MOVIL : VISTAS_ESCRITORIO}
           onView={setView}
           date={date}
           onNavigate={setDate}
           culture="es"
+          messages={MENSAJES}
+          length={7}
           onSelectEvent={(ev) => setSelected(ev as CitaEvent)}
           eventPropGetter={(event) => ({
             style: {
-              backgroundColor: (event as CitaEvent).color,
-              color: "#0F0F0F",
-              borderRadius: 8,
+              backgroundColor: "#313131",
+              color: "#ffffff",
+              borderRadius: 4,
               border: "none",
+              borderLeft: `3px solid ${(event as CitaEvent).color}`,
             },
           })}
         />
       </div>
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
-        <DialogContent>
+        <DialogContent className="border-pd-border-medium bg-pd-surface-2 font-pd text-pd-text-primary">
           <DialogHeader>
-            <DialogTitle>{selected?.title}</DialogTitle>
+            <DialogTitle className="font-pd text-lg font-semibold tracking-[-0.19px]">{selected?.cliente}</DialogTitle>
+            <DialogDescription className="text-sm text-pd-text-secondary">
+              {selected?.servicio} · {selected?.profesional}
+              {selected ? ` · ${horaCorta(selected.start)} – ${horaCorta(selected.end)}` : null}
+            </DialogDescription>
           </DialogHeader>
-          <p className="text-sm text-white/60">Estado: {selected?.estado}</p>
-          <div className="flex flex-wrap gap-2">
-            {ESTADOS.map((estado) => (
-              <Button key={estado} size="sm" variant="outline" onClick={() => void changeEstado(estado)}>
-                {estado}
-              </Button>
-            ))}
+          <div className="space-y-2">
+            <PanelEyebrow>Estado</PanelEyebrow>
+            <div className="flex flex-wrap gap-2" role="group" aria-label="Cambiar estado de la cita">
+              {ESTADOS.map((estado) => {
+                const actual = selected?.estado === estado;
+                return (
+                  <PanelButton
+                    key={estado}
+                    variant={actual ? "primary" : "secondary"}
+                    aria-pressed={actual}
+                    className="px-3 py-2 text-xs"
+                    onClick={() => void changeEstado(estado)}
+                  >
+                    {ETIQUETA_ESTADO[estado]}
+                  </PanelButton>
+                );
+              })}
+            </div>
           </div>
           {selected?.telefono ? (
-            <Button asChild variant="gold">
-              <a href={whatsappLink(selected.telefono, `Hola, te escribimos por tu cita: ${selected.title}`)} target="_blank" rel="noreferrer">
-                WhatsApp directo
-              </a>
-            </Button>
+            <a
+              className={panelButtonVariants({ variant: "secondary" })}
+              href={whatsappLink(
+                selected.telefono,
+                `Hola, te escribimos por tu cita: ${selected.cliente} · ${selected.servicio} · ${selected.profesional}`,
+              )}
+              target="_blank"
+              rel="noreferrer"
+            >
+              WhatsApp directo
+            </a>
           ) : null}
         </DialogContent>
       </Dialog>

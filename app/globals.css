@@ -197,32 +197,135 @@
     repeating-linear-gradient(90deg, var(--pd-border-subtle) 0, var(--pd-border-subtle) 1px, transparent 1px, transparent 48px);
 }
 
-.rbc-calendar {
-  color: #ece6da;
+/* Agenda (react-big-calendar) en el mundo Dovetail (D-57 Sesión 2, §12). Solo la usa
+   components/dashboard/agenda-calendar.tsx. Líneas en #313131, hoy en tarjeta, foco cornflower.
+   Prefijo .agenda-panel: el CSS de la librería se carga después y gana a igual especificidad. */
+.agenda-panel {
+  color-scheme: dark;
+}
+.agenda-panel .rbc-calendar {
+  color: var(--pd-text-primary, #fff);
   font-family: inherit;
+  font-size: 13px;
 }
-.rbc-toolbar button {
-  color: #c5a880 !important;
-  border-color: #2a2a2a !important;
+.agenda-panel .rbc-toolbar {
+  flex-direction: row;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 12px;
 }
-.rbc-today {
-  background: rgba(197, 168, 128, 0.08) !important;
+.agenda-panel .rbc-toolbar .rbc-toolbar-label {
+  order: -1;
+  flex-basis: 100%;
+  padding: 0;
+  text-align: left;
+  font-size: 15px;
+  font-weight: 600;
+  text-transform: capitalize;
 }
-.rbc-off-range-bg {
-  background: #141414 !important;
+.agenda-panel .rbc-toolbar button {
+  border: 1px solid var(--pd-border-strong, #454545);
+  background: transparent;
+  color: var(--pd-text-secondary, #a7a7a7);
+  font-size: 13px;
+  font-weight: 500;
+  padding: 6px 12px;
+  box-shadow: none;
 }
-.rbc-header {
-  border-color: #222 !important;
-  padding: 8px 0;
+.agenda-panel .rbc-toolbar button:hover,
+.agenda-panel .rbc-toolbar button:focus {
+  background: var(--pd-surface-2, #1e1e1e);
+  border-color: var(--pd-border-strong, #454545);
+  color: var(--pd-text-primary, #fff);
 }
-.rbc-time-view,
-.rbc-month-view,
-.rbc-time-content,
-.rbc-timeslot-group,
-.rbc-day-slot .rbc-time-slot,
-.rbc-month-row + .rbc-month-row,
-.rbc-day-bg + .rbc-day-bg {
-  border-color: #222 !important;
+.agenda-panel .rbc-toolbar button.rbc-active,
+.agenda-panel .rbc-toolbar button.rbc-active:hover {
+  background: var(--pd-surface-3, #313131);
+  border-color: var(--pd-border-strong, #454545);
+  color: var(--pd-text-primary, #fff);
+  box-shadow: none;
+}
+.agenda-panel .rbc-toolbar button:focus-visible,
+.agenda-panel .rbc-event:focus-visible {
+  outline: 2px solid var(--pd-accent, #6798ff);
+  outline-offset: 2px;
+}
+.agenda-panel .rbc-btn-group > button:first-child:not(:last-child) {
+  border-radius: 8px 0 0 8px;
+}
+.agenda-panel .rbc-btn-group > button:last-child:not(:first-child) {
+  border-radius: 0 8px 8px 0;
+}
+.agenda-panel .rbc-btn-group > button:only-child {
+  border-radius: 8px;
+}
+.agenda-panel .rbc-header {
+  border-color: var(--pd-border-medium, #313131) !important;
+  padding: 8px 4px;
+  color: var(--pd-text-secondary, #a7a7a7);
+  font-size: 12px;
+  font-weight: 500;
+}
+.agenda-panel .rbc-label,
+.agenda-panel .rbc-time-gutter,
+.agenda-panel .rbc-off-range {
+  color: var(--pd-text-secondary, #a7a7a7);
+}
+.agenda-panel .rbc-today {
+  background: var(--pd-surface-2, #1e1e1e) !important;
+}
+.agenda-panel .rbc-off-range-bg {
+  background: var(--pd-canvas, #0a0a0a) !important;
+}
+.agenda-panel .rbc-current-time-indicator {
+  background-color: var(--pd-accent, #6798ff);
+}
+.agenda-panel .rbc-show-more {
+  background: transparent;
+  color: var(--pd-accent, #6798ff);
+}
+.agenda-panel .rbc-event,
+.agenda-panel .rbc-day-slot .rbc-background-event {
+  padding: 2px 6px;
+  font-size: 12px;
+  font-weight: 500;
+}
+.agenda-panel .rbc-time-view,
+.agenda-panel .rbc-month-view,
+.agenda-panel .rbc-agenda-view table.rbc-agenda-table,
+.agenda-panel .rbc-agenda-view table.rbc-agenda-table tbody > tr > td + td,
+.agenda-panel .rbc-agenda-view table.rbc-agenda-table thead > tr > th,
+.agenda-panel .rbc-time-header-content,
+.agenda-panel .rbc-time-content,
+.agenda-panel .rbc-time-content > * + * > *,
+.agenda-panel .rbc-timeslot-group,
+.agenda-panel .rbc-day-slot .rbc-time-slot,
+.agenda-panel .rbc-month-row + .rbc-month-row,
+.agenda-panel .rbc-day-bg + .rbc-day-bg {
+  border-color: var(--pd-border-medium, #313131) !important;
+}
+.agenda-panel .rbc-agenda-view table.rbc-agenda-table tbody > tr + tr {
+  border-top: 1px solid var(--pd-border-medium, #313131);
+}
+/* D-108: la vista de lista medía 438 px a 393; las celdas ahora parten línea en vez de empujar. */
+.agenda-panel .rbc-agenda-view table.rbc-agenda-table {
+  table-layout: fixed;
+}
+.agenda-panel .rbc-agenda-view table.rbc-agenda-table td {
+  padding: 8px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  vertical-align: top;
+}
+.agenda-panel .rbc-agenda-date-cell,
+.agenda-panel .rbc-agenda-time-cell {
+  width: 28%;
+  color: var(--pd-text-secondary, #a7a7a7);
+  text-transform: capitalize;
+}
+.agenda-panel .rbc-agenda-empty {
+  color: var(--pd-text-secondary, #a7a7a7);
 }
 
 /* Ocultar flechas del spinner en inputs type="number" */
