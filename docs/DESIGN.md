@@ -7,6 +7,9 @@
 >   rutas privadas o del negocio.
 > - **Dock (§11):** las rutas públicas de la plataforma: `/`, `/negocios`, `/login`, `/privacidad` y
 >   `/terminos`, dentro de `.mundo-dock` (componente `MundoDock`).
+> - **Panel "Dovetail" (§12), preparado el 2026-10-16:** tokens y componentes base listos para el panel
+>   del negocio y el super-admin, dentro de `.panel-dovetail`. **Todavía no se aplica a ninguna pantalla**
+>   (Sesiones 2 y 3 de D-57); hasta entonces el panel sigue en el mundo oscuro y dorado de §1–§10.
 > **Decidido por el usuario:** en el panel y `/c/[slug]`, solo modo oscuro · dorado `#C5A880` · Oswald + Inter.
 > En las rutas públicas de la plataforma, el mundo Dock (PRODUCT.md, "Brand Commitments").
 > **Pendiente (⏳):** principios visuales propios del mockup de D-56, que todavía no se recibió.
@@ -455,3 +458,127 @@ tinta y subrayado) y el aviso legal de 13 px.
 - **No** usar degradados fuera del hero y del banner final.
 - **No** usar `#777c86` ni grises más claros que `dock-slate` para texto legible.
 - **No** usar el hairline como borde de un campo.
+
+---
+
+## 12. Mundo Panel "Dovetail": el panel del negocio y el super-admin
+
+> **Estado (2026-10-16): preparado, sin aplicar.** Tokens, fuente, grilla, 6 componentes base y el helper
+> del color del negocio están en el código (Sesión 1 de D-57, commits `d27e598`, `fd4a22f`, `ca4551f`,
+> `5cbcf6c`). Ninguna pantalla los usa todavía: el dashboard se rediseña en la Sesión 2 y el super-admin
+> en la Sesión 3. Referencia elegida por el usuario: estilo "Dovetail" (styles.refero.design).
+
+### 12.1 Principios
+
+- **Sala de control, no vitrina.** Lienzo casi negro, datos al frente, tipografía que se retira para que
+  los números lean primero. Densidad compacta y constante.
+- **Un solo color con intención.** El cornflower `#6798ff` marca foco, ítem activo, íconos destacados y
+  barras de datos. Nunca rellena un botón ni un bloque de contenido.
+- **Profundidad por tono, nunca por sombra.** `#0a0a0a` → `#141414` → `#1e1e1e` → `#313131`, separados por
+  líneas de 1px. Cero sombras, cero degradados.
+- **Instrumento:** radios de 8px (4px en etiquetas), etiquetas técnicas en mono, cifras tabulares.
+- **El negocio se reconoce, no manda.** Su color aparece en tres lugares pequeños (§12.6); las acciones son
+  siempre de la plataforma.
+
+### 12.2 El contenedor `.panel-dovetail`
+
+Los tokens viven en `.panel-dovetail` (`app/globals.css`), no en `:root`, igual que el mundo Dock vive en
+`.mundo-dock`: la landing y el wizard no se contaminan. Las clases `pd-*` de Tailwind leen esas variables y
+traen un **valor de respaldo** (`var(--pd-canvas, #0a0a0a)`), así que un componente montado fuera del
+contenedor conserva sus colores. Dentro del contenedor, `h1`–`h3` usan Inter (la regla base de §4 fuerza
+Oswald en los títulos de toda la app).
+
+### 12.3 Colores
+
+| Token | Clase | Valor | Uso |
+|---|---|---|---|
+| `--pd-canvas` | `pd-canvas` | `#0a0a0a` | Fondo de la página |
+| `--pd-surface-1` | `pd-surface-1` | `#141414` | Sección o fila al pasar el mouse |
+| `--pd-surface-2` | `pd-surface-2` | `#1e1e1e` | Tarjetas, indicadores |
+| `--pd-surface-3` | `pd-surface-3` | `#313131` | Separadores finos, botón deshabilitado |
+| `--pd-border-subtle` | `pd-border-subtle` | `#1e1e1e` | Bordes de tarjeta y tabla, grilla |
+| `--pd-border-default` | `pd-border-default` | `#454545` | Botón secundario |
+| `--pd-border-strong` | `pd-border-strong` | `#313131` | Valor de la referencia; **más oscuro que "default"**, no lo uses para destacar |
+| `--pd-border-input` | `pd-border-input` | `#6b6b6b` | Borde de los campos (D-73) |
+| `--pd-text-primary` | `pd-text-primary` | `#ffffff` | Texto principal |
+| `--pd-text-secondary` | `pd-text-secondary` | `#a7a7a7` | Texto secundario, encabezados de tabla, ayudas |
+| `--pd-text-disabled` | `pd-text-disabled` | `#7c7c7c` | Solo controles deshabilitados |
+| `--pd-accent` | `pd-accent` | `#6798ff` | Foco, activo, íconos, barras de datos |
+| `--pd-danger` | `pd-danger` | `#f87171` | Texto y borde de error |
+| `--pd-danger-fill` | `pd-danger-fill` | `#7f1d1d` | Botón de acción destructiva |
+
+**Contraste medido** (`scripts/test-panel-tokens.mts`, 12/12): texto principal 19,8:1; secundario 8,2:1
+sobre el canvas, 7,7:1 sobre sección y 6,9:1 sobre tarjeta; error 7,2:1 y 6,0:1; blanco sobre el relleno de
+peligro 10:1; acento (anillo de foco) 7,1:1 y 6,0:1; **borde de campo 3,72:1 sobre el canvas y 3,13:1 sobre
+tarjeta**.
+
+**Desvíos de la referencia, a propósito:**
+- `--pd-border-input` es nuevo: el `#454545` de Dovetail da 2,1:1 sobre el canvas y no identifica un campo
+  (WCAG 1.4.11 pide 3:1). **Esto cierra D-73 para el panel** cuando las pantallas adopten `PanelInput`.
+- `--pd-danger` y `--pd-danger-fill` son nuevos: la referencia no tiene estados de error.
+- El texto gris `#7c7c7c` da 4,0:1 sobre tarjeta: queda solo para deshabilitados, nunca para ayudas.
+
+### 12.4 Tipografía
+
+- **Inter** (400, 500, 600) para todo: `font-pd`. Ya la carga `app/layout.tsx` (`--font-inter`).
+- **JetBrains Mono** (solo 400) para etiquetas técnicas, estados y códigos: `font-pd-mono`, mayúsculas,
+  12px, tracking `0.85px`. Se carga con `next/font` (`--font-jetbrains-mono`), servida desde el sitio.
+- **Oswald no se usa en el panel.**
+
+| Rol | Tamaño / peso | Interlineado | Tracking |
+|---|---|---|---|
+| Indicador (valor) | 40 / 600 | 1 | `-0.84px` |
+| Título de página | 24-40 / 600 | 1,2-1,33 | `-0.5px` a `-0.84px` |
+| Título de tarjeta | 16 / 600 | 1,5 | `-0.19px` |
+| Cuerpo, botones, campos | 14 / 400-500 | 1,5 | `-0.17px` |
+| Encabezado de tabla | 12 / 500, mayúsculas | — | `0.5px` |
+| Etiqueta mono | 12 / 400, mayúsculas | 1 | `0.85px` |
+
+Mínimo 12px; nada por debajo de 400. Los montos y conteos usan `tabular-nums`.
+
+### 12.5 Componentes base (`components/ui/panel/`)
+
+| Componente | Qué es | Estados y accesibilidad |
+|---|---|---|
+| `PanelButton` | `primary` (blanco relleno), `secondary` (borde `#454545`), `ghost`, `danger` (`#7f1d1d`). Radio 8, 10/16 de relleno, 14/500 | Hover, activo, deshabilitado (`#313131`), `loading` (indicador + `aria-busy`, bloquea clics). Foco: anillo cornflower de 2px con separación |
+| `PanelInput` | Etiqueta, campo y ayuda o error | Borde `pd-border-input`; error con `aria-invalid` y `aria-describedby`; deshabilitado en `surface-1` |
+| `PanelCard` | Tarjeta `surface-2`, borde sutil, relleno 24 | Título (`h2` o `h3` según la página), descripción y acción a la derecha |
+| `PanelEyebrow` | Etiqueta mono en gris | No reemplaza un título: un encabezado se sostiene solo |
+| `PanelStat` | Ícono en acento, valor 40/600, etiqueta 14 | Sin elevación al pasar el mouse: es un instrumento, no un botón |
+| `PanelTable` + `PanelTableRow` + `PanelTableCell` | Tabla con su propio scroll horizontal | El contenedor es enfocable y tiene nombre (`caption`): base de D-108 en el celular. Sin filas alternadas; fila al pasar el mouse en `surface-1`; columnas `numeric` a la derecha con cifras tabulares |
+
+Revisados en una vitrina temporal a 1440 y 375 px: títulos en Inter, foco visible con teclado, tabla con
+scroll propio sin desbordar la página.
+
+### 12.6 El color del negocio dentro del panel
+
+`colorPrimario` se usa **solo** en tres lugares: el avatar del negocio, la barra de 2px junto al ítem activo
+del menú lateral y la insignia del nombre en el encabezado. **Nunca** como fondo de botón o tarjeta, texto,
+ícono ni borde: las acciones son cornflower o blancas.
+
+`lib/panel-tenant.ts` lo prepara (decisión del usuario, 2026-10-16, opción B):
+
+- `colorTenantPanel(color)`: el color tal cual si contrasta ≥ 3:1 con la tarjeta (`#1e1e1e`); si no, **el
+  mismo tono aclarado** con blanco, en pasos de 2 %, hasta llegar a 3:1. Nulo o inválido → cornflower.
+  Ejemplo real: el rojo de Zebulum `#a80000` (2,11:1) se muestra `#bd3d3d` (3,09:1) y sigue rojo.
+- `colorTenantTextoSobre(color)`: blanco o negro, el de más contraste, para la inicial del avatar o el texto
+  de la insignia (≥ 4,5:1 siempre).
+
+Probado en `scripts/test-color-tenant-panel.mts` (18/18) con un barrido de 4.096 colores.
+
+### 12.7 La grilla de fondo
+
+`.panel-grid-bg` (en el contenedor raíz del panel): líneas de 1px en `--pd-border-subtle` cada 48px sobre el
+canvas. Apenas visible a propósito: da estructura de plano y **nunca lleva contenido** ni compite con él. Si
+en una pantalla densa molesta, se quita de esa pantalla, no se aclara la línea.
+
+### 12.8 Sí y no
+
+- **Sí** envolver cada pantalla del panel en `.panel-dovetail` (y `.panel-grid-bg` en la raíz).
+- **Sí** usar los componentes de `components/ui/panel/` antes que los de shadcn (`components/ui/*`), que
+  siguen en el tema oscuro y dorado.
+- **Sí** botón primario blanco y secundario con borde; uno solo primario por vista.
+- **No** rellenar nada con cornflower, ni usarlo de color de texto largo.
+- **No** sombras, degradados ni radios de píldora.
+- **No** `#7c7c7c` para texto que hay que leer; **no** `#454545` como borde de un campo.
+- **No** el color del negocio fuera de los tres lugares de §12.6.
