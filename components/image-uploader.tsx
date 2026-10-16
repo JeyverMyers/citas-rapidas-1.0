@@ -3,13 +3,14 @@
 import { useRef, useState } from "react";
 import Image from "next/image";
 import { toast } from "sonner";
-import { Loader2, Upload } from "lucide-react";
-import { Button } from "@/components/ui/button";
+import { Upload } from "lucide-react";
+import { PanelButton } from "@/components/ui/panel/panel-button";
 
 type UploadType = "logo" | "profesional";
 
 const ALLOWED_TYPES = ["image/jpeg", "image/png", "image/webp"];
 const MAX_SIZE = 2 * 1024 * 1024; // 2MB
+// D-133: solo se usa en los dos paneles (negocio y super-admin), los dos en el mundo Dovetail (§12).
 
 export function ImageUploader({
   currentUrl,
@@ -67,18 +68,18 @@ export function ImageUploader({
   return (
     <div className="flex items-center gap-4">
       <div
-        className={`relative shrink-0 overflow-hidden bg-muted ${aspect === "circle" ? "rounded-full" : "rounded-md"}`}
+        className={`relative shrink-0 overflow-hidden border border-pd-border-input bg-pd-canvas ${aspect === "circle" ? "rounded-full" : "rounded-pd"}`}
         style={{ width: size, height: size }}
       >
         {preview ? (
           <Image src={preview} alt="Vista previa" fill unoptimized={preview.startsWith("blob:")} className="object-cover" />
         ) : (
-          <div className="flex h-full w-full items-center justify-center text-muted-foreground">
-            <Upload className="h-6 w-6" />
+          <div className="flex h-full w-full items-center justify-center text-pd-text-secondary">
+            <Upload className="h-6 w-6" aria-hidden="true" />
           </div>
         )}
       </div>
-      <div className="space-y-1">
+      <div className="space-y-2">
         <input
           ref={inputRef}
           type="file"
@@ -90,11 +91,11 @@ export function ImageUploader({
             e.target.value = ""; // permite re-elegir el mismo archivo
           }}
         />
-        <Button type="button" variant="outline" disabled={loading} onClick={() => inputRef.current?.click()}>
-          {loading ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Upload className="mr-2 h-4 w-4" />}
+        <PanelButton variant="secondary" loading={loading} onClick={() => inputRef.current?.click()}>
+          {!loading && <Upload className="h-4 w-4" aria-hidden="true" />}
           {preview ? "Cambiar imagen" : "Subir imagen"}
-        </Button>
-        <p className="text-xs text-muted-foreground">JPG, PNG o WebP · máx 2MB</p>
+        </PanelButton>
+        <p className="text-xs text-pd-text-secondary">JPG, PNG o WebP · máx 2MB</p>
       </div>
     </div>
   );
