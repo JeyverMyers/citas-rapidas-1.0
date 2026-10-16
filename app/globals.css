@@ -149,6 +149,14 @@
   --pd-border-subtle: #1e1e1e;
   --pd-border-default: #454545;
   --pd-border-strong: #313131;
+  /* D-73: borde de campos de formulario. #454545 da 2,1:1 sobre el canvas; este da 3,7:1 (y 3,1:1
+     sobre tarjeta), el mínimo de WCAG 1.4.11 para identificar un control. */
+  --pd-border-input: #6b6b6b;
+
+  /* Error y acción destructiva (texto de error 7,2:1 sobre canvas y 6,0:1 sobre tarjeta; blanco sobre
+     el relleno 10:1). Medidos en scripts/test-panel-tokens.mts. */
+  --pd-danger: #f87171;
+  --pd-danger-fill: #7f1d1d;
 
   /* Texto */
   --pd-text-primary: #ffffff;
@@ -170,6 +178,14 @@
   --pd-space-4: 32px;
   --pd-space-5: 40px;
   --pd-space-6: 64px;
+}
+
+/* La regla base fuerza Oswald en h1-h3; el panel usa Inter en todos los niveles (D-57 §12). */
+.panel-dovetail h1,
+.panel-dovetail h2,
+.panel-dovetail h3 {
+  font-family: var(--font-inter), Inter, sans-serif;
+  letter-spacing: normal;
 }
 
 /* Grilla de plano del panel (D-57 §12): líneas de 1px en el tono del borde sutil, celdas de 48px.
