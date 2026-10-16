@@ -1,5 +1,46 @@
 # CHANGELOG
 
+## [D-57 Sesión 3, parcial] — 2026-10-16 — Super-admin en Dovetail, componentes compartidos y cambio de contraseña
+
+### Cambios
+- Super-admin (`252fde4`): `app/(superadmin)/layout.tsx` en `.panel-dovetail` + grilla; `components/super-admin/panel.tsx` con `EncabezadoPagina`, formulario "Nuevo negocio" en `PanelCard` con `PanelInput` y etiquetas visibles, horario plegable, `PanelTable` (negocio + slug, plan en mono, `EtiquetaEstado`, citas tabulares, "Pausar"/"Activar"). Sin cambios de lógica: mismo POST, misma contraseña aleatoria, mismo PATCH.
+- `ImageUploader` y `HorariosFields` en Dovetail (`f7c7067`, D-133): borde `#6b6b6b`, `PanelButton`, interruptor cornflower, selectores con nombre accesible.
+- Pantalla 10 (`e395daa`): `/configuracion/seguridad` + `POST /api/usuario/cambiar-password` (sesión releída de la DB, contraseña actual con bcrypt, nueva de 8+ con un número y ≤ 72 bytes, límite 5/15 min por usuario y 30 por IP, `no-store`). Enlace desde Configuración.
+- **Sin commitear (D-134):** reseteo de contraseña del admin desde el super-admin (`POST /api/super-admin/resetear-password` + diálogo con copiar y WhatsApp). Falta probar el ciclo completo con la sesión del super-admin.
+
+### Verificación
+- `tsc --noEmit` OK en cada commit; detector de impeccable sin hallazgos.
+- Revisión de seguridad (agente) de los dos endpoints: 0 críticos; H1 (sesiones vivas tras el cambio) sube D-132 a Alta; aplicados M1 (log de auditoría sin contraseña), M3 (límite de 72 bytes), M4 (límite por IP más amplio), L2 (`no-store` en errores) y avisos de M2 en el diálogo. L1 (chequeo de `Origin`) pospuesto por el proxy de Railway.
+- `cambiar-password`: 401 sin sesión; 400 con nueva corta, sin número y con contraseña actual incorrecta (sin cambiar ninguna contraseña real). `resetear-password`: 403 sin sesión y con sesión de admin de negocio.
+- Pendiente: ver el super-admin en el navegador (la sesión del preview era la de Zebulum).
+
+## [D-57 Sesión 2, parcial] — 2026-10-16 — Dashboard del dueño en el mundo Dovetail
+
+### Cambios
+- Layout (`3e43cd2`): `Shell` con `.panel-dovetail`, grilla, encabezado sólido y rótulo mono.
+- Sidebar (`ef4f12b`, D-97): `surface-1`, avatar e ítem activo con el color del negocio (`colorTenantPanel`), ícono activo cornflower; con `solo_pago` solo queda "Suscripción" y el resto deshabilitado con aviso.
+- Indicadores (`56f029d`): `PanelStat` y gráfico en cornflower con estado vacío.
+- Agenda (`db32e1d`, D-107/D-108): `messages` en español, evento con solo el cliente, detalle con estados legibles, CSS `.rbc-*` en Dovetail bajo `.agenda-panel`, en el celular solo "Agenda" y "Día" con alto real.
+- Clientes, servicios y barberos (`3241969`, `5999427`, `aeacfc9`, D-108): `PanelTable` con scroll propio, estados vacíos, diálogos con `PanelInput`; servicios pide confirmación antes de eliminar.
+- Finanzas (`6fe133e`) y configuración (`ee91d34`, D-73): `PanelStat`, barras por método de pago, formulario con `PanelInput` y aviso cuando el panel aclara el color del negocio.
+- `components/dashboard/panel-comun.tsx`: `EncabezadoPagina`, `EstadoVacio`, `EtiquetaEstado` y clases de diálogo.
+- Deudas: D-130 (gráfico de ingresos cuenta canceladas), D-131 a D-133; D-73, D-97, D-107 y D-108 resueltas.
+
+### Verificación
+- `tsc --noEmit` OK en cada commit. Con la sesión de Zebulum a 1440 y 393: sin desborde horizontal en ninguna pantalla, contraste medido en DOM (texto ≥ 6,9:1, borde de campo 3,13:1 sobre tarjeta, barra del activo 3,09:1).
+- Pendiente: repetir con el negocio demo (tablas con filas, agenda con citas, gráfico con barras).
+
+## [D-57 Sesión 1 + Fase 1.5] — 2026-10-16 — Base del mundo Dovetail y `/c/[slug]` en el mundo Dock
+
+### Cambios
+- Tokens `--pd-*` en `.panel-dovetail` (`d27e598`, `a298eec`), JetBrains Mono y grilla (`fd4a22f`), 6 componentes en `components/ui/panel/` (`ca4551f`), `lib/panel-tenant.ts` (`5cbcf6c`), `docs/DESIGN.md` §12 (`4d973fe`).
+- `lib/color.ts` compartido (`eb9a30e`, D-129).
+- `/c/[slug]` en el mundo Dock (`c5f4162`): el color del negocio solo como superficie, texto encima elegido por contraste.
+- Pruebas de reserva con `aceptaDatos` (`09c49b7`).
+
+### Verificación
+- `test-color-tenant-panel` 18/18, `test-panel-tokens` 12/12, `test-color-negocio` 8/8, `test-tenant-isolation` 51/51, `test-booking-race` 11/11, `test-metadatos` 17/17, `test-assets` 12/12, `test-seo` 15/15, `test-404` 10/10, `test-optimizador` 8/8.
+
 ## [Mundo Dock] — 2026-10-15 — `/negocios`, `/login`, `/privacidad` y `/terminos` en el mundo de la landing
 
 ### Cambios
