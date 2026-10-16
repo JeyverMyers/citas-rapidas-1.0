@@ -135,6 +135,43 @@
   animation: dock-aparece var(--duration-slow) var(--ease-enter) both;
 }
 
+/* Mundo Panel "Dovetail" (D-57, Sesión 1): tokens del panel del negocio y del super-admin. Viven en
+   `.panel-dovetail`, no en :root, para no tocar la landing (mundo Dock) ni el wizard. Todavía no los usa
+   ninguna pantalla: se aplican en las Sesiones 2 y 3. Detalle en docs/DESIGN.md §12. */
+.panel-dovetail {
+  /* Superficies: la elevación es solo por tono (sin sombras). */
+  --pd-canvas: #0a0a0a;
+  --pd-surface-1: #141414;
+  --pd-surface-2: #1e1e1e;
+  --pd-surface-3: #313131;
+
+  /* Bordes. Ojo: "strong" (#313131) es más oscuro que "default" (#454545); valores de la referencia. */
+  --pd-border-subtle: #1e1e1e;
+  --pd-border-default: #454545;
+  --pd-border-strong: #313131;
+
+  /* Texto */
+  --pd-text-primary: #ffffff;
+  --pd-text-secondary: #a7a7a7;
+  --pd-text-disabled: #7c7c7c;
+
+  /* Acento: solo funcional (foco, activo, íconos, barras de datos). */
+  --pd-accent: #6798ff;
+  --pd-accent-foreground: #0a0a0a;
+
+  /* Radios */
+  --pd-radius-tag: 4px;
+  --pd-radius-default: 8px;
+
+  /* Espaciado base (8px) */
+  --pd-space-1: 8px;
+  --pd-space-2: 16px;
+  --pd-space-3: 24px;
+  --pd-space-4: 32px;
+  --pd-space-5: 40px;
+  --pd-space-6: 64px;
+}
+
 .rbc-calendar {
   color: #ece6da;
   font-family: inherit;

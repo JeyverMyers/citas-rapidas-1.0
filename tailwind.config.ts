@@ -15,6 +15,9 @@ const config: Config = {
         sans: ["var(--font-inter)", "Inter", "sans-serif"],
         // Landing (mundo Dock, D-56): una sola familia para títulos y texto.
         dock: ["var(--font-figtree)", "Figtree", "Inter", "sans-serif"],
+        // Mundo Panel "Dovetail" (D-57, docs/DESIGN.md §12): Inter para todo, mono para etiquetas técnicas.
+        pd: ["var(--font-inter)", "Inter", "sans-serif"],
+        "pd-mono": ["var(--font-jetbrains-mono)", "JetBrains Mono", "monospace"],
       },
       colors: {
         // Alias históricos de `brand` y `background`. Deuda: eliminar cuando la Fase C de D-57
@@ -37,6 +40,18 @@ const config: Config = {
           powder: "#d6e4f1",
           forest: "#046645",
         },
+        // Mundo Panel "Dovetail" (D-57). Leen las variables de `.panel-dovetail` (app/globals.css).
+        "pd-canvas": "var(--pd-canvas)",
+        "pd-surface-1": "var(--pd-surface-1)",
+        "pd-surface-2": "var(--pd-surface-2)",
+        "pd-surface-3": "var(--pd-surface-3)",
+        "pd-border-subtle": "var(--pd-border-subtle)",
+        "pd-border-default": "var(--pd-border-default)",
+        "pd-border-strong": "var(--pd-border-strong)",
+        "pd-text-primary": "var(--pd-text-primary)",
+        "pd-text-secondary": "var(--pd-text-secondary)",
+        "pd-text-disabled": "var(--pd-text-disabled)",
+        "pd-accent": "var(--pd-accent)",
         // Tokens de diseño (docs/DESIGN.md). Las variables guardan canales HSL opacos.
         surface: {
           1: "hsl(var(--surface-1) / <alpha-value>)",
@@ -113,6 +128,8 @@ const config: Config = {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
+        "pd-tag": "4px",
+        pd: "8px",
       },
       boxShadow: {
         1: "0 1px 2px rgb(0 0 0 / 0.4)",
