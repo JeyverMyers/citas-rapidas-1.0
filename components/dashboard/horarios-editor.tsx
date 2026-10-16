@@ -3,9 +3,8 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Loader2 } from "lucide-react";
+import { PanelButton } from "@/components/ui/panel/panel-button";
+import { PanelCard } from "@/components/ui/panel/panel-card";
 import { HorariosFields, type HorarioDia } from "@/components/horarios-fields";
 export type { HorarioDia } from "@/components/horarios-fields";
 
@@ -39,20 +38,13 @@ export function HorariosEditor({ initialHorarios }: { initialHorarios: HorarioDi
   };
 
   return (
-    <Card className="mt-6">
-      <CardHeader>
-        <CardTitle>Horario de Atención</CardTitle>
-        <CardDescription>Define el horario general del negocio.</CardDescription>
-      </CardHeader>
-      <CardContent>
-        <HorariosFields value={horarios} onChange={setHorarios} />
-        <div className="pt-4 flex justify-end">
-            <Button onClick={handleSave} disabled={isSaving}>
-              {isSaving && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-              Guardar Cambios
-            </Button>
-        </div>
-      </CardContent>
-    </Card>
+    <PanelCard title="Horario de atención" description="Define el horario general del negocio.">
+      <HorariosFields value={horarios} onChange={setHorarios} />
+      <div className="flex justify-end pt-4">
+        <PanelButton variant="secondary" onClick={() => void handleSave()} loading={isSaving}>
+          Guardar horario
+        </PanelButton>
+      </div>
+    </PanelCard>
   );
 }

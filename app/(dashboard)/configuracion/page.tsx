@@ -1,7 +1,11 @@
 import Link from "next/link";
+import { CreditCard } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard";
 import { ConfigForm } from "@/components/dashboard/config-form";
 import { HorariosEditor, HorarioDia } from "@/components/dashboard/horarios-editor";
+import { EncabezadoPagina } from "@/components/dashboard/panel-comun";
+import { PanelCard } from "@/components/ui/panel/panel-card";
+import { panelButtonVariants } from "@/components/ui/panel/panel-button";
 import { formatTimeLabel } from "@/lib/utils";
 import { prisma } from "@/lib/prisma";
 
@@ -25,6 +29,7 @@ export default async function ConfiguracionPage() {
 
   return (
     <div className="space-y-6">
+      <EncabezadoPagina titulo="Configuración" />
       <ConfigForm
         initial={{
           id: negocio.id,
@@ -37,9 +42,16 @@ export default async function ConfiguracionPage() {
         }}
       />
       <HorariosEditor initialHorarios={initialHorarios} />
-      <Link href="/configuracion/suscripcion" className="inline-block text-sm text-gold underline-offset-4 hover:underline">
-        Ver mi suscripción y pagos →
-      </Link>
+      <PanelCard
+        title="Suscripción y pagos"
+        description="Tu plan, la fecha de vencimiento y el historial de pagos."
+        action={
+          <Link href="/configuracion/suscripcion" className={panelButtonVariants({ variant: "secondary" })}>
+            <CreditCard className="h-4 w-4" aria-hidden="true" />
+            Ver suscripción
+          </Link>
+        }
+      />
     </div>
   );
 }
