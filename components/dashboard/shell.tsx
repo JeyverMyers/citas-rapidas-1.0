@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { UserMenu } from "@/components/user-menu";
+import { PanelEyebrow } from "@/components/ui/panel/panel-eyebrow";
 import type { TipoNegocio } from "@prisma/client";
 
 export function Shell({
@@ -50,14 +51,15 @@ export function Shell({
   }, [pathname]);
 
   return (
-    <div className="flex min-h-screen bg-[#0F0F0F]">
+    // D-57 Sesión 2: mundo Dovetail (§12).
+    <div className="panel-dovetail panel-grid-bg flex min-h-screen font-pd text-pd-text-primary">
       {/* Desktop: sidebar siempre visible, 256px */}
       <div className="hidden md:block">
         <Sidebar nombre={nombre} tipoNegocio={tipoNegocio} className="w-64" />
       </div>
 
       <div className="flex min-h-screen flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-white/10 bg-[#0F0F0F]/95 px-4 backdrop-blur md:px-8">
+        <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-pd-border-subtle bg-pd-canvas px-4 md:px-8">
           <div className="flex items-center gap-3">
             <button
               ref={menuButtonRef}
@@ -69,7 +71,7 @@ export function Shell({
             >
               <Menu className="h-5 w-5" />
             </button>
-            <p className="text-xs uppercase tracking-[0.3em] text-gold">Citas Rápidas</p>
+            <PanelEyebrow>Citas Rápidas</PanelEyebrow>
           </div>
           <UserMenu negocioNombre={nombre} />
         </header>
