@@ -497,8 +497,8 @@ Oswald en los títulos de toda la app).
 | `--pd-surface-2` | `pd-surface-2` | `#1e1e1e` | Tarjetas, indicadores |
 | `--pd-surface-3` | `pd-surface-3` | `#313131` | Separadores finos, botón deshabilitado |
 | `--pd-border-subtle` | `pd-border-subtle` | `#1e1e1e` | Bordes de tarjeta y tabla, grilla |
-| `--pd-border-default` | `pd-border-default` | `#454545` | Botón secundario |
-| `--pd-border-strong` | `pd-border-strong` | `#313131` | Valor de la referencia; **más oscuro que "default"**, no lo uses para destacar |
+| `--pd-border-medium` | `pd-border-medium` | `#313131` | Separadores finos |
+| `--pd-border-strong` | `pd-border-strong` | `#454545` | Botón secundario |
 | `--pd-border-input` | `pd-border-input` | `#6b6b6b` | Borde de los campos (D-73) |
 | `--pd-text-primary` | `pd-text-primary` | `#ffffff` | Texto principal |
 | `--pd-text-secondary` | `pd-text-secondary` | `#a7a7a7` | Texto secundario, encabezados de tabla, ayudas |

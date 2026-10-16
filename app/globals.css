@@ -145,10 +145,10 @@
   --pd-surface-2: #1e1e1e;
   --pd-surface-3: #313131;
 
-  /* Bordes. Ojo: "strong" (#313131) es más oscuro que "default" (#454545); valores de la referencia. */
+  /* Bordes, nombrados de menor a mayor luminancia: subtle < medium < strong < input. */
   --pd-border-subtle: #1e1e1e;
-  --pd-border-default: #454545;
-  --pd-border-strong: #313131;
+  --pd-border-medium: #313131;
+  --pd-border-strong: #454545;
   /* D-73: borde de campos de formulario. #454545 da 2,1:1 sobre el canvas; este da 3,7:1 (y 3,1:1
      sobre tarjeta), el mínimo de WCAG 1.4.11 para identificar un control. */
   --pd-border-input: #6b6b6b;

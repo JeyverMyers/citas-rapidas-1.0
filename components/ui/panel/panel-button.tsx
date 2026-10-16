@@ -12,7 +12,7 @@ const panelButtonVariants = cva(
         primary:
           "bg-white text-pd-canvas hover:bg-[#e6e6e6] active:bg-[#d1d1d1] disabled:bg-pd-surface-3 disabled:text-pd-text-disabled",
         secondary:
-          "border border-pd-border-default bg-transparent text-pd-text-primary hover:bg-pd-surface-2 active:bg-pd-surface-3 disabled:border-pd-border-subtle disabled:bg-transparent disabled:text-pd-text-disabled",
+          "border border-pd-border-strong bg-transparent text-pd-text-primary hover:bg-pd-surface-2 active:bg-pd-surface-3 disabled:border-pd-border-subtle disabled:bg-transparent disabled:text-pd-text-disabled",
         ghost:
           "bg-transparent text-pd-text-primary hover:bg-pd-surface-2 active:bg-pd-surface-3 disabled:bg-transparent disabled:text-pd-text-disabled",
         danger:
