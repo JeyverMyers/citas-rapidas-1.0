@@ -6,17 +6,25 @@ import { Menu, X } from "lucide-react";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { UserMenu } from "@/components/user-menu";
 import { PanelEyebrow } from "@/components/ui/panel/panel-eyebrow";
+import type { AccesoSuscripcion } from "@/lib/suscripciones";
 import type { TipoNegocio } from "@prisma/client";
 
 export function Shell({
   nombre,
   tipoNegocio,
+  acceso,
+  colorNegocio,
+  colorNegocioTexto,
   children,
 }: {
   nombre: string;
   tipoNegocio: TipoNegocio;
+  acceso: AccesoSuscripcion;
+  colorNegocio: string;
+  colorNegocioTexto: string;
   children: React.ReactNode;
 }) {
+  const sidebarProps = { nombre, tipoNegocio, acceso, colorNegocio, colorNegocioTexto };
   const [open, setOpen] = useState(false);
   const pathname = usePathname();
   const close = () => setOpen(false);
@@ -55,7 +63,7 @@ export function Shell({
     <div className="panel-dovetail panel-grid-bg flex min-h-screen font-pd text-pd-text-primary">
       {/* Desktop: sidebar siempre visible, 256px */}
       <div className="hidden md:block">
-        <Sidebar nombre={nombre} tipoNegocio={tipoNegocio} className="w-64" />
+        <Sidebar {...sidebarProps} className="w-64" />
       </div>
 
       <div className="flex min-h-screen flex-1 flex-col">
@@ -91,7 +99,7 @@ export function Shell({
             tabIndex={-1}
             className="relative flex h-full w-72 max-w-[85vw] flex-col outline-none"
           >
-            <Sidebar nombre={nombre} tipoNegocio={tipoNegocio} className="w-full" onNavigate={close} />
+            <Sidebar {...sidebarProps} className="w-full" onNavigate={close} />
             <button
               type="button"
               onClick={close}
