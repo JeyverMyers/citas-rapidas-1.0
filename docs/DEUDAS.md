@@ -1165,6 +1165,23 @@ volver a cargarlos desde el panel.
 2. Los frenos de un script destructivo se verifican **solo con URLs de base falsas**.
 3. En el plan Free no hay backups: antes de cualquier operación riesgosa, `pg_dump` manual.
 
+### 6.15. Cambio de sesión en el navegador del preview
+
+El usuario tiene varias cuentas (super_admin, admin_negocio). Antes de cada verificación o captura,
+confirmar la sesión activa:
+
+- `/super-admin` → sesión de super_admin (`owner@barberflow.com`).
+- `/dashboard` → sesión de admin_negocio (`admin@zebulum.com` o la del negocio demo).
+- `/login` → sin sesión.
+
+Ojo: `getDashboardContext()` manda al super_admin a `/super-admin`, así que una ruta del panel que
+"redirige sola" a `/super-admin` es señal de sesión equivocada, no de error. El navegador del preview
+no comparte cookies con el Chrome del usuario: una sesión abierta allá no sirve acá.
+
+Si la sesión no es la esperada, PARAR y pedir al usuario que cierre y entre con la cuenta correcta
+antes de verificar visualmente. El agente nunca lee los archivos de credenciales ni escribe
+contraseñas reales (el usuario entra por su cuenta).
+
 ## 7. Historial de este documento
 
 - **2026-10-15** — **D-57 actualizada** (decisión pendiente: panel oscuro o claro; sección WhatsApp en el panel) y añadida **D-128** (WhatsApp Business API automatizado; propuesta como D-129, renumerada para no dejar huecos). Total: 128 registros · 58 abiertas · 60 resueltas.
