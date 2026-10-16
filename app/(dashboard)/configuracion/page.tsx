@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { CreditCard } from "lucide-react";
+import { CreditCard, KeyRound } from "lucide-react";
 import { getDashboardContext } from "@/lib/dashboard";
 import { ConfigForm } from "@/components/dashboard/config-form";
 import { HorariosEditor, HorarioDia } from "@/components/dashboard/horarios-editor";
@@ -42,6 +42,16 @@ export default async function ConfiguracionPage() {
         }}
       />
       <HorariosEditor initialHorarios={initialHorarios} />
+      <PanelCard
+        title="Seguridad"
+        description="Cambia la contraseña con la que entras al panel."
+        action={
+          <Link href="/configuracion/seguridad" className={panelButtonVariants({ variant: "secondary" })}>
+            <KeyRound className="h-4 w-4" aria-hidden="true" />
+            Cambiar contraseña
+          </Link>
+        }
+      />
       <PanelCard
         title="Suscripción y pagos"
         description="Tu plan, la fecha de vencimiento y el historial de pagos."
