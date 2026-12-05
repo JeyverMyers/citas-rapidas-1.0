@@ -98,9 +98,17 @@ export function generarPassword(length = 16): string {
   return out;
 }
 
+/**
+ * Número internacional sin "+" que piden wa.me y la Cloud API. Los teléfonos se guardan como la
+ * gente los escribe: un celular colombiano de 10 dígitos (3001234567) recibe el indicativo 57.
+ */
+export function numeroWhatsapp(phone: string): string {
+  const digits = phone.replace(/\D/g, "").replace(/^00/, "");
+  return /^3\d{9}$/.test(digits) ? `57${digits}` : digits;
+}
+
 export function whatsappLink(phone: string, message: string): string {
-  const digits = phone.replace(/\D/g, "");
-  return `https://wa.me/${digits}?text=${encodeURIComponent(message)}`;
+  return `https://wa.me/${numeroWhatsapp(phone)}?text=${encodeURIComponent(message)}`;
 }
 
 /** Mensaje precargado para dueños de negocio que llegan desde la landing (pre-venta). */

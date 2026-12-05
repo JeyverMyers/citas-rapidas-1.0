@@ -12,7 +12,7 @@ import { getResumenHorarioNegocio } from "@/lib/availability";
 import { getLabels } from "@/lib/nicho";
 import { prisma } from "@/lib/prisma";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
-import { formatCOP } from "@/lib/utils";
+import { formatCOP, numeroWhatsapp } from "@/lib/utils";
 
 export async function generateMetadata({ params: p }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const params = await p;
@@ -103,7 +103,7 @@ export default async function NegocioLanding({ params: p }: { params: Promise<{ 
               {negocio.whatsapp && (
                 <li>
                   <a
-                    href={`https://wa.me/${negocio.whatsapp.replace(/\D/g, "")}`}
+                    href={`https://wa.me/${numeroWhatsapp(negocio.whatsapp)}`}
                     target="_blank"
                     rel="noopener noreferrer"
                     className="flex items-center gap-3 underline-offset-4 hover:underline"
