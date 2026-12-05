@@ -11,6 +11,7 @@ export async function middleware(req: NextRequest) {
     const isPublicApi =
       pathname.startsWith("/api/negocios") ||
       pathname.startsWith("/api/disponibilidad") ||
+      pathname.startsWith("/api/cron/") || // cron de Vercel: la ruta exige CRON_SECRET
     (pathname === "/api/citas" && req.method === "POST");
 
     const tenantParam = searchParams.get("negocioId");
