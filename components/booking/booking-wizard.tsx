@@ -4,21 +4,28 @@ import { useMemo, useState } from "react";
 import { addDays, format } from "date-fns";
 import { es } from "date-fns/locale";
 import { toast } from "sonner";
-import { ChevronLeft, ChevronRight, Check } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
+import { ChevronLeft, ChevronRight, Check, Users } from "lucide-react";
+import Image from "next/image";
 import { CasillaDatos } from "@/components/legal/casilla-datos";
-import { extractErrorMessage, formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
+import { colorNegocio } from "@/components/booking/color-negocio";
+import { campo, etiquetaCampo, pildora, pildoraFantasma, tarjeta } from "@/components/landing/dock/estilos";
+import { cn, extractErrorMessage, formatCOP, formatHora12, whatsappLink } from "@/lib/utils";
 import { getLabels } from "@/lib/nicho";
 import type { TipoNegocio } from "@prisma/client";
-import Image from "next/image";
 
 type Servicio = { id: string; nombre: string; duracion: number; precio: number };
 type Profesional = { id: string; nombre: string; fotoUrl: string | null };
 type Slot = { horaInicio: string; horaFin: string };
 
 const ANY = "any";
+
+// Fase 1.5 (mundo Dock, opción A): el color del negocio es SUPERFICIE (botón, elegido, check) con el texto
+// encima elegido por contraste; lo elegido además lleva borde de tinta y check, no depende solo del color.
+const opcion = (activa: boolean) =>
+  cn(
+    "rounded-[16px] border bg-white text-left text-dock-ink transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dock-cobalt",
+    activa ? "border-dock-ink ring-1 ring-dock-ink" : "border-dock-hairline hover:border-dock-faint",
+  );
 
 export function BookingWizard({
   negocio,
@@ -34,7 +41,8 @@ export function BookingWizard({
   /** D-111: instante (ms) en que el servidor sirvió la página; el anti-spam mide desde ahí. */
   cargadoEn: number;
 }) {
-  const color = negocio.colorPrimario || "#C5A880";
+  const color = colorNegocio(negocio.colorPrimario);
+  const relleno = { backgroundColor: color.fondo, color: color.texto };
   const L = getLabels(tipoNegocio);
   const STEPS = ["Servicio", L.profesionalSingular, "Hora", "Confirmar"];
   const [step, setStep] = useState(1);
@@ -118,148 +126,114 @@ export function BookingWizard({
     }
   }
 
+  const fechaLarga = format(new Date(`${fecha}T12:00:00`), "EEEE d 'de' MMMM", { locale: es });
+
   if (submitted) {
     return (
-      <main className="flex min-h-screen flex-col items-center justify-center gap-6 bg-[#0F0F0F] px-6 text-center text-[#F4EDE1]">
-        <div
-          className="flex h-20 w-20 items-center justify-center rounded-full"
-          style={{ backgroundColor: color }}
-        >
-          <Check className="h-10 w-10 text-[#0F0F0F]" strokeWidth={3} />
+      <main id="contenido" className="flex min-h-screen flex-col items-center justify-center gap-6 px-6 text-center">
+        <div className="flex h-20 w-20 items-center justify-center rounded-full" style={relleno}>
+          <Check className="h-10 w-10" strokeWidth={3} aria-hidden="true" />
         </div>
-        <h1 className="font-display text-4xl uppercase">¡Listo!</h1>
-        <p className="max-w-xs text-white/60">
-          Tu cita fue registrada. Te esperamos el <strong>{fecha}</strong> a las <strong>{formatHora12(hora)}</strong>.
+        <h1 className="text-[clamp(2rem,6vw,2.75rem)] font-semibold leading-tight text-dock-ink">¡Tu cita quedó reservada!</h1>
+        <p className="max-w-sm text-dock-slate">
+          Te esperamos en <strong className="text-dock-ink">{negocio.nombre}</strong> el{" "}
+          <strong className="capitalize text-dock-ink">{fechaLarga}</strong> a las{" "}
+          <strong className="text-dock-ink">{formatHora12(hora)}</strong>.
         </p>
-        <a
-          href={`/c/${negocio.slug}`}
-          className="rounded-xl px-6 py-3 text-sm font-semibold text-[#0F0F0F]"
-          style={{ backgroundColor: color }}
-        >
-          Volver al inicio
+        <a href={`/c/${negocio.slug}`} className={pildoraFantasma}>
+          Volver a {negocio.nombre}
         </a>
       </main>
     );
   }
 
   return (
-    <main className="min-h-screen bg-[#0F0F0F] px-4 py-8 text-[#F4EDE1]">
-      <div className="mx-auto max-w-lg space-y-6">
-        {/* Header */}
-        <div>
-          <p className="text-xs uppercase tracking-[0.3em]" style={{ color }}>
+    <main id="contenido" className="min-h-screen px-4 py-8 sm:py-12">
+      <div className="mx-auto max-w-lg space-y-8">
+        <header className="space-y-2">
+          <a href={`/c/${negocio.slug}`} className="inline-flex items-center gap-1 text-sm text-dock-slate hover:text-dock-ink">
+            <ChevronLeft className="h-4 w-4" aria-hidden="true" />
             {negocio.nombre}
-          </p>
-          <h1 className="font-display text-4xl uppercase">Reservar</h1>
-        </div>
+          </a>
+          <h1 className="text-[clamp(2rem,6vw,2.75rem)] font-semibold leading-tight text-dock-ink">Reserva tu cita</h1>
+        </header>
 
-        {/* Stepper */}
-        <div className="grid grid-cols-4 gap-1">
+        {/* Pasos */}
+        <ol className="grid grid-cols-4 gap-2" aria-label="Pasos de la reserva">
           {STEPS.map((label, i) => {
             const n = i + 1;
             const active = step === n;
             const done = step > n;
             return (
-              <div key={label} className="flex flex-col items-center gap-1">
-                <div
-                  className="flex h-8 w-8 items-center justify-center rounded-full text-xs font-bold transition-all"
-                  style={{
-                    backgroundColor: active ? color : done ? `${color}33` : "rgba(255,255,255,0.08)",
-                    color: active ? "#0F0F0F" : done ? color : "rgba(255,255,255,0.4)",
-                    border: done ? `1px solid ${color}44` : "1px solid transparent",
-                  }}
+              <li key={label} className="flex flex-col items-center gap-1.5" aria-current={active ? "step" : undefined}>
+                <span
+                  className={cn(
+                    "flex h-8 w-8 items-center justify-center rounded-full text-xs font-semibold",
+                    !active && !done && "border border-dock-hairline bg-white text-dock-slate",
+                    done && "bg-dock-ink text-white",
+                  )}
+                  style={active ? relleno : undefined}
                 >
-                  {done ? <Check className="h-4 w-4" /> : n}
-                </div>
-                <p
-                  className="text-center text-[10px] leading-tight"
-                  style={{ color: active ? color : "rgba(255,255,255,0.35)" }}
-                >
+                  {done ? <Check className="h-4 w-4" aria-hidden="true" /> : n}
+                </span>
+                <span className={cn("text-center text-[11px] leading-tight", active ? "font-semibold text-dock-ink" : "text-dock-slate")}>
                   {label}
-                </p>
-              </div>
+                </span>
+              </li>
             );
           })}
-        </div>
+        </ol>
 
-        {/* ── STEP 1: SERVICIO ──────────────────────────────────── */}
+        {/* ── PASO 1: SERVICIO ──────────────────────────────────── */}
         {step === 1 && (
-          <div className="space-y-4">
+          <section className="space-y-4" aria-label="Elige el servicio">
             <div className="grid gap-3">
               {servicios.map((s) => {
                 const selected = servicioId === s.id;
                 return (
-                  <button
-                    key={s.id}
-                    onClick={() => setServicioId(s.id)}
-                    className="rounded-2xl border p-4 text-left transition-all"
-                    style={{
-                      borderColor: selected ? color : "rgba(255,255,255,0.08)",
-                      backgroundColor: selected ? `${color}12` : "#161616",
-                    }}
-                  >
-                    <div className="flex items-center justify-between">
-                      <p className="font-display text-2xl">{s.nombre}</p>
-                      <div className="flex items-center gap-2">
-                        <p className="font-semibold" style={{ color }}>
-                          {formatCOP(s.precio)}
-                        </p>
+                  <button key={s.id} type="button" aria-pressed={selected} onClick={() => setServicioId(s.id)} className={cn(opcion(selected), "p-4")}>
+                    <span className="flex items-center justify-between gap-3">
+                      <span className="text-lg font-semibold">{s.nombre}</span>
+                      <span className="flex items-center gap-2">
+                        <span className="font-semibold tabular-nums">{formatCOP(s.precio)}</span>
                         {selected && (
-                          <div
-                            className="flex h-5 w-5 items-center justify-center rounded-full"
-                            style={{ backgroundColor: color }}
-                          >
-                            <Check className="h-3 w-3 text-[#0F0F0F]" strokeWidth={3} />
-                          </div>
+                          <span className="flex h-5 w-5 items-center justify-center rounded-full" style={relleno}>
+                            <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                          </span>
                         )}
-                      </div>
-                    </div>
-                    <p className="mt-1 text-sm text-subtle-foreground">{s.duracion} min</p>
+                      </span>
+                    </span>
+                    <span className="mt-1 block text-sm text-dock-slate">{s.duracion} min</span>
                   </button>
                 );
               })}
             </div>
-            <Button
-              onClick={() => setStep(2)}
-              disabled={!servicioId}
-              className="w-full font-bold text-[#0F0F0F]"
-              style={{ backgroundColor: color }}
-            >
-              Continuar
-              <ChevronRight className="ml-2 h-4 w-4" />
-            </Button>
-          </div>
+            <button type="button" onClick={() => setStep(2)} disabled={!servicioId} className={cn(pildora, "w-full disabled:opacity-50")} style={relleno}>
+              Continuar <ChevronRight className="h-4 w-4" aria-hidden="true" />
+            </button>
+          </section>
         )}
 
-        {/* ── STEP 2: BARBERO ────────────────────────────────────── */}
+        {/* ── PASO 2: PROFESIONAL ───────────────────────────────── */}
         {step === 2 && (
-          <div className="space-y-4">
-            <button
-              onClick={() => setProfesionalId(ANY)}
-              className="w-full rounded-2xl border p-4 text-left transition-all"
-              style={{
-                borderColor: profesionalId === ANY ? color : "rgba(255,255,255,0.08)",
-                backgroundColor: profesionalId === ANY ? `${color}12` : "#161616",
-              }}
-            >
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-white/10 text-2xl">
-                    ✂️
-                  </div>
-                  <div>
-                    <p className="font-medium">
-                      Cualquier {L.profesionalSingular.toLowerCase()} disponible
-                    </p>
-                    <p className="text-sm text-subtle-foreground">Se asigna automáticamente</p>
-                  </div>
-                </div>
+          <section className="space-y-4" aria-label={`Elige ${L.profesionalSingular.toLowerCase()}`}>
+            <button type="button" aria-pressed={profesionalId === ANY} onClick={() => setProfesionalId(ANY)} className={cn(opcion(profesionalId === ANY), "w-full p-4")}>
+              <span className="flex items-center justify-between gap-3">
+                <span className="flex items-center gap-3">
+                  <span className="flex h-12 w-12 items-center justify-center rounded-full bg-dock-powder text-dock-ink">
+                    <Users className="h-5 w-5" aria-hidden="true" />
+                  </span>
+                  <span>
+                    <span className="block font-semibold">Cualquier {L.profesionalSingular.toLowerCase()} disponible</span>
+                    <span className="block text-sm text-dock-slate">Se asigna automáticamente</span>
+                  </span>
+                </span>
                 {profesionalId === ANY && (
-                  <div className="flex h-5 w-5 items-center justify-center rounded-full" style={{ backgroundColor: color }}>
-                    <Check className="h-3 w-3 text-[#0F0F0F]" strokeWidth={3} />
-                  </div>
+                  <span className="flex h-5 w-5 items-center justify-center rounded-full" style={relleno}>
+                    <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                  </span>
                 )}
-              </div>
+              </span>
             </button>
 
             <div className="grid grid-cols-3 gap-3">
@@ -268,104 +242,85 @@ export function BookingWizard({
                 return (
                   <button
                     key={b.id}
+                    type="button"
+                    aria-pressed={selected}
                     onClick={() => setProfesionalId(b.id)}
-                    className="relative flex flex-col items-center gap-2 rounded-2xl border p-3 transition-all"
-                    style={{
-                      borderColor: selected ? color : "rgba(255,255,255,0.08)",
-                      backgroundColor: selected ? `${color}12` : "#161616",
-                    }}
+                    className={cn(opcion(selected), "relative flex flex-col items-center gap-2 p-3")}
                   >
                     {selected && (
-                      <div
-                        className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full"
-                        style={{ backgroundColor: color }}
-                      >
-                        <Check className="h-3 w-3 text-[#0F0F0F]" strokeWidth={3} />
-                      </div>
+                      <span className="absolute right-2 top-2 flex h-5 w-5 items-center justify-center rounded-full" style={relleno}>
+                        <Check className="h-3 w-3" strokeWidth={3} aria-hidden="true" />
+                      </span>
                     )}
-                    <Image
-                      src={
-                        b.fotoUrl ||
-                        `https://ui-avatars.com/api/?name=${encodeURIComponent(b.nombre)}&background=${color.replace("#", "")}&color=0F0F0F&size=128`
-                      }
-                      alt={b.nombre}
-                      width={64}
-                      height={64}
-                      className="h-16 w-16 rounded-full object-cover"
-                    />
-                    <span className="text-xs">{b.nombre.split(" ")[0]}</span>
+                    {b.fotoUrl ? (
+                      <Image src={b.fotoUrl} alt="" width={64} height={64} className="h-16 w-16 rounded-full object-cover" />
+                    ) : (
+                      <span className="flex h-16 w-16 items-center justify-center rounded-full text-xl font-semibold" style={relleno} aria-hidden="true">
+                        {b.nombre.trim().charAt(0).toUpperCase()}
+                      </span>
+                    )}
+                    <span className="text-sm font-medium">{b.nombre.split(" ")[0]}</span>
                   </button>
                 );
               })}
             </div>
 
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setStep(1)} className="gap-1">
-                <ChevronLeft className="h-4 w-4" /> Atrás
-              </Button>
-              <Button
-                className="flex-1 font-bold text-[#0F0F0F]"
-                style={{ backgroundColor: color }}
-                onClick={goStep3}
-              >
-                Continuar <ChevronRight className="ml-1 h-4 w-4" />
-              </Button>
+              <button type="button" onClick={() => setStep(1)} className={pildoraFantasma}>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Atrás
+              </button>
+              <button type="button" className={cn(pildora, "flex-1")} style={relleno} onClick={goStep3}>
+                Continuar <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* ── STEP 3: FECHA / HORA ───────────────────────────────── */}
+        {/* ── PASO 3: FECHA / HORA ──────────────────────────────── */}
         {step === 3 && (
-          <div className="space-y-5">
-            {/* Day selector */}
-            <div className="flex gap-2 overflow-x-auto pb-2">
+          <section className="space-y-5" aria-label="Elige día y hora">
+            <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2" role="group" aria-label="Día">
               {days.map((d) => {
                 const key = format(d, "yyyy-MM-dd");
                 const active = fecha === key;
                 return (
                   <button
                     key={key}
+                    type="button"
+                    aria-pressed={active}
                     onClick={() => {
                       setFecha(key);
                       void loadSlots(key);
                     }}
-                    className="min-w-[64px] rounded-xl border px-2 py-2.5 text-center text-sm transition-all"
-                    style={{
-                      borderColor: active ? color : "rgba(255,255,255,0.08)",
-                      backgroundColor: active ? color : "#161616",
-                      color: active ? "#0F0F0F" : undefined,
-                    }}
+                    className={cn(
+                      "min-w-[64px] rounded-[14px] border px-2 py-2.5 text-center transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dock-cobalt",
+                      active ? "border-transparent" : "border-dock-hairline bg-white text-dock-ink hover:border-dock-faint",
+                    )}
+                    style={active ? relleno : undefined}
                   >
-                    <div className="capitalize text-xs opacity-70">
-                      {format(d, "EEE", { locale: es })}
-                    </div>
-                    <div className="font-display text-xl font-bold">
-                      {format(d, "d")}
-                    </div>
+                    <span className="block text-xs capitalize opacity-80">{format(d, "EEE", { locale: es })}</span>
+                    <span className="block text-xl font-semibold tabular-nums">{format(d, "d")}</span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Time grid */}
-            <div>
+            <div aria-live="polite">
               {loading && (
                 <div className="flex justify-center py-8">
-                  <div className="h-6 w-6 animate-spin rounded-full border-2 border-white/20" style={{ borderTopColor: color }} />
+                  <span className="h-6 w-6 animate-spin rounded-full border-2 border-dock-hairline border-t-dock-ink" aria-label="Cargando horarios" />
                 </div>
               )}
-              {!loading && slots.length === 0 && (
-                <p className="py-8 text-center text-subtle-foreground">
-                  Sin horarios disponibles para este día
-                </p>
-              )}
+              {!loading && slots.length === 0 && <p className="py-8 text-center text-dock-slate">No hay horarios disponibles este día. Prueba con otro.</p>}
               {!loading && slots.length > 0 && (
-                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4">
+                <div className="grid grid-cols-3 gap-2 sm:grid-cols-4" role="group" aria-label="Hora">
                   {slots.map((s) => {
                     const active = hora === s.horaInicio;
                     return (
                       <button
                         key={s.horaInicio}
+                        type="button"
+                        aria-pressed={active}
                         onClick={() => {
                           setHora(s.horaInicio);
                           if (profesionalId !== ANY && servicio) {
@@ -380,12 +335,11 @@ export function BookingWizard({
                             void fetch(`/api/disponibilidad?${qs.toString()}`);
                           }
                         }}
-                        className="rounded-xl border py-3 text-sm font-medium transition-all"
-                        style={{
-                          borderColor: active ? color : "rgba(255,255,255,0.08)",
-                          backgroundColor: active ? color : "transparent",
-                          color: active ? "#0F0F0F" : undefined,
-                        }}
+                        className={cn(
+                          "rounded-[12px] border py-3 text-sm font-medium tabular-nums transition-colors duration-fast focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dock-cobalt",
+                          active ? "border-transparent" : "border-dock-hairline bg-white text-dock-ink hover:border-dock-faint",
+                        )}
+                        style={active ? relleno : undefined}
                       >
                         {formatHora12(s.horaInicio)}
                       </button>
@@ -396,69 +350,55 @@ export function BookingWizard({
             </div>
 
             <div className="flex gap-2">
-              <Button variant="outline" onClick={() => setStep(2)} className="gap-1">
-                <ChevronLeft className="h-4 w-4" /> Atrás
-              </Button>
-              <Button
-                className="flex-1 font-bold text-[#0F0F0F]"
-                style={{ backgroundColor: color }}
-                disabled={!hora}
-                onClick={() => setStep(4)}
-              >
-                Continuar <ChevronRight className="ml-1 h-4 w-4" />
-              </Button>
+              <button type="button" onClick={() => setStep(2)} className={pildoraFantasma}>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Atrás
+              </button>
+              <button type="button" className={cn(pildora, "flex-1 disabled:opacity-50")} style={relleno} disabled={!hora} onClick={() => setStep(4)}>
+                Continuar <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              </button>
             </div>
-          </div>
+          </section>
         )}
 
-        {/* ── STEP 4: DATOS + RESUMEN ────────────────────────────── */}
+        {/* ── PASO 4: DATOS + RESUMEN ───────────────────────────── */}
         {step === 4 && servicio && (
-          <div className="space-y-5">
-            {/* Summary card */}
-            <div className="rounded-2xl border border-white/10 bg-[#161616] p-5 text-sm space-y-2">
-              <h3 className="font-display text-xl">Resumen</h3>
-              <div className="grid grid-cols-2 gap-y-1 text-white/60">
-                <span>Servicio</span>
-                <span className="text-right text-white">{servicio.nombre}</span>
-                <span>Duración</span>
-                <span className="text-right text-white">{servicio.duracion} min</span>
-                <span>{L.profesionalSingular}</span>
-                <span className="text-right text-white">
-                  {profesionalSeleccionado?.nombre ?? `Cualquier ${L.profesionalSingular.toLowerCase()} disponible`}
-                </span>
-                <span>Fecha</span>
-                <span className="text-right text-white">{fecha}</span>
-                <span>Hora</span>
-                <span className="text-right text-white">{formatHora12(hora)}</span>
-                <span className="pt-2 font-semibold text-white">Total</span>
-                <span className="pt-2 text-right font-semibold" style={{ color }}>
-                  {formatCOP(servicio.precio)}
-                </span>
-              </div>
+          <section className="space-y-6" aria-label="Confirma tu reserva">
+            <div className={cn(tarjeta, "space-y-3 p-5 text-sm")}>
+              <h2 className="text-lg font-semibold text-dock-ink">Resumen</h2>
+              <dl className="grid grid-cols-2 gap-y-2 text-dock-slate">
+                <dt>Servicio</dt>
+                <dd className="text-right text-dock-ink">{servicio.nombre}</dd>
+                <dt>Duración</dt>
+                <dd className="text-right text-dock-ink">{servicio.duracion} min</dd>
+                <dt>{L.profesionalSingular}</dt>
+                <dd className="text-right text-dock-ink">{profesionalSeleccionado?.nombre ?? "Cualquiera disponible"}</dd>
+                <dt>Fecha</dt>
+                <dd className="text-right capitalize text-dock-ink">{fechaLarga}</dd>
+                <dt>Hora</dt>
+                <dd className="text-right text-dock-ink">{formatHora12(hora)}</dd>
+                <dt className="border-t border-dock-hairline pt-3 font-semibold text-dock-ink">Total</dt>
+                <dd className="border-t border-dock-hairline pt-3 text-right font-semibold tabular-nums text-dock-ink">{formatCOP(servicio.precio)}</dd>
+              </dl>
             </div>
 
-            {/* Form */}
-            <div className="space-y-3">
-              <div className="space-y-1">
-                <Label htmlFor="nombre-cliente">Tu nombre</Label>
-                <Input
-                  id="nombre-cliente"
-                  placeholder="Ej: Juan Pérez"
-                  value={nombre}
-                  onChange={(e) => setNombre(e.target.value)}
-                  required
-                />
-              </div>
-              <div className="space-y-1">
-                <Label htmlFor="whatsapp-cliente">WhatsApp</Label>
-                <Input
+            <div className="space-y-4">
+              <label htmlFor="nombre-cliente" className={etiquetaCampo}>
+                Tu nombre
+                <input id="nombre-cliente" className={campo} placeholder="Ej: Juan Pérez" autoComplete="name" value={nombre} onChange={(e) => setNombre(e.target.value)} required />
+              </label>
+              <label htmlFor="whatsapp-cliente" className={etiquetaCampo}>
+                WhatsApp
+                <input
                   id="whatsapp-cliente"
+                  className={campo}
                   placeholder="Ej: 3001234567"
+                  inputMode="tel"
+                  autoComplete="tel"
                   value={telefono}
                   onChange={(e) => setTelefono(e.target.value)}
                   required
                 />
-              </div>
+              </label>
               {/* D-111: señuelo para bots. Fuera de pantalla (no display:none) y fuera del orden de tabulación. */}
               <div aria-hidden="true" style={{ position: "absolute", left: "-9999px", top: "-9999px", width: 1, height: 1, overflow: "hidden" }}>
                 <label htmlFor="website-cliente">Sitio web</label>
@@ -481,22 +421,22 @@ export function BookingWizard({
               finalidad={`Autorizo a ${negocio.nombre} a tratar mis datos para gestionar mi cita y escribirme por WhatsApp`}
             />
 
-            {/* Actions */}
             <div className="space-y-2">
-              <Button
-                className="w-full gap-2 font-bold text-[#0F0F0F]"
-                style={{ backgroundColor: color }}
+              <button
+                type="button"
+                className={cn(pildora, "w-full disabled:opacity-50")}
+                style={relleno}
                 disabled={loading || !nombre || !telefono || !aceptaDatos}
                 onClick={() => void confirmCita("whatsapp")}
               >
-                ✅ Confirmar por WhatsApp
-              </Button>
+                <Check className="h-4 w-4" aria-hidden="true" /> Confirmar por WhatsApp
+              </button>
               {/* D-66: el botón de abono con Wompi vuelve en la Fase 7.2, con checkout firmado en el servidor. */}
-              <Button variant="ghost" className="w-full" onClick={() => setStep(3)}>
-                <ChevronLeft className="mr-1 h-4 w-4" /> Atrás
-              </Button>
+              <button type="button" className={cn(pildoraFantasma, "w-full")} onClick={() => setStep(3)}>
+                <ChevronLeft className="h-4 w-4" aria-hidden="true" /> Atrás
+              </button>
             </div>
-          </div>
+          </section>
         )}
       </div>
     </main>

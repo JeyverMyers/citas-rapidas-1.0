@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { BookingWizard } from "@/components/booking/booking-wizard";
 import { NegocioNoDisponible } from "@/components/booking/negocio-no-disponible";
+import { MundoDock } from "@/components/landing/dock/mundo-dock";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 
 export async function generateMetadata({ params: p }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
@@ -29,6 +30,7 @@ export default async function ReservarPage({ params: p }: { params: Promise<{ sl
   if (!negocioAtiendePublico(negocio)) return <NegocioNoDisponible nombre={negocio.nombre} />;
 
   return (
+    <MundoDock conMarco={false}>
     <BookingWizard
       negocio={{
         id: negocio.id,
@@ -51,5 +53,6 @@ export default async function ReservarPage({ params: p }: { params: Promise<{ sl
       }))}
       cargadoEn={Date.now()}
     />
+    </MundoDock>
   );
 }
