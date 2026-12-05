@@ -1,21 +1,21 @@
-// Recordatorios automáticos de citas por WhatsApp Cloud API: las citas de mañana (hora de Bogotá)
-// que siguen activas reciben la plantilla una sola vez. Lo usan el cron diario y el botón del panel.
-import { EstadoCita } from "@prisma/client";
+// Recordatorios automáticos de citas por WhatsApp Cloud API: cada cita activa recibe la plantilla una
+// sola vez, cuando falta 1 hora o menos para que empiece. Lo llama el cron (Supabase pg_cron, cada 5 min).
+import { EstadoCita, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
-import { hoyEnBogota, instanteCita, numeroWhatsapp, toMinutes } from "@/lib/utils";
+import { instanteCita, numeroWhatsapp, toMinutes } from "@/lib/utils";
 import { configWhatsapp, enviarPlantilla, type ConfigWhatsapp, type ResultadoEnvio } from "@/lib/whatsapp-cloud";
 
 const ZONA = "America/Bogota";
 const ESTADOS_A_RECORDAR: EstadoCita[] = [EstadoCita.pendiente, EstadoCita.confirmada];
+/** Minutos antes de la cita en que sale el recordatorio. */
+export const ANTICIPACION_MIN = 60;
 /** Tope por ejecución: cada envío tarda ~0,5 s y la función de Vercel tiene tiempo limitado. */
 export const MAX_POR_EJECUCION = 40;
-
-/** Un negocio (botón del panel) o todos (cron). Explícito para no caer en un filtro de tenant opcional. */
-export type AlcanceRecordatorios = { negocioId: string } | { todos: true };
+// Colombia no tiene horario de verano: Bogotá es siempre UTC-5.
+const DESFASE_MS = 5 * 60 * 60 * 1000;
 
 export interface ResumenRecordatorios {
-  fecha: string;
   configurado: boolean;
   total: number;
   enviados: number;
@@ -23,11 +23,25 @@ export interface ResumenRecordatorios {
   errores: string[];
 }
 
-/** Fecha de mañana en Bogotá (YYYY-MM-DD). */
-export function mananaEnBogota(ahora: Date = new Date()): string {
-  const dia = new Date(`${hoyEnBogota(ahora)}T00:00:00.000Z`);
-  dia.setUTCDate(dia.getUTCDate() + 1);
-  return dia.toISOString().slice(0, 10);
+/** Fecha (DATE, medianoche UTC) y hora (TIME, 1970-01-01) de Bogotá para un instante, como las guarda Cita. */
+function fechaYHora(instante: Date): { fecha: Date; hora: Date } {
+  const local = new Date(instante.getTime() - DESFASE_MS);
+  const fecha = new Date(Date.UTC(local.getUTCFullYear(), local.getUTCMonth(), local.getUTCDate()));
+  const hora = new Date(Date.UTC(1970, 0, 1, local.getUTCHours(), local.getUTCMinutes()));
+  return { fecha, hora };
+}
+
+/** Citas que empiezan en (desde, hasta]; si la ventana cruza la medianoche, dos tramos. */
+export function filtroVentana(desde: Date, hasta: Date): Prisma.CitaWhereInput[] {
+  const a = fechaYHora(desde);
+  const b = fechaYHora(hasta);
+  if (a.fecha.getTime() === b.fecha.getTime()) {
+    return [{ fecha: a.fecha, horaInicio: { gt: a.hora, lte: b.hora } }];
+  }
+  return [
+    { fecha: a.fecha, horaInicio: { gt: a.hora } },
+    { fecha: b.fecha, horaInicio: { lte: b.hora } },
+  ];
 }
 
 const formatoFecha = new Intl.DateTimeFormat("es-CO", { timeZone: ZONA, weekday: "long", day: "numeric", month: "long" });
@@ -48,7 +62,7 @@ export function parametrosRecordatorio(cita: {
     limpiar(cita.cliente, "cliente"),
     limpiar(cita.servicio, "tu servicio"),
     limpiar(cita.profesional, "nuestro equipo"),
-    limpiar(formatoFecha.format(instante).replace(",", ""), "mañana"),
+    limpiar(formatoFecha.format(instante).replace(",", ""), "hoy"),
     limpiar(formatoHora.format(instante), "la hora acordada"),
     limpiar(cita.negocio, "el negocio"),
   ];
@@ -56,22 +70,21 @@ export function parametrosRecordatorio(cita: {
 
 type Enviar = (config: ConfigWhatsapp, para: string, parametros: string[]) => Promise<ResultadoEnvio>;
 
+/** Envía el recordatorio a todas las citas activas (de todos los negocios) que empiezan en la próxima hora. */
 export async function enviarRecordatorios(opciones: {
-  alcance: AlcanceRecordatorios;
-  fecha?: string;
+  ahora?: Date;
   config?: ConfigWhatsapp | null;
   enviar?: Enviar;
-}): Promise<ResumenRecordatorios> {
-  const fecha = opciones.fecha ?? mananaEnBogota();
+} = {}): Promise<ResumenRecordatorios> {
+  const ahora = opciones.ahora ?? new Date();
   const config = opciones.config === undefined ? configWhatsapp() : opciones.config;
-  const resumen: ResumenRecordatorios = { fecha, configurado: config !== null, total: 0, enviados: 0, fallidos: 0, errores: [] };
+  const resumen: ResumenRecordatorios = { configurado: config !== null, total: 0, enviados: 0, fallidos: 0, errores: [] };
   if (!config) return resumen;
   const enviar = opciones.enviar ?? enviarPlantilla;
 
   const citas = await prisma.cita.findMany({
     where: {
-      ...("negocioId" in opciones.alcance ? { negocioId: opciones.alcance.negocioId } : {}),
-      fecha: new Date(`${fecha}T00:00:00.000Z`),
+      OR: filtroVentana(ahora, new Date(ahora.getTime() + ANTICIPACION_MIN * 60_000)),
       estado: { in: ESTADOS_A_RECORDAR },
       recordatorioEnviadoAt: null,
     },
@@ -81,7 +94,7 @@ export async function enviarRecordatorios(opciones: {
       profesional: { select: { nombre: true } },
       negocio: { select: { nombre: true, activo: true, estadoSuscripcion: true, fechaVencimiento: true } },
     },
-    orderBy: [{ horaInicio: "asc" }],
+    orderBy: [{ fecha: "asc" }, { horaInicio: "asc" }],
     take: MAX_POR_EJECUCION,
   });
 
@@ -112,7 +125,7 @@ export async function enviarRecordatorios(opciones: {
     }
     resumen.fallidos++;
     if (!resumen.errores.includes(resultado.error)) resumen.errores.push(resultado.error);
-    // Falló: se libera para reintentar en la próxima ejecución.
+    // Falló: se libera para reintentar en la próxima ejecución (cada 5 min) mientras siga en la ventana.
     await prisma.cita.update({ where: { id: cita.id }, data: { recordatorioEnviadoAt: null } });
   }
   return resumen;

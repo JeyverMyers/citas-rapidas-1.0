@@ -1,7 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { getDashboardContext } from "@/lib/dashboard";
 import { AgendaCalendar } from "@/components/dashboard/agenda-calendar";
-import { BotonRecordatorios } from "@/components/dashboard/boton-recordatorios";
 import { instanteCita, toMinutes } from "@/lib/utils";
 
 // Marca de cada profesional en el borde del evento (§12): todos ≥ 3:1 sobre el fondo del evento (#313131).
@@ -9,7 +8,7 @@ import { instanteCita, toMinutes } from "@/lib/utils";
 const COLORS = ["#4fd1c5", "#f6ad55", "#f687b3", "#b794f4", "#9ae6b4"];
 
 export default async function AgendaPage() {
-  const { session, negocio } = await getDashboardContext();
+  const { negocio } = await getDashboardContext();
   const citas = await prisma.cita.findMany({
     where: { negocioId: negocio.id },
     include: { cliente: true, profesional: true, servicio: true },
@@ -41,10 +40,7 @@ export default async function AgendaPage() {
 
   return (
     <div className="space-y-4">
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.5px]">Agenda</h1>
-        {session.rol === "admin_negocio" && <BotonRecordatorios />}
-      </div>
+      <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.5px]">Agenda</h1>
       <AgendaCalendar events={events} negocio={negocio.nombre} />
     </div>
   );

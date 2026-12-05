@@ -2,8 +2,8 @@ import { timingSafeEqual } from "crypto";
 import { NextRequest, NextResponse } from "next/server";
 import { enviarRecordatorios } from "@/lib/recordatorios";
 
-// Cron diario de Vercel (vercel.json): recordatorio por WhatsApp a las citas de mañana de todos los negocios.
-// Vercel envía "Authorization: Bearer <CRON_SECRET>"; sin ese secreto la ruta no hace nada.
+// Cron cada 5 min (Supabase pg_cron + pg_net): recordatorio por WhatsApp a las citas que empiezan en la próxima hora.
+// El llamado trae "Authorization: Bearer <CRON_SECRET>"; sin ese secreto la ruta no hace nada.
 export const dynamic = "force-dynamic";
 export const maxDuration = 60;
 
@@ -20,7 +20,7 @@ export async function GET(req: NextRequest) {
     return NextResponse.json({ error: "No autorizado" }, { status: 401 });
   }
   try {
-    const resumen = await enviarRecordatorios({ alcance: { todos: true } });
+    const resumen = await enviarRecordatorios();
     return NextResponse.json(resumen, { headers: { "Cache-Control": "no-store" } });
   } catch (error) {
     console.error("[cron recordatorios]", error);
