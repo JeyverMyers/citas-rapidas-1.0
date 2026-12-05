@@ -70,7 +70,13 @@ const VISTAS_ESCRITORIO: View[] = ["month", "week", "day", "agenda"];
 
 const horaCorta = (d: Date) => format(d, "h:mm a", { locale: es });
 
-export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
+/** Mensaje de recordatorio listo para enviar por WhatsApp (el envío lo hace el negocio, sin API). */
+const mensajeRecordatorio = (c: CitaEvent, negocio: string) =>
+  `Hola ${c.cliente}, te recordamos tu cita de ${c.servicio} con ${c.profesional} el ` +
+  `${format(c.start, "EEEE d 'de' MMMM", { locale: es })} a las ${horaCorta(c.start)} en ${negocio}. ` +
+  "Si no puedes asistir, avísanos por aquí para liberar el espacio.";
+
+export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negocio: string }) {
   const [selected, setSelected] = useState<CitaEvent | null>(null);
   const [view, setView] = useState<View>("week");
   const [esMovil, setEsMovil] = useState(false);
@@ -162,6 +168,15 @@ export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
             </div>
           </div>
           {selected?.telefono ? (
+            <div className="flex flex-col gap-2 sm:flex-row">
+            <a
+              className={panelButtonVariants({ variant: "primary" })}
+              href={whatsappLink(selected.telefono, mensajeRecordatorio(selected, negocio))}
+              target="_blank"
+              rel="noreferrer"
+            >
+              Enviar recordatorio
+            </a>
             <a
               className={panelButtonVariants({ variant: "secondary" })}
               href={whatsappLink(
@@ -173,6 +188,7 @@ export function AgendaCalendar({ events }: { events: CitaEvent[] }) {
             >
               WhatsApp directo
             </a>
+            </div>
           ) : null}
         </DialogContent>
       </Dialog>

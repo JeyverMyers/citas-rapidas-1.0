@@ -41,7 +41,7 @@ export default async function AgendaPage() {
   return (
     <div className="space-y-4">
       <h1 className="text-[32px] font-semibold leading-tight tracking-[-0.5px]">Agenda</h1>
-      <AgendaCalendar events={events} />
+      <AgendaCalendar events={events} negocio={negocio.nombre} />
     </div>
   );
 }
