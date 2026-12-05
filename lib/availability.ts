@@ -162,8 +162,10 @@ export async function pickAnyProfesional(params: {
     where: {
       negocioId: params.negocioId,
       activo: true,
+      // Sin servicios asignados = hace todos: el panel aún no permite asignarlos, y sin
+      // esto "Cualquier profesional" no encontraba a nadie en negocios creados desde el panel.
       ...(params.servicioId
-        ? { servicios: { some: { id: params.servicioId } } }
+        ? { OR: [{ servicios: { some: { id: params.servicioId } } }, { servicios: { none: {} } }] }
         : {}),
     },
     orderBy: { nombre: "asc" },
