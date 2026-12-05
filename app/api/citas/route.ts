@@ -9,7 +9,7 @@ import { checkRateLimit, ipDelRequest, rateLimitResponse } from "@/lib/rate-limi
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { citasQuerySchema, crearCitaSchema } from "@/lib/validations";
-import { formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
+import { formatHora12, formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
 
 const CITAS_MAX_PER_WINDOW = 30;
 const CITAS_WINDOW_MS = 60 * 60 * 1000;
@@ -138,9 +138,9 @@ export async function POST(req: NextRequest) {
     if (startMin < horario.openMin || endMin > horario.closeMin) {
       return NextResponse.json(
         {
-          error: `Hora fuera del horario de atención (${formatTimeLabel(
-            minutesToTimeDate(horario.openMin)
-          )} - ${formatTimeLabel(minutesToTimeDate(horario.closeMin))})`,
+          error: `Hora fuera del horario de atención (${formatHora12(
+            formatTimeLabel(minutesToTimeDate(horario.openMin))
+          )} - ${formatHora12(formatTimeLabel(minutesToTimeDate(horario.closeMin)))})`,
         },
         { status: 400 }
       );

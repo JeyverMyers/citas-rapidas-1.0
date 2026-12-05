@@ -1,7 +1,7 @@
 import { EstadoCita, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createHold, getActiveHolds } from "@/lib/holds";
-import { formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
+import { formatHora12, formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
 
 const OPEN_MIN = 9 * 60; // (Fase 3.1) ahora es FALLBACK, no horario fijo
 const CLOSE_MIN = 19 * 60;
@@ -94,7 +94,7 @@ export async function getResumenHorarioNegocio(negocioId: string): Promise<{ dia
     if (fila && !fila.activo) return null;
     const open = fila ? toMinutes(fila.horaInicio) : OPEN_MIN;
     const close = fila ? toMinutes(fila.horaFin) : CLOSE_MIN;
-    return `${formatTimeLabel(minutesToTimeDate(open))} – ${formatTimeLabel(minutesToTimeDate(close))}`;
+    return `${formatHora12(formatTimeLabel(minutesToTimeDate(open)))} – ${formatHora12(formatTimeLabel(minutesToTimeDate(close)))}`;
   });
   const nombreDia = (idx: number) => DIAS_CORTOS[ORDEN_SEMANA[idx]];
   return horasPorDia

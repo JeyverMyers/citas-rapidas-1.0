@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import { Calendar, dateFnsLocalizer, type Messages, type View } from "react-big-calendar";
+import { Calendar, dateFnsLocalizer, type Formats, type Messages, type View } from "react-big-calendar";
 import { format, getDay, parse, startOfWeek } from "date-fns";
 import { es } from "date-fns/locale";
 import { toast } from "sonner";
@@ -69,6 +69,15 @@ const VISTAS_MOVIL: View[] = ["agenda", "day"];
 const VISTAS_ESCRITORIO: View[] = ["month", "week", "day", "agenda"];
 
 const horaCorta = (d: Date) => format(d, "h:mm a", { locale: es });
+const rangoHoras = ({ start, end }: { start: Date; end: Date }) => `${horaCorta(start)} – ${horaCorta(end)}`;
+// La hora corta de date-fns en español es 24 h ("14:00"); el producto muestra siempre 12 h.
+const FORMATOS: Formats = {
+  timeGutterFormat: (d: Date) => horaCorta(d),
+  eventTimeRangeFormat: rangoHoras,
+  selectRangeFormat: rangoHoras,
+  agendaTimeFormat: (d: Date) => horaCorta(d),
+  agendaTimeRangeFormat: rangoHoras,
+};
 
 /** Mensaje de recordatorio listo para enviar por WhatsApp (el envío lo hace el negocio, sin API). */
 const mensajeRecordatorio = (c: CitaEvent, negocio: string) =>
@@ -126,6 +135,7 @@ export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negoc
           onNavigate={setDate}
           culture="es"
           messages={MENSAJES}
+          formats={FORMATOS}
           length={7}
           onSelectEvent={(ev) => setSelected(ev as CitaEvent)}
           eventPropGetter={(event) => ({

@@ -8,9 +8,9 @@ import { ArrowLeft, CalendarCheck, Eye, EyeOff } from "lucide-react";
 import { campo, etiquetaCampo, pildoraPrimaria, sombraElevada } from "@/components/landing/dock/estilos";
 
 const AGENDA = [
-  { hora: "9:00", cliente: "Laura M.", servicio: "Corte y barba", estado: "Completada", tono: "bg-[#e6f2ec] text-dock-forest" },
-  { hora: "10:30", cliente: "Julián R.", servicio: "Corte clásico", estado: "Confirmada", tono: "bg-[#e8f0ff] text-dock-cobalt-deep" },
-  { hora: "4:30", cliente: "Nueva reserva", servicio: "Perfilado de barba", estado: "Pendiente", tono: "bg-dock-lavender text-dock-violet" },
+  { hora: "9:00 a. m.", cliente: "Laura M.", servicio: "Corte y barba", estado: "Completada", tono: "bg-[#e6f2ec] text-dock-forest" },
+  { hora: "10:30 a. m.", cliente: "Julián R.", servicio: "Corte clásico", estado: "Confirmada", tono: "bg-[#e8f0ff] text-dock-cobalt-deep" },
+  { hora: "4:30 p. m.", cliente: "Nueva reserva", servicio: "Perfilado de barba", estado: "Pendiente", tono: "bg-dock-lavender text-dock-violet" },
 ];
 
 function Marca() {
@@ -70,7 +70,7 @@ export default function LoginPage() {
             </div>
             <ul className="mt-4 divide-y divide-dock-hairline">
               {AGENDA.map((cita) => (
-                <li key={cita.hora} className="grid grid-cols-[3rem_1fr_auto] items-center gap-3 py-3">
+                <li key={cita.hora} className="grid grid-cols-[5rem_1fr_auto] items-center gap-3 py-3">
                   <span className="text-[14px] font-semibold tabular-nums text-dock-ink">{cita.hora}</span>
                   <span className="min-w-0">
                     <span className="block truncate text-[14px] text-dock-ink">{cita.cliente}</span>
