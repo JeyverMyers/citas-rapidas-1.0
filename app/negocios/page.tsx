@@ -30,7 +30,7 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#faf9f7" };
 
 type Props = {
-  searchParams: { tipo?: string; q?: string; pagina?: string };
+  searchParams: Promise<{ tipo?: string; q?: string; pagina?: string }>;
 };
 
 function esTipoNegocio(valor: string | undefined): valor is TipoNegocio {
@@ -49,7 +49,8 @@ function hrefPagina(pagina: number, tipo: string | undefined, q: string) {
 // Sin nicho elegido, el degradado usa el azul neutro del mundo Dock.
 const TONO_TODOS = { tono: "#d6e4f1", tonoSuave: "#eef3fb" };
 
-export default async function NegociosPage({ searchParams }: Props) {
+export default async function NegociosPage({ searchParams: sp }: Props) {
+  const searchParams = await sp;
   const tipo = esTipoNegocio(searchParams.tipo) ? searchParams.tipo : undefined;
   const q = searchParams.q?.trim().slice(0, 80) ?? "";
   const pagina = Math.max(1, Number.parseInt(searchParams.pagina ?? "1", 10) || 1);

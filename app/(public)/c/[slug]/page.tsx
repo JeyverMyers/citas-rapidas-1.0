@@ -14,7 +14,8 @@ import { prisma } from "@/lib/prisma";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { formatCOP } from "@/lib/utils";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: p }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await p;
   const negocio = await prisma.negocio.findUnique({
     where: { slug: params.slug },
     select: { nombre: true, direccion: true, logoUrl: true },
@@ -36,7 +37,8 @@ export const viewport: Viewport = { themeColor: "#faf9f7" };
 
 // Fase 1.5 (opción A): mundo Dock con el color del negocio solo como superficie (botón, avatar, tinte);
 // el texto va en tinta. Ver components/booking/color-negocio.ts.
-export default async function NegocioLanding({ params }: { params: { slug: string } }) {
+export default async function NegocioLanding({ params: p }: { params: Promise<{ slug: string }> }) {
+  const params = await p;
   const negocio = await prisma.negocio.findUnique({
     where: { slug: params.slug },
     include: {

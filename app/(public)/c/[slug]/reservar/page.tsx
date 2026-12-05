@@ -5,7 +5,8 @@ import { BookingWizard } from "@/components/booking/booking-wizard";
 import { NegocioNoDisponible } from "@/components/booking/negocio-no-disponible";
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 
-export async function generateMetadata({ params }: { params: { slug: string } }): Promise<Metadata> {
+export async function generateMetadata({ params: p }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const params = await p;
   const negocio = await prisma.negocio.findUnique({ where: { slug: params.slug }, select: { nombre: true } });
   if (!negocio) return {};
   return {
@@ -15,7 +16,8 @@ export async function generateMetadata({ params }: { params: { slug: string } })
   };
 }
 
-export default async function ReservarPage({ params }: { params: { slug: string } }) {
+export default async function ReservarPage({ params: p }: { params: Promise<{ slug: string }> }) {
+  const params = await p;
   const negocio = await prisma.negocio.findUnique({
     where: { slug: params.slug },
     include: {

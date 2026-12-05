@@ -6,8 +6,9 @@ import { estadoCitaSchema } from "@/lib/validations";
 
 export async function PATCH(
   req: NextRequest,
-  { params }: { params: { id: string } },
+  { params: p }: { params: Promise<{ id: string }> },
 ) {
+  const params = await p;
   try {
     const session = await requireSession();
     // Fase 7.4: mismo corte que requireTenantAccess() (este handler no lo usa).
