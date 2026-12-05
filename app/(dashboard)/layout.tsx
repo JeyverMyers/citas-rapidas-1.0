@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { AvisoGracia } from "@/components/dashboard/aviso-gracia";
 import { Shell } from "@/components/dashboard/shell";
 import { getDashboardContext } from "@/lib/dashboard";
 import { getAccesoSuscripcion } from "@/lib/suscripciones";
@@ -21,15 +21,7 @@ export default async function DashboardLayout({ children }: { children: React.Re
       colorNegocio={colorNegocio}
       colorNegocioTexto={colorTenantTextoSobre(colorNegocio)}
     >
-      {estado.acceso === "total_con_aviso" && (
-        <div role="status" className="mb-6 rounded-lg border border-amber-500/30 bg-amber-500/10 p-3 text-sm text-amber-200">
-          Tu suscripción venció. {diasDeGracia === 1 ? "Te queda 1 día" : `Te quedan ${diasDeGracia} días`} de acceso
-          completo.{" "}
-          <Link href="/configuracion/suscripcion" className="font-semibold underline underline-offset-4">
-            Renovar ahora
-          </Link>
-        </div>
-      )}
+      {estado.acceso === "total_con_aviso" && <AvisoGracia dias={diasDeGracia} />}
       {children}
     </Shell>
   );
