@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import type { TipoNegocio } from "@prisma/client";
 import { CalendarClock, LockKeyhole, MessageCircle } from "lucide-react";
@@ -188,7 +189,7 @@ export function ComoFunciona() {
   );
 }
 
-const NICHOS: TipoNegocio[] = ["barberia", "unas", "spa", "tatuajes", "otro"];
+const NICHOS_CON_FOTO: Exclude<TipoNegocio, "otro">[] = ["barberia", "unas", "spa", "tatuajes"];
 
 export function Multiproposito() {
   return (
@@ -201,24 +202,31 @@ export function Multiproposito() {
           El panel llama a cada cosa por su nombre. Cambias logo, color y servicios cuando quieras; la
           agenda funciona igual.
         </p>
-        <ul className="mt-12 border-t border-dock-hairline">
-          {NICHOS.map((tipo) => {
+        {/* Fotos de ambiente generadas con Masonry (ilustrativas, sin personas identificables). */}
+        <ul className="mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          {NICHOS_CON_FOTO.map((tipo) => {
             const labels = getLabels(tipo);
             return (
-              <li key={tipo} className="grid gap-1 border-b border-dock-hairline py-5 sm:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)_minmax(0,1fr)] sm:items-baseline sm:gap-6">
-                <span className="text-[clamp(1.5rem,3vw,2rem)] font-semibold leading-tight text-dock-ink">
-                  {tipo === "otro" ? "Cualquier negocio con turnos" : labels.negocioPlural}
-                </span>
-                <span className="text-[15px] text-dock-slate">
-                  Atienden: <span className="text-dock-ink">{labels.profesionalPlural.toLowerCase()}</span>
-                </span>
-                <span className="text-[15px] text-dock-slate">
-                  Por ejemplo: <span className="text-dock-ink">{NICHOS_DEMO[tipo].servicios[0].nombre.toLowerCase()}</span>
-                </span>
+              <li key={tipo} className="group relative overflow-hidden rounded-[20px] bg-dock-ink">
+                <Image
+                  src={`/landing/nicho-${tipo}.webp`}
+                  alt=""
+                  width={800}
+                  height={1000}
+                  sizes="(min-width: 1024px) 25vw, (min-width: 640px) 50vw, 100vw"
+                  className="aspect-[4/5] h-full w-full object-cover transition-transform duration-slow ease-enter group-hover:scale-[1.03] motion-reduce:transition-none motion-reduce:group-hover:scale-100"
+                />
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/40 to-transparent p-5 pt-16 text-white">
+                  <p className="text-[22px] font-semibold leading-tight">{labels.negocioPlural}</p>
+                  <p className="mt-1 text-[14px] text-white/85">
+                    {labels.profesionalPlural} · {NICHOS_DEMO[tipo].servicios[0].nombre.toLowerCase()}
+                  </p>
+                </div>
               </li>
             );
           })}
         </ul>
+        <p className="mt-6 text-[15px] text-dock-slate">¿Tu negocio también trabaja con citas? Funciona igual para cualquier negocio con turnos.</p>
       </div>
     </section>
   );
