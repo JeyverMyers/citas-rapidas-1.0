@@ -169,6 +169,8 @@ model Cita {
   // D-47 (Ley 1581): constancia de la autorización de datos en la reserva pública. Null = cita del panel.
   consentimientoDatosAt DateTime?
   politicaDatosVersion  String?
+  // Recordatorio automático por WhatsApp Cloud API: cuándo se envió (null = pendiente). Evita reenvíos.
+  recordatorioEnviadoAt DateTime?
   createdAt             DateTime    @default(now())
 
   @@unique([profesionalId, fecha, slotKey]) // (6) NUEVO Fase 2: anti doble-booking a nivel DB (solo citas activas, por slotKey nullable)
