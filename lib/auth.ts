@@ -75,6 +75,8 @@ export const authOptions: NextAuthOptions = {
         token.rol = user.rol;
         token.negocioId = user.negocioId;
         token.negocioSlug = user.negocioSlug ?? null;
+        // D-132: cuándo se inició la sesión; requireSession la invalida si la contraseña cambió después.
+        token.authAt = Date.now();
       }
       return token;
     },
@@ -84,6 +86,7 @@ export const authOptions: NextAuthOptions = {
         session.user.rol = token.rol;
         session.user.negocioId = token.negocioId;
         session.user.negocioSlug = token.negocioSlug;
+        session.user.authAt = token.authAt;
       }
       return session;
     },

@@ -54,7 +54,8 @@ export async function POST(req: NextRequest) {
     }
 
     const hash = await bcrypt.hash(parsed.data.passwordNueva, 10);
-    await prisma.usuario.update({ where: { id: user.id }, data: { password: hash } });
+    // D-132: las sesiones abiertas (incluida esta) dejan de valer; el formulario lleva al login.
+    await prisma.usuario.update({ where: { id: user.id }, data: { password: hash, passwordChangedAt: new Date() } });
     return NextResponse.json({ ok: true }, { headers: SIN_CACHE });
   } catch (error) {
     return tenantErrorResponse(error);

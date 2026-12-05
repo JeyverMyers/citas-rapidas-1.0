@@ -8,6 +8,8 @@ declare module "next-auth" {
       rol: Rol;
       negocioId: string | null;
       negocioSlug: string | null;
+      /** D-132: inicio de la sesión (ms). Falta en sesiones anteriores a D-132. */
+      authAt?: number;
     } & DefaultSession["user"];
   }
 
@@ -25,5 +27,6 @@ declare module "next-auth/jwt" {
     rol: Rol;
     negocioId: string | null;
     negocioSlug: string | null;
+    authAt?: number;
   }
 }

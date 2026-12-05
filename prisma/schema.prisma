@@ -88,6 +88,7 @@ model Usuario {
   nombre       String
   activo       Boolean      @default(true) // (7) NUEVO Fase 2
   ultimoLogin  DateTime? // (7) NUEVO Fase 2
+  passwordChangedAt DateTime? // D-132: las sesiones iniciadas antes de este momento dejan de valer
   negocio      Negocio?     @relation(fields: [negocioId], references: [id], onDelete: Restrict) // (7) Cascade→Restrict
   profesional  Profesional? // back-ref requerida por (9)
   citasCreadas Cita[]       @relation("CitaCreatedBy") // back-ref requerida por (6)

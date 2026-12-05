@@ -16,6 +16,14 @@ export class TenantError extends Error {
   }
 }
 
+/**
+ * D-132: true si la sesión se inició antes del último cambio o reseteo de contraseña (ya no vale).
+ * Una sesión sin `authAt` (anterior a D-132) solo cae si la contraseña cambió alguna vez.
+ */
+export function sesionAnteriorAlCambio(authAt: number | undefined, passwordChangedAt: Date | null): boolean {
+  return passwordChangedAt !== null && (authAt ?? 0) < passwordChangedAt.getTime();
+}
+
 export function requireNegocioId(searchParams: URLSearchParams, body?: { negocioId?: string }) {
   const negocioId = body?.negocioId || searchParams.get("negocioId");
   if (!negocioId) {
@@ -37,10 +45,14 @@ export async function requireSession() {
       activo: true,
       rol: true,
       negocioId: true,
+      passwordChangedAt: true,
       negocio: { select: { activo: true, slug: true, estadoSuscripcion: true, fechaVencimiento: true } },
     },
   });
   if (!user || !user.activo) {
+    throw new TenantError("No autenticado", 401);
+  }
+  if (sesionAnteriorAlCambio(session.user.authAt, user.passwordChangedAt)) {
     throw new TenantError("No autenticado", 401);
   }
   if (user.negocio && !user.negocio.activo) {

@@ -1,6 +1,7 @@
 "use client";
 
 import { FormEvent, useState } from "react";
+import { signOut } from "next-auth/react";
 import { toast } from "sonner";
 import { PanelButton } from "@/components/ui/panel/panel-button";
 import { PanelCard } from "@/components/ui/panel/panel-card";
@@ -46,10 +47,9 @@ export function CambiarPasswordForm() {
       setErrorServidor(extractErrorMessage(data, "No se pudo cambiar la contraseña"));
       return;
     }
-    setActual("");
-    setNueva("");
-    setConfirmar("");
-    toast.success("Contraseña actualizada");
+    // D-132: el cambio invalida todas las sesiones, también esta: se vuelve a entrar con la nueva.
+    toast.success("Contraseña actualizada. Vuelve a entrar con la nueva.");
+    await signOut({ callbackUrl: "/login" });
   }
 
   return (
