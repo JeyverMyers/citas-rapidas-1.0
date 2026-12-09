@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "co.citasrapidas.app",
+      "sha256_cert_fingerprints": [
+        "CC:93:F6:A8:15:ED:F3:40:B9:B1:94:DF:B8:AB:FE:67:03:13:5E:53:9E:52:93:82:F6:99:2D:5E:53:8C:23:27"
+      ]
+    }
+  }
+]
