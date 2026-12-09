@@ -3,6 +3,7 @@ import { Inter, JetBrains_Mono, Oswald } from "next/font/google";
 import { Analytics } from "@vercel/analytics/next";
 import { Providers } from "@/components/providers";
 import { PwaRegister } from "@/components/pwa-register";
+import { imagenesInicioIos } from "@/lib/pantallas-ios";
 import { getSiteUrl } from "@/lib/seo";
 import "./globals.css";
 
@@ -26,6 +27,8 @@ export const metadata: Metadata = {
   appleWebApp: {
     statusBarStyle: "black-translucent",
     title: "Citas Rápidas",
+    // D-135: sin estas imágenes, la app instalada en iPhone abre en blanco hasta cargar.
+    startupImage: imagenesInicioIos,
   },
   other: {
     "mobile-web-app-capable": "yes",
