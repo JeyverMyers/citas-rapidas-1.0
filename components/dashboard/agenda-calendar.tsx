@@ -9,7 +9,7 @@ import { Description as DialogDescription } from "@radix-ui/react-dialog";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/ui/dialog";
 import { PanelButton, panelButtonVariants } from "@/components/ui/panel/panel-button";
 import { PanelEyebrow } from "@/components/ui/panel/panel-eyebrow";
-import { whatsappLink } from "@/lib/utils";
+import { formatHora12, whatsappLink } from "@/lib/utils";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 const locales = { es };
@@ -68,7 +68,8 @@ const ETIQUETA_ESTADO: Record<string, string> = {
 const VISTAS_MOVIL: View[] = ["agenda", "day"];
 const VISTAS_ESCRITORIO: View[] = ["month", "week", "day", "agenda"];
 
-const horaCorta = (d: Date) => format(d, "h:mm a", { locale: es });
+// Mismo estilo que el resto del producto ("3:00 p. m."); date-fns en español daba "3:00 PM".
+const horaCorta = (d: Date) => formatHora12(format(d, "HH:mm"));
 const rangoHoras = ({ start, end }: { start: Date; end: Date }) => `${horaCorta(start)} – ${horaCorta(end)}`;
 // La hora corta de date-fns en español es 24 h ("14:00"); el producto muestra siempre 12 h.
 const FORMATOS: Formats = {
