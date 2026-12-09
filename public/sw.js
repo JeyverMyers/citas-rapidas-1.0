@@ -1,9 +1,11 @@
-const CACHE_NAME = "citasrapidas-v2";
+const CACHE_NAME = "citasrapidas-v3";
 const STATIC_CACHE = `${CACHE_NAME}-static`;
+const OFFLINE_URL = "/offline";
 
 const PRECACHE_URLS = [
   "/",
   "/login",
+  OFFLINE_URL,
   "/icons/icon-192.png",
   "/icons/icon-512.png",
 ];
@@ -27,7 +29,8 @@ self.addEventListener("activate", (event) => {
     caches.keys().then((keys) =>
       Promise.all(
         keys
-          .filter((k) => k.startsWith("barberflow-") && k !== STATIC_CACHE)
+          // D-135: antes solo filtraba "barberflow-" y las cachés "citasrapidas-v*" viejas nunca se borraban.
+          .filter((k) => (k.startsWith("citasrapidas-") || k.startsWith("barberflow-")) && k !== STATIC_CACHE)
           .map((k) => caches.delete(k))
       )
     )
@@ -71,12 +74,15 @@ self.addEventListener("fetch", (event) => {
     event.respondWith(
       fetch(request)
         .then((response) => {
-          const copy = response.clone();
-          caches.open(STATIC_CACHE).then((c) => c.put(request, copy));
+          // Solo respuestas buenas: un 500 o un 404 guardado reemplazaría la última copia útil.
+          if (response.ok) {
+            const copy = response.clone();
+            caches.open(STATIC_CACHE).then((c) => c.put(request, copy));
+          }
           return response;
         })
         .catch(() =>
-          caches.match(request).then((cached) => cached || caches.match("/"))
+          caches.match(request).then((cached) => cached || caches.match(OFFLINE_URL))
         )
     );
     return;
