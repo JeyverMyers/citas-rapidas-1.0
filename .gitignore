@@ -44,3 +44,9 @@ backup_pre_supabase_*.sql
 
 # Capturas de verificación visual (se regeneran; no van al historial)
 docs/screenshots/
+
+# D-137/D-138: instaladores (se generan, no se versionan)
+desktop/node_modules/
+desktop/dist/
+android/*
+!android/twa-manifest.json

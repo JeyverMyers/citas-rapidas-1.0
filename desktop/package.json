@@ -1,0 +1,56 @@
+{
+  "name": "citas-rapidas-escritorio",
+  "productName": "Citas Rápidas",
+  "version": "1.0.0",
+  "description": "Citas Rápidas para Windows: reservas y agenda para tu negocio.",
+  "author": "Jeyver Ballesteros Aguas",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "build": {
+    "appId": "co.citasrapidas.escritorio",
+    "productName": "Citas Rápidas",
+    "copyright": "© 2026 Jeyver Ballesteros Aguas",
+    "files": [
+      "main.js",
+      "package.json"
+    ],
+    "directories": {
+      "output": "${env.USERPROFILE}/citas-rapidas-instaladores",
+      "buildResources": "build"
+    },
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png",
+      "artifactName": "CitasRapidas-Setup-${version}.${ext}"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "license": "LICENCIA.txt",
+      "installerLanguages": [
+        "es_ES"
+      ],
+      "language": "3082",
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Citas Rápidas",
+      "uninstallDisplayName": "Citas Rápidas"
+    }
+  },
+  "devDependencies": {
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0"
+  }
+}

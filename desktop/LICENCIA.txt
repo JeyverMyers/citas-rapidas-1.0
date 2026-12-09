@@ -1,0 +1,31 @@
+ACUERDO DE LICENCIA DE USO — CITAS RÁPIDAS
+Versión 2026-12-09
+
+Lee este acuerdo antes de instalar. Al hacer clic en "Acepto" e instalar Citas Rápidas, aceptas estas condiciones. Si no estás de acuerdo, cancela la instalación.
+
+1. TITULAR
+Citas Rápidas es un software de Jeyver Ballesteros Aguas (Colombia), contacto: jballesterosaguas@gmail.com. Todos los derechos sobre el software, su nombre, su diseño y su código pertenecen a su titular.
+
+2. QUÉ TE PERMITE ESTA LICENCIA
+Te damos una licencia personal, gratuita, no exclusiva e intransferible para instalar y usar esta aplicación en tus equipos con el fin de reservar citas o de gestionar las citas de tu negocio. La aplicación abre el servicio en línea de Citas Rápidas; algunas funciones del panel del negocio requieren una suscripción vigente, según los Términos del servicio.
+
+3. QUÉ NO ESTÁ PERMITIDO
+No puedes vender, alquilar, sublicenciar ni distribuir esta aplicación modificada; descompilarla o alterarla, salvo lo que la ley permita; usarla para acceder sin autorización a datos de otros negocios o personas; ni usarla para actividades ilegales, envío de spam o para afectar el funcionamiento del servicio.
+
+4. TÉRMINOS DEL SERVICIO Y DATOS PERSONALES
+El uso del servicio se rige además por los Términos del servicio (https://citas-rapidas-1-0.vercel.app/terminos) y por la Política de tratamiento de datos personales (https://citas-rapidas-1-0.vercel.app/privacidad), conforme a la Ley 1581 de 2012. Si hay contradicción, prevalecen esos documentos en lo relativo al servicio en línea.
+
+5. DATOS GUARDADOS EN TU EQUIPO
+Para funcionar sin conexión, la aplicación guarda en este equipo una copia de la agenda y de los clientes del negocio con sesión iniciada. Esa copia se borra al cerrar sesión. Cuida el acceso a tu equipo y cierra sesión si lo compartes.
+
+6. ACTUALIZACIONES
+La aplicación muestra siempre la versión vigente del servicio en línea, por lo que puede cambiar sin necesidad de reinstalarla.
+
+7. GARANTÍA Y RESPONSABILIDAD
+La aplicación se entrega "tal como está". En la medida que permita la ley colombiana, el titular no responde por daños indirectos, pérdida de datos o lucro cesante derivados del uso o de la imposibilidad de uso de la aplicación, ni por fallas de internet, del equipo o de servicios de terceros (por ejemplo, WhatsApp o la pasarela de pagos). Esto no limita los derechos que te reconoce la Ley 1480 de 2011 (Estatuto del Consumidor).
+
+8. TERMINACIÓN
+Puedes dejar de usar la aplicación y desinstalarla cuando quieras. Esta licencia termina si incumples este acuerdo.
+
+9. LEY APLICABLE
+Este acuerdo se rige por las leyes de la República de Colombia.
