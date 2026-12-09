@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
+import { AvisoSinConexion } from "@/components/dashboard/aviso-sin-conexion";
 import { Sidebar } from "@/components/dashboard/sidebar";
 import { UserMenu } from "@/components/user-menu";
 import { PanelEyebrow } from "@/components/ui/panel/panel-eyebrow";
@@ -84,7 +85,10 @@ export function Shell({
           <UserMenu negocioNombre={nombre} />
         </header>
 
-        <main className="flex-1 p-4 md:p-8">{children}</main>
+        <main className="flex-1 p-4 md:p-8">
+          <AvisoSinConexion />
+          {children}
+        </main>
       </div>
 
       {/* Drawer mobile: fuera del flujo, overlay + panel */}

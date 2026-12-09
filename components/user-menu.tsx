@@ -1,7 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { signOut, useSession } from "next-auth/react";
+import { useSession } from "next-auth/react";
+import { cerrarSesion } from "@/lib/panel-offline";
 import { ChevronDown, LogOut, Settings } from "lucide-react";
 import { Avatar, AvatarFallback } from "@/components/ui/avatar";
 import {
@@ -56,7 +57,7 @@ export function UserMenu({ negocioNombre }: { negocioNombre?: string }) {
         ) : null}
         <DropdownMenuItem
           className="text-red-400 focus:text-red-400"
-          onSelect={() => void signOut({ callbackUrl: "/login" })}
+          onSelect={() => void cerrarSesion()}
         >
           <LogOut className="h-4 w-4" />
           Cerrar sesión

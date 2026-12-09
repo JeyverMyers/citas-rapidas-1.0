@@ -1,10 +1,11 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarCheck, Eye, EyeOff } from "lucide-react";
+import { borrarPanelOffline } from "@/lib/panel-offline";
 import { campo, etiquetaCampo, pildoraPrimaria, sombraElevada } from "@/components/landing/dock/estilos";
 
 const AGENDA = [
@@ -26,6 +27,11 @@ function Marca() {
 
 export default function LoginPage() {
   const params = useSearchParams();
+  // D-136: llegar al login (sesión vencida o cerrada en otro lado) borra la copia offline del panel.
+  // Solo con red: /login también abre desde la caché sin conexión y no debe borrar la agenda guardada.
+  useEffect(() => {
+    if (navigator.onLine) void borrarPanelOffline().catch(() => undefined);
+  }, []);
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [verClave, setVerClave] = useState(false);

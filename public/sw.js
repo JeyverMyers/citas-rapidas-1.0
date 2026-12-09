@@ -1,6 +1,10 @@
-const CACHE_NAME = "citasrapidas-v3";
+const CACHE_NAME = "citasrapidas-v4";
 const STATIC_CACHE = `${CACHE_NAME}-static`;
 const OFFLINE_URL = "/offline";
+// D-136: páginas con datos del negocio. No van a STATIC_CACHE (no se borra al cerrar sesión); su copia
+// sin conexión la arma lib/panel-offline.ts en "citasrapidas-panel". Mismos prefijos que middleware.ts.
+const PANEL_PREFIXES = ["/dashboard", "/agenda", "/profesionales", "/servicios", "/clientes", "/finanzas", "/configuracion", "/super-admin"];
+const esPanel = (pathname) => PANEL_PREFIXES.some((p) => pathname === p || pathname.startsWith(`${p}/`));
 
 const PRECACHE_URLS = [
   "/",
@@ -75,7 +79,7 @@ self.addEventListener("fetch", (event) => {
       fetch(request)
         .then((response) => {
           // Solo respuestas buenas: un 500 o un 404 guardado reemplazaría la última copia útil.
-          if (response.ok) {
+          if (response.ok && !esPanel(url.pathname)) {
             const copy = response.clone();
             caches.open(STATIC_CACHE).then((c) => c.put(request, copy));
           }

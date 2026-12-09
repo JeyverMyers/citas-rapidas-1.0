@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { signOut } from "next-auth/react";
+import { cerrarSesion } from "@/lib/panel-offline";
 import {
   CalendarDays,
   LayoutDashboard,
@@ -126,7 +126,7 @@ export function Sidebar({
       </nav>
       <button
         type="button"
-        onClick={() => void signOut({ callbackUrl: "/login" })}
+        onClick={() => void cerrarSesion()}
         className="mt-4 flex items-center gap-2 rounded-pd px-3 py-2 text-sm text-pd-text-secondary outline-none hover:bg-pd-surface-2 hover:text-pd-text-primary focus-visible:ring-2 focus-visible:ring-pd-accent"
       >
         <LogOut className="h-4 w-4" aria-hidden="true" />

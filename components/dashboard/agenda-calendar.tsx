@@ -103,6 +103,10 @@ export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negoc
 
   async function changeEstado(estado: (typeof ESTADOS)[number]) {
     if (!selected) return;
+    if (!navigator.onLine) {
+      toast.error("Sin conexión: cambiar el estado de una cita necesita internet");
+      return;
+    }
     const res = await fetch(`/api/citas/${selected.id}`, {
       method: "PATCH",
       headers: { "Content-Type": "application/json" },
