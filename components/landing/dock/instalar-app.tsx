@@ -7,7 +7,12 @@ import { Download, EllipsisVertical, Share, SquarePlus } from "lucide-react";
 type EventoInstalacion = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 // Instalar la app (PWA): botón real donde el navegador lo permite; en iPhone, los pasos de Safari.
-// No hay APK ni App Store: se instala desde el navegador.
+// D-137/D-138: además, APK e instalador de Windows desde el último Release de GitHub
+// (los archivos se suben con estos nombres fijos para que "latest" siempre apunte bien).
+const DESCARGAS = "https://github.com/JeyverMyers/citas-rapidas-1.0/releases/latest/download";
+const enlaceDescarga =
+  "font-medium text-dock-cobalt underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dock-cobalt";
+
 export function InstalarApp() {
   const [evento, setEvento] = useState<EventoInstalacion | null>(null);
   const [instalada, setInstalada] = useState(false);
@@ -69,6 +74,16 @@ export function InstalarApp() {
             </Paso>
           </ol>
         )}
+        <p className="mt-auto pt-6 text-[14px] text-dock-slate">
+          ¿Prefieres descargarla?{" "}
+          <a href={`${DESCARGAS}/CitasRapidas.apk`} className={enlaceDescarga}>
+            APK para Android
+          </a>{" "}
+          ·{" "}
+          <a href={`${DESCARGAS}/CitasRapidas-Setup.exe`} className={enlaceDescarga}>
+            Instalador para Windows
+          </a>
+        </p>
       </div>
 
       <div className="rounded-[16px] border border-dock-hairline bg-white p-6 md:p-8">
