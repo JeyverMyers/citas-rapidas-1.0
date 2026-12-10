@@ -27,7 +27,7 @@ const tooltip = {
 
 const ejes = {
   x: { stroke: TEXTO_SECUNDARIO, tickLine: false, axisLine: { stroke: LINEA }, fontSize: 12, dataKey: "etiqueta" },
-  y: { stroke: TEXTO_SECUNDARIO, tickLine: false, axisLine: false, fontSize: 12, width: 64, tickFormatter: pesosCortos },
+  y: { stroke: TEXTO_SECUNDARIO, tickLine: false, axisLine: false, fontSize: 12, width: 80, tickFormatter: pesosCortos },
 } as const;
 
 export function GraficoIngresosDias({ datos, resumen }: { datos: Punto[]; resumen: string }) {

@@ -67,7 +67,7 @@ export function Shell({
         <Sidebar {...sidebarProps} className="w-64" />
       </div>
 
-      <div className="flex min-h-screen flex-1 flex-col">
+      <div className="flex min-h-screen min-w-0 flex-1 flex-col">
         <header className="sticky top-0 z-10 flex h-14 items-center justify-between border-b border-pd-border-subtle bg-pd-canvas px-4 md:px-8">
           <div className="flex items-center gap-3">
             <button
