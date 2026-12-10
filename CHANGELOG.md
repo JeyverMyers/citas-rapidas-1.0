@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Reservas] — 2026-12-10 — No se ofrecen horas que ya pasaron
+
+- **Bug:** al reservar para hoy salían las horas desde la apertura aunque ya hubieran pasado (a las 2 p. m. se ofrecían las 9 a. m.). Ahora `computeFreeSlots` empieza en la hora actual de Bogotá; los días pasados no tienen horas.
+- **Servidor:** `POST /api/citas` rechaza una hora pasada aunque la manden a mano (`minutoMinimoReservable` en `lib/utils.ts`).
+- **Prueba:** 4 casos nuevos en `scripts/test-fechas.mts` (hoy, mañana, ayer, 11:30 p. m.).
+
 ## [Soporte y pruebas] — 2026-12-10 — Centro de ayuda y `npm test`
 
 - **Centro de ayuda (D-59, primera versión):** `/ayuda` en el panel, con preguntas frecuentes en tres grupos (empezar, agenda, cuenta y pagos) y botón "Escribir a soporte" por WhatsApp (L-V 9-6). Se ve también con la suscripción vencida; protegida en `middleware.ts`.

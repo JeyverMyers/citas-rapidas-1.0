@@ -25,6 +25,18 @@ export function hoyEnBogota(ahora: Date = new Date()): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: ZONA_NEGOCIO }).format(ahora);
 }
 
+/**
+ * Primer minuto del día (desde las 00:00, hora de Bogotá) en que todavía se puede empezar una cita
+ * en `fecha` (YYYY-MM-DD): 0 en días futuros, la hora actual hoy, Infinity en días pasados.
+ */
+export function minutoMinimoReservable(fecha: string, ahora: Date = new Date()): number {
+  const hoy = hoyEnBogota(ahora);
+  if (fecha > hoy) return 0;
+  if (fecha < hoy) return Number.POSITIVE_INFINITY;
+  // Bogotá es siempre UTC-5 (sin horario de verano).
+  return (ahora.getUTCHours() * 60 + ahora.getUTCMinutes() - 5 * 60 + 24 * 60) % (24 * 60);
+}
+
 /** Instante de una cita: su `fecha` (DATE, medianoche UTC) + minutos desde las 00:00, en hora de Bogotá. */
 export function instanteCita(fecha: Date, minutos: number): Date {
   const dia = fecha.toISOString().slice(0, 10);

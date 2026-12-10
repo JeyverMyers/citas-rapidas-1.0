@@ -9,7 +9,7 @@ import { checkRateLimit, ipDelRequest, rateLimitResponse } from "@/lib/rate-limi
 import { negocioAtiendePublico } from "@/lib/suscripciones";
 import { requireNegocioId, requireTenantAccess, tenantErrorResponse } from "@/lib/tenant";
 import { citasQuerySchema, crearCitaSchema } from "@/lib/validations";
-import { formatHora12, formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate } from "@/lib/utils";
+import { formatHora12, formatTimeLabel, parseTimeToDate, toMinutes, minutesToTimeDate, minutoMinimoReservable } from "@/lib/utils";
 
 const CITAS_MAX_PER_WINDOW = 30;
 const CITAS_WINDOW_MS = 60 * 60 * 1000;
@@ -121,6 +121,9 @@ export async function POST(req: NextRequest) {
 
     const startMin = toMinutes(parseTimeToDate(data.horaInicio));
     const endMin = startMin + servicio.duracion;
+    if (startMin < minutoMinimoReservable(data.fecha)) {
+      return NextResponse.json({ error: "Esa hora ya pasó. Elige otra." }, { status: 400 });
+    }
 
     // Fase 3.4d: rango horario dinámico desde el Horario efectivo real
     // (reemplaza el refine hardcoded 9-19 que se quitó en 3.4c).

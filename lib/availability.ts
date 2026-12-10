@@ -1,7 +1,7 @@
 import { EstadoCita, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createHold, getActiveHolds } from "@/lib/holds";
-import { formatHora12, formatTimeLabel, hoyEnBogota, minutesToTimeDate, toMinutes } from "@/lib/utils";
+import { formatHora12, formatTimeLabel, hoyEnBogota, minutesToTimeDate, minutoMinimoReservable, toMinutes } from "@/lib/utils";
 
 const OPEN_MIN = 9 * 60; // (Fase 3.1) ahora es FALLBACK, no horario fijo
 const CLOSE_MIN = 19 * 60;
@@ -151,7 +151,10 @@ export async function computeFreeSlots(params: {
   const holds = await getActiveHolds(params.profesionalId, params.fecha);
   const slots: { horaInicio: string; horaFin: string; startMin: number; endMin: number }[] = [];
 
+  // Hoy no se ofrecen horas que ya pasaron; días pasados quedan sin horas.
+  const minimo = minutoMinimoReservable(params.fecha);
   for (let start = horario.openMin; start + params.duracion <= horario.closeMin; start += STEP_MIN) {
+    if (start < minimo) continue;
     const end = start + params.duracion;
     const collision = busy.some((b) => overlaps(start, end, b.start, b.end));
     const held = holds.some((h) => overlaps(start, end, h.startMin, h.endMin));
