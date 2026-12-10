@@ -1,5 +1,16 @@
 # CHANGELOG
 
+## [Agenda] — 2026-12-10 — Citas legibles, estados con color y agenda del día en celular
+
+### Cambios
+- Las citas cortas ya no salen cortadas: cada hora mide 88 px (franjas de 15 min) y las citas simultáneas de distintos profesionales van lado a lado (`dayLayoutAlgorithm="no-overlap"`).
+- Cada cita muestra hora, cliente y profesional; el color es el del estado (pendiente, confirmada, en silla, completada, cancelada), con leyenda. Canceladas tachadas y apagadas. Antes el color era el del profesional.
+- Próxima cita arriba de la agenda (mismo componente del Dashboard, con Confirmar). Hoy resaltado y línea de la hora actual más visible; la vista abre en la hora actual; sin la fila vacía de "todo el día".
+- Celular: lista del día (`AgendaDia`) con flechas, "Volver a hoy" y estado en cada cita; reemplaza la vista de lista de la librería.
+
+### Verificación
+- tsc y lint OK. Visto con el demo a 1440 px y 375 px (sin desborde); navegación por día y detalle de la cita probados.
+
 ## [Panel y marca] — 2026-12-10 — Dashboard con contexto, Finanzas por período y logo CR nuevo
 
 ### Cambios

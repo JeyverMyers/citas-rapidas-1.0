@@ -32,7 +32,7 @@ function minutosAhoraBogota(ahora = new Date()): number {
 
 const diaSemanaCorto = new Intl.DateTimeFormat("es-CO", { weekday: "short", day: "numeric", timeZone: "UTC" });
 
-function etiquetaDia(fecha: string, hoy: string): string {
+export function etiquetaDia(fecha: string, hoy: string): string {
   if (fecha === hoy) return "Hoy";
   if (fecha === sumarDias(hoy, 1)) return "Mañana";
   const t = diaSemanaCorto.format(fechaDB(fecha)).replace(".", "");

@@ -324,6 +324,50 @@
   color: var(--pd-text-secondary, #a7a7a7);
   text-transform: capitalize;
 }
+/* Citas legibles (antes una cita de 25 min medía ~20 px y se cortaba): franja de 15 min = 22 px. */
+.agenda-panel .rbc-time-slot {
+  min-height: 22px;
+}
+.agenda-panel .rbc-timeslot-group {
+  min-height: 88px;
+}
+.agenda-panel .rbc-day-slot .rbc-timeslot-group .rbc-time-slot + .rbc-time-slot {
+  border-top-color: transparent !important;
+}
+.agenda-panel .rbc-day-slot .rbc-event {
+  padding: 3px 6px;
+}
+.agenda-panel .rbc-event-label {
+  display: none;
+}
+.agenda-panel .rbc-event:hover {
+  filter: brightness(1.15);
+}
+/* Sin citas de "todo el día": esa fila solo ocupaba alto. */
+.agenda-panel .rbc-time-header .rbc-allday-cell {
+  display: none;
+}
+.agenda-panel .rbc-time-header-content > .rbc-row.rbc-time-header-cell {
+  min-height: 0;
+}
+/* Hoy se reconoce sin buscarlo: encabezado en acento y línea de la hora actual. */
+.agenda-panel .rbc-header.rbc-today {
+  color: var(--pd-accent, #6798ff);
+  font-weight: 600;
+}
+.agenda-panel .rbc-current-time-indicator {
+  height: 2px;
+}
+.agenda-panel .rbc-current-time-indicator::before {
+  content: "";
+  position: absolute;
+  left: -4px;
+  top: -3px;
+  width: 8px;
+  height: 8px;
+  border-radius: 9999px;
+  background: var(--pd-accent, #6798ff);
+}
 .agenda-panel .rbc-agenda-empty {
   color: var(--pd-text-secondary, #a7a7a7);
 }

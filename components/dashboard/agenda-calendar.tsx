@@ -10,6 +10,9 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/components/u
 import { PanelButton, panelButtonVariants } from "@/components/ui/panel/panel-button";
 import { PanelEyebrow } from "@/components/ui/panel/panel-eyebrow";
 import { formatHora12, whatsappLink } from "@/lib/utils";
+import { AgendaDia, EstadoChip } from "@/components/dashboard/agenda-dia";
+import { ProximaCita, type ProximaCitaDatos } from "@/components/dashboard/proxima-cita";
+import { COLOR_ESTADO, ESTADOS, ETIQUETA_ESTADO, LEYENDA, estadoInactivo } from "@/components/dashboard/estado-cita";
 import "react-big-calendar/lib/css/react-big-calendar.css";
 
 const locales = { es };
@@ -52,20 +55,8 @@ export type CitaEvent = {
   end: Date;
   telefono: string;
   estado: string;
-  color: string;
 };
 
-const ESTADOS = ["pendiente", "confirmada", "en_silla", "completada", "cancelada", "no_show"] as const;
-const ETIQUETA_ESTADO: Record<string, string> = {
-  pendiente: "Pendiente",
-  confirmada: "Confirmada",
-  en_silla: "En silla",
-  completada: "Completada",
-  cancelada: "Cancelada",
-  no_show: "No asistió",
-};
-
-const VISTAS_MOVIL: View[] = ["agenda", "day"];
 const VISTAS_ESCRITORIO: View[] = ["month", "week", "day", "agenda"];
 
 // Mismo estilo que el resto del producto ("3:00 p. m."); date-fns en español daba "3:00 PM".
@@ -86,7 +77,27 @@ const mensajeRecordatorio = (c: CitaEvent, negocio: string) =>
   `${format(c.start, "EEEE d 'de' MMMM", { locale: es })} a las ${horaCorta(c.start)} en ${negocio}. ` +
   "Si no puedes asistir, avísanos por aquí para liberar el espacio.";
 
-export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negocio: string }) {
+// Una hora = 4 franjas de 15 min a 22 px (.agenda-panel): una cita de 25 min mide ~37 px y se lee entera.
+const PASO_MIN = 15;
+const FRANJAS = 4;
+const HORA_MIN = 7;
+const HORA_MAX = 21;
+const enHora = (h: number) => new Date(1970, 0, 1, h);
+
+/** Contenido de la cita en Semana/Día: hora y cliente arriba (lo que el profesional busca), quién la atiende abajo. */
+function EventoCita({ event }: { event: CitaEvent }) {
+  return (
+    <span className="block leading-tight" title={`${horaCorta(event.start)} · ${event.cliente} · ${event.servicio} · ${event.profesional}`}>
+      <span className="block truncate text-[11px] font-semibold tabular-nums">{horaCorta(event.start)}</span>
+      <span className={`block truncate text-[12px] font-medium ${estadoInactivo(event.estado) ? "line-through" : ""}`}>{event.cliente}</span>
+      <span className="block truncate text-[11px] opacity-75">{event.profesional}</span>
+    </span>
+  );
+}
+
+type Props = { events: CitaEvent[]; negocio: string; proxima: ProximaCitaDatos | null };
+
+export function AgendaCalendar({ events, negocio, proxima }: Props) {
   const [selected, setSelected] = useState<CitaEvent | null>(null);
   const [view, setView] = useState<View>("week");
   const [esMovil, setEsMovil] = useState(false);
@@ -96,11 +107,19 @@ export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negoc
   useEffect(() => {
     if (window.matchMedia("(max-width: 767px)").matches) {
       setEsMovil(true);
-      setView("agenda");
     }
   }, []);
   const [date, setDate] = useState(new Date());
-  const mapped = useMemo(() => events, [events]);
+  // El rango visible se abre si hay citas fuera de 7 a. m. – 9 p. m.; nunca se corta una cita.
+  const { min, max } = useMemo(() => {
+    const desde = Math.min(HORA_MIN, ...events.map((e) => e.start.getHours()));
+    const hasta = Math.max(HORA_MAX, ...events.map((e) => e.end.getHours() + (e.end.getMinutes() ? 1 : 0)));
+    return { min: enHora(desde), max: enHora(Math.min(hasta, 23)) };
+  }, [events]);
+  const [scrollA] = useState(() => {
+    const d = new Date();
+    return enHora(Math.max(HORA_MIN, d.getHours() - 1));
+  });
 
   async function changeEstado(estado: (typeof ESTADOS)[number]) {
     if (!selected) return;
@@ -123,37 +142,58 @@ export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negoc
 
   return (
     <div className="space-y-4">
-      <div
-        className={`agenda-panel overflow-x-auto rounded-pd border border-pd-border-subtle bg-pd-surface-1 p-3 ${
-          esMovil ? "h-[70vh] min-h-[480px]" : "h-[720px]"
-        }`}
-      >
-        <Calendar
-          localizer={localizer}
-          events={mapped}
-          startAccessor="start"
-          endAccessor="end"
-          view={view}
-          views={esMovil ? VISTAS_MOVIL : VISTAS_ESCRITORIO}
-          onView={setView}
-          date={date}
-          onNavigate={setDate}
-          culture="es"
-          messages={MENSAJES}
-          formats={FORMATOS}
-          length={7}
-          onSelectEvent={(ev) => setSelected(ev as CitaEvent)}
-          eventPropGetter={(event) => ({
-            style: {
-              backgroundColor: "#313131",
-              color: "#ffffff",
-              borderRadius: 4,
-              border: "none",
-              borderLeft: `3px solid ${(event as CitaEvent).color}`,
-            },
-          })}
-        />
-      </div>
+      {proxima && <ProximaCita cita={proxima} />}
+      {esMovil ? (
+        <AgendaDia events={events} fecha={date} onFecha={setDate} onSelect={setSelected} horaCorta={horaCorta} />
+      ) : (
+        <div className="agenda-panel h-[760px] rounded-pd border border-pd-border-subtle bg-pd-surface-1 p-3">
+          <Calendar
+            localizer={localizer}
+            events={events}
+            startAccessor="start"
+            endAccessor="end"
+            view={view}
+            views={VISTAS_ESCRITORIO}
+            onView={setView}
+            date={date}
+            onNavigate={setDate}
+            culture="es"
+            messages={MENSAJES}
+            formats={FORMATOS}
+            length={7}
+            step={PASO_MIN}
+            timeslots={FRANJAS}
+            min={min}
+            max={max}
+            scrollToTime={scrollA}
+            // Citas simultáneas de distintos profesionales van lado a lado, sin taparse.
+            dayLayoutAlgorithm="no-overlap"
+            components={{ event: EventoCita }}
+            onSelectEvent={(ev) => setSelected(ev as CitaEvent)}
+            eventPropGetter={(event) => {
+              const { estado } = event as CitaEvent;
+              const color = COLOR_ESTADO[estado] ?? "#a7a7a7";
+              return {
+                className: `cita-${estado}`,
+                style: {
+                  backgroundColor: `color-mix(in srgb, ${color} 16%, #1e1e1e)`,
+                  border: `1px solid color-mix(in srgb, ${color} 60%, transparent)`,
+                  color: "#ffffff",
+                  borderRadius: 6,
+                  opacity: estadoInactivo(estado) ? 0.6 : 1,
+                },
+              };
+            }}
+          />
+        </div>
+      )}
+      <ul aria-label="Colores por estado" className="hidden flex-wrap md:flex gap-x-5 gap-y-1">
+        {LEYENDA.map((e) => (
+          <li key={e}>
+            <EstadoChip estado={e} />
+          </li>
+        ))}
+      </ul>
       <Dialog open={!!selected} onOpenChange={() => setSelected(null)}>
         <DialogContent className="border-pd-border-medium bg-pd-surface-2 font-pd text-pd-text-primary">
           <DialogHeader>
@@ -162,6 +202,7 @@ export function AgendaCalendar({ events, negocio }: { events: CitaEvent[]; negoc
               {selected?.servicio} · {selected?.profesional}
               {selected ? ` · ${horaCorta(selected.start)} – ${horaCorta(selected.end)}` : null}
             </DialogDescription>
+            {selected ? <EstadoChip estado={selected.estado} /> : null}
           </DialogHeader>
           <div className="space-y-2">
             <PanelEyebrow>Estado</PanelEyebrow>
