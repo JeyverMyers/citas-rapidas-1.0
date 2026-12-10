@@ -17,8 +17,15 @@ export async function generateMetadata({ params: p }: { params: Promise<{ slug: 
   };
 }
 
-export default async function ReservarPage({ params: p }: { params: Promise<{ slug: string }> }) {
+export default async function ReservarPage({
+  params: p,
+  searchParams: sp,
+}: {
+  params: Promise<{ slug: string }>;
+  searchParams: Promise<{ servicio?: string | string[] }>;
+}) {
   const params = await p;
+  const { servicio } = await sp;
   const negocio = await prisma.negocio.findUnique({
     where: { slug: params.slug },
     include: {
@@ -52,6 +59,8 @@ export default async function ReservarPage({ params: p }: { params: Promise<{ sl
         fotoUrl: b.fotoUrl,
       }))}
       cargadoEn={Date.now()}
+      // Solo se acepta un servicio activo de ESTE negocio; cualquier otro valor se ignora.
+      servicioInicial={negocio.servicios.find((s) => s.id === servicio)?.id}
     />
     </MundoDock>
   );

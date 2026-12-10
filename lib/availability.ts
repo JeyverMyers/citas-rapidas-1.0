@@ -1,7 +1,7 @@
 import { EstadoCita, Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { createHold, getActiveHolds } from "@/lib/holds";
-import { formatHora12, formatTimeLabel, minutesToTimeDate, toMinutes } from "@/lib/utils";
+import { formatHora12, formatTimeLabel, hoyEnBogota, minutesToTimeDate, toMinutes } from "@/lib/utils";
 
 const OPEN_MIN = 9 * 60; // (Fase 3.1) ahora es FALLBACK, no horario fijo
 const CLOSE_MIN = 19 * 60;
@@ -64,6 +64,14 @@ export async function getHorarioEfectivo(
     if (!override.activo) return null;
     return { openMin: toMinutes(override.horaInicio), closeMin: toMinutes(override.horaFin), source: "profesional" };
   }
+  return getHorarioNegocioDia(negocioId, diaSemana);
+}
+
+/** Horario general del negocio para un día (sin overrides de profesional); null = cerrado. */
+export async function getHorarioNegocioDia(
+  negocioId: string,
+  diaSemana: number
+): Promise<{ openMin: number; closeMin: number; source: "negocio" | "fallback" } | null> {
   const horarioNegocio = await prisma.horario.findFirst({
     where: { negocioId, profesionalId: null, diaSemana },
     orderBy: { id: "asc" },
@@ -74,6 +82,15 @@ export async function getHorarioEfectivo(
     return { openMin: toMinutes(horarioNegocio.horaInicio), closeMin: toMinutes(horarioNegocio.horaFin), source: "negocio" };
   }
   return { openMin: OPEN_MIN, closeMin: CLOSE_MIN, source: "fallback" };
+}
+
+/** Horas de atención de hoy (hora de Bogotá) como "9:00 a. m. – 7:00 p. m."; null si hoy cierra. */
+export async function getHorarioHoyNegocio(negocioId: string): Promise<string | null> {
+  const diaSemana = new Date(`${hoyEnBogota()}T00:00:00.000Z`).getUTCDay();
+  const horario = await getHorarioNegocioDia(negocioId, diaSemana);
+  if (!horario) return null;
+  const etiqueta = (min: number) => formatHora12(formatTimeLabel(minutesToTimeDate(min)));
+  return `${etiqueta(horario.openMin)} – ${etiqueta(horario.closeMin)}`;
 }
 
 const DIAS_CORTOS = ["Dom", "Lun", "Mar", "Mié", "Jue", "Vie", "Sáb"];

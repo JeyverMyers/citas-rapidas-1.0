@@ -1,5 +1,14 @@
 # CHANGELOG
 
+## [Reservas] — 2026-12-10 — Página del negocio más vendible
+
+- **Portada:** tarjeta con el color del negocio y profundidad, el logo enmarcado, el nombre grande y un chip "Abierto hoy · horario" o "Hoy cerrado" (horario de hoy en hora de Bogotá, nuevo `getHorarioHoyNegocio`).
+- **Tarjetas de datos:** dirección con "Cómo llegar" (Google Maps), horario, WhatsApp e Instagram. Cada tarjeta es el enlace completo.
+- **Servicios:** botón "Reservar" en cada uno. Abre el asistente con ese servicio ya elegido (`?servicio=`); el servidor solo acepta servicios activos del mismo negocio.
+- **Equipo:** tarjetas con foto y nombre, con el título según el nicho (Barberos, Manicuristas…).
+- **Celular:** botón "Reservar ahora" fijo abajo.
+- **Sin cambios en la base:** solo datos reales, sin reseñas ni calificaciones inventadas. La portada con foto, el eslogan y las fotos por servicio quedan para después; requieren migración.
+
 ## [WhatsApp] — 2026-12-10 — Recordatorios automáticos: listos en código, esperando aprobación de Meta
 
 > Corrige la entrada anterior ("verificados en producción", commit `8f17347`): el envío de las 7:45 a. m. devolvió OK con ID de mensaje, pero el mensaje **nunca llegó**. La API de Meta acepta el envío aunque después no lo entregue.

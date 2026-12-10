@@ -33,6 +33,7 @@ export function BookingWizard({
   servicios,
   profesionales,
   cargadoEn,
+  servicioInicial,
 }: {
   negocio: { id: string; slug: string; nombre: string; colorPrimario: string; whatsapp: string | null };
   tipoNegocio: TipoNegocio;
@@ -40,13 +41,15 @@ export function BookingWizard({
   profesionales: Profesional[];
   /** D-111: instante (ms) en que el servidor sirvió la página; el anti-spam mide desde ahí. */
   cargadoEn: number;
+  /** Servicio elegido desde la página del negocio (`?servicio=`), ya validado por el servidor. */
+  servicioInicial?: string;
 }) {
   const color = colorNegocio(negocio.colorPrimario);
   const relleno = { backgroundColor: color.fondo, color: color.texto };
   const L = getLabels(tipoNegocio);
   const STEPS = ["Servicio", L.profesionalSingular, "Hora", "Confirmar"];
   const [step, setStep] = useState(1);
-  const [servicioId, setServicioId] = useState<string>(servicios[0]?.id ?? "");
+  const [servicioId, setServicioId] = useState<string>(servicioInicial ?? servicios[0]?.id ?? "");
   const [profesionalId, setProfesionalId] = useState<string>(ANY);
   const [fecha, setFecha] = useState(format(new Date(), "yyyy-MM-dd"));
   const [slots, setSlots] = useState<Slot[]>([]);
