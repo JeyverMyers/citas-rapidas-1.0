@@ -1,5 +1,18 @@
 # CHANGELOG
 
+## [Panel y marca] — 2026-12-10 — Dashboard con contexto, Finanzas por período y logo CR nuevo
+
+### Cambios
+- Dashboard (`dd4e0f2`): próxima cita con Confirmar; los 4 indicadores contra ayer; ocupación real (minutos reservados ÷ horario efectivo menos bloqueos); ingresos de 7 días, por profesional con %, servicios más pedidos, horas pico, pendientes por confirmar y clientes nuevos. Ingreso = citas atendidas (completada, en silla), decisión del dueño 2026-12-09.
+- Finanzas (`7404768`): selector Mes/Semana/Día en la URL, ingresos con comparación, abonos, ticket promedio, por cobrar, evolución de 6 meses, por método, por servicio y por profesional con comisión. Shell con `min-w-0`: las tablas ya no ensanchan la página en celular.
+- Marca (`dd2f27e`): logo CR en vector (`lib/marca.ts`) como única fuente; `scripts/generar-iconos.mts` genera favicon, icon.svg y PNG; `MarcaCR` en landing y login; pantalla de inicio de iPhone; animación al abrir la app instalada (`BienvenidaApp`, una vez por sesión, respeta movimiento reducido).
+- Release 1.0.1 en GitHub: APK (versionCode 2) y instalador de Windows con el logo nuevo.
+
+### Verificación
+- `tsc --noEmit` y lint OK; `npx tsx scripts/check-metricas.mts` OK. Dashboard y Finanzas vistos a 1440 y 375 px con el demo en la base de desarrollo.
+- APK del Release: firma con la huella de `assetlinks.json` (CC:93:F6…), versión 1.0.1; `/descargar` redirige bien en Android y Windows.
+- Pendiente: probar la animación y el ícono en un Android real con la app instalada.
+
 ## [D-57 Sesión 3, parcial] — 2026-10-16 — Super-admin en Dovetail, componentes compartidos y cambio de contraseña
 
 ### Cambios
