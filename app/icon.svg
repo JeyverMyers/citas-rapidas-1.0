@@ -1,5 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-  <rect width="512" height="512" rx="96" fill="#0F0F0F"/>
-  <circle cx="256" cy="256" r="170" fill="#C5A880"/>
-  <text x="256" y="256" font-family="Arial, sans-serif" font-size="180" font-weight="bold" fill="#0F0F0F" text-anchor="middle" dominant-baseline="central">CR</text>
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000"><rect width="1000" height="1000" rx="220" fill="#F4F6F8"/><g transform="translate(66.74 73.11) scale(0.53030)"><defs><linearGradient id="cr" gradientUnits="userSpaceOnUse" x1="640" y1="560" x2="1180" y2="1380"><stop offset="0" stop-color="#0B2147"/><stop offset="0.55" stop-color="#047A7A"/><stop offset="1" stop-color="#14B8A0"/></linearGradient></defs><g fill="none" stroke="url(#cr)" stroke-width="158" stroke-linecap="round" stroke-linejoin="round"><path d="M1057 341A522 522 0 1 0 1049 1267"/><path d="M689 1110V600Q689 522 767 522H1120A175 175 0 0 1 1120 872H895L1345 1330"/></g></g></svg>

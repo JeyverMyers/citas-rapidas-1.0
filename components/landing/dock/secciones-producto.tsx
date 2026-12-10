@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { MarcaCR } from "@/components/marca-cr";
 import Link from "next/link";
 import type { TipoNegocio } from "@prisma/client";
 import { CalendarClock, LockKeyhole, MessageCircle } from "lucide-react";
@@ -13,9 +14,7 @@ export function Encabezado() {
     <header className="sticky top-0 z-40 border-b border-dock-hairline bg-white/90 backdrop-blur-sm">
       <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between gap-4 px-4 md:px-8">
         <Link href="/" className="flex items-center gap-2.5 whitespace-nowrap rounded-[8px] text-[16px] font-semibold text-dock-ink sm:text-[17px]">
-          <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-dock-ink text-[13px] font-bold text-white">
-            CR
-          </span>
+          <MarcaCR id="cr-encabezado" className="h-8 w-8 shrink-0" />
           Citas Rápidas
         </Link>
         <nav aria-label="Principal" className="hidden items-center gap-1 text-[15px] font-medium text-dock-ink lg:flex">

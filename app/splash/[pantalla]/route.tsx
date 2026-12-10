@@ -1,10 +1,14 @@
 import { ImageResponse } from "next/og";
 import { pantallaIos } from "@/lib/pantallas-ios";
+import { svgMarca } from "@/lib/marca";
+
+// Logo sobre la loseta clara, como el ícono de la app (scripts/generar-iconos.mts).
+const LOSETA = `data:image/svg+xml;base64,${btoa(svgMarca({ radio: 220, escala: 0.7 }))}`;
 
 // Edge, igual que app/apple-icon.tsx (D-116: next/og en Node no cargaba su fuente en Windows).
 export const runtime = "edge";
 
-// D-135: pantalla de inicio de la PWA en iPhone; mismo dibujo que el ícono (app/apple-icon.tsx).
+// D-135: pantalla de inicio de la PWA en iPhone; mismo dibujo que el ícono de la app.
 export async function GET(_req: Request, { params }: { params: Promise<{ pantalla: string }> }) {
   const p = pantallaIos((await params).pantalla);
   if (!p) return new Response("No encontrada", { status: 404 });
@@ -24,21 +28,8 @@ export async function GET(_req: Request, { params }: { params: Promise<{ pantall
           background: "#0F0F0F",
         }}
       >
-        <div
-          style={{
-            width: circulo,
-            height: circulo,
-            borderRadius: circulo / 2,
-            background: "#C5A880",
-            color: "#0F0F0F",
-            fontSize: Math.round(circulo * 0.37),
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-          }}
-        >
-          CR
-        </div>
+        {/* eslint-disable-next-line @next/next/no-img-element -- next/og dibuja con <img>, no con next/image */}
+        <img src={LOSETA} width={circulo} height={circulo} alt="" />
         <div style={{ marginTop: Math.round(circulo * 0.3), color: "#F5F5F5", fontSize: Math.round(width * 0.065) }}>
           Citas Rápidas
         </div>

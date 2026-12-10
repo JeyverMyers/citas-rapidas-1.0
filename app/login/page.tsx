@@ -2,6 +2,7 @@
 
 import { FormEvent, useEffect, useState } from "react";
 import Link from "next/link";
+import { MarcaCR } from "@/components/marca-cr";
 import { signIn } from "next-auth/react";
 import { useSearchParams } from "next/navigation";
 import { ArrowLeft, CalendarCheck, Eye, EyeOff } from "lucide-react";
@@ -17,9 +18,7 @@ const AGENDA = [
 function Marca() {
   return (
     <Link href="/" className="flex w-fit items-center gap-2.5 rounded-[8px] text-[17px] font-semibold text-dock-ink">
-      <span aria-hidden="true" className="flex h-8 w-8 items-center justify-center rounded-[10px] bg-dock-ink text-[13px] font-bold text-white">
-        CR
-      </span>
+      <MarcaCR id="cr-login" className="h-8 w-8 shrink-0" />
       Citas Rápidas
     </Link>
   );
