@@ -1,5 +1,10 @@
 # CHANGELOG
 
+## [WhatsApp] — 2026-12-10 — Recordatorios automáticos verificados en producción
+
+- Prueba real: cita de prueba a las 8:30 a. m. con un número autorizado; el cron de las 7:45 a. m. respondió `total 1, enviados 1, fallidos 0` y marcó `recordatorioEnviadoAt`. Meta aceptó la plantilla `recordatorio_cita` y el Phone Number ID de Vercel.
+- Sigue en modo prueba de Meta: solo llega a números autorizados hasta verificar el negocio (D-128).
+
 ## [Agenda] — 2026-12-10 — Citas legibles, estados con color y agenda del día en celular
 
 ### Cambios
