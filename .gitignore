@@ -50,3 +50,7 @@ desktop/node_modules/
 desktop/dist/
 android/*
 !android/twa-manifest.json
+
+# Prueba de carga (datos locales)
+carga/negocio.json
+carga/resultado*.json
