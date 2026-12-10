@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## [Soporte y pruebas] — 2026-12-10 — Centro de ayuda y `npm test`
+
+- **Centro de ayuda (D-59, primera versión):** `/ayuda` en el panel, con preguntas frecuentes en tres grupos (empezar, agenda, cuenta y pagos) y botón "Escribir a soporte" por WhatsApp (L-V 9-6). Se ve también con la suscripción vencida; protegida en `middleware.ts`.
+- **`npm test`:** corre las 25 suites de `scripts/test-*.mts` y resume; `npm test -- wompi` filtra por nombre. Las que tocan la base se niegan fuera de desarrollo.
+- **Deudas cerradas al verificar:** D-114 (ya en Next 15.5.29) y D-132 (sesiones invalidadas al cambiar la contraseña, columna presente en producción).
+
 ## [Reservas] — 2026-12-10 — Página del negocio más vendible
 
 - **Portada:** tarjeta con el color del negocio y profundidad, el logo enmarcado, el nombre grande y un chip "Abierto hoy · horario" o "Hoy cerrado" (horario de hoy en hora de Bogotá, nuevo `getHorarioHoyNegocio`).

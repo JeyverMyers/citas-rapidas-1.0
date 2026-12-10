@@ -12,6 +12,7 @@ import {
   Settings,
   LogOut,
   UserRound,
+  LifeBuoy,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { getLabels } from "@/lib/nicho";
@@ -57,6 +58,7 @@ export function Sidebar({
     soloPago
       ? { href: SUSCRIPCION_PATH, label: "Suscripción", icon: Settings }
       : { href: "/configuracion", label: "Configuración", icon: Settings },
+    { href: "/ayuda", label: "Ayuda", icon: LifeBuoy },
   ];
   return (
     <aside className={cn("flex h-full flex-col border-r border-pd-border-subtle bg-pd-surface-1 p-4 font-pd", className)}>
@@ -76,7 +78,7 @@ export function Sidebar({
       <nav aria-label="Navegación del panel" className="flex flex-1 flex-col gap-1">
         {items.map((item) => {
           const Icon = item.icon;
-          const deshabilitado = soloPago && item.href !== SUSCRIPCION_PATH;
+          const deshabilitado = soloPago && item.href !== SUSCRIPCION_PATH && item.href !== "/ayuda";
           if (deshabilitado) {
             return (
               <span
