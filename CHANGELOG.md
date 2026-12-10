@@ -1,9 +1,19 @@
 # CHANGELOG
 
-## [WhatsApp] — 2026-12-10 — Recordatorios automáticos verificados en producción
+## [WhatsApp] — 2026-12-10 — Recordatorios automáticos: listos en código, esperando aprobación de Meta
 
-- Prueba real: cita de prueba a las 8:30 a. m. con un número autorizado; el cron de las 7:45 a. m. respondió `total 1, enviados 1, fallidos 0` y marcó `recordatorioEnviadoAt`. Meta aceptó la plantilla `recordatorio_cita` y el Phone Number ID de Vercel.
-- Sigue en modo prueba de Meta: solo llega a números autorizados hasta verificar el negocio (D-128).
+> Corrige la entrada anterior ("verificados en producción", commit `8f17347`): el envío de las 7:45 a. m. devolvió OK con ID de mensaje, pero el mensaje **nunca llegó**. La API de Meta acepta el envío aunque después no lo entregue.
+
+- **Número de prueba descartado:** el "Test Number" de Meta no entregaba ni la plantilla `hello_world`.
+- **Número +1 555 descartado:** es un número regalado por Meta y responde `131037` (pide aprobar el nombre visible), aunque la API diga `AVAILABLE_WITHOUT_REVIEW`.
+- **Número en producción:** +57 312 6730684 (Phone Number ID `1526601533872434`), una SIM propia registrada en la Cloud API, en la cuenta de producción (WABA `1142177418839594`). Estado `CONNECTED`, `CLOUD_API`.
+- **Plantilla:** `recordatorio_cita` creada en la cuenta de producción (Utilidad, idioma `es`, 6 variables). Estado `PENDING`: en revisión de Meta desde la mañana del 10 dic.
+- **Vercel:** `WHATSAPP_PHONE_NUMBER_ID` apunta al número +57, el token es del usuario del sistema con acceso a la cuenta de producción y `WHATSAPP_PLANTILLA_IDIOMA=es`.
+- **Lección:** Meta revisa el número antes que la plantilla, así que un `131037` oculta un `132001` (idioma o plantilla). El diagnóstico se hizo con el Graph API Explorer sin exponer tokens.
+- **Pendiente:**
+  - Confirmar la entrega real cuando Meta apruebe la plantilla.
+  - Verificar el negocio en Meta para subir de 250 conversaciones al día (D-128).
+  - Webhook de estado de entrega, para no depender del OK de la API.
 
 ## [Agenda] — 2026-12-10 — Citas legibles, estados con color y agenda del día en celular
 
