@@ -1,15 +1,15 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
+import Image from "next/image";
 import { Download, EllipsisVertical, Share, SquarePlus } from "lucide-react";
+import { URL_APK, URL_INSTALADOR_WINDOWS } from "@/lib/descargas";
 
 // Evento no estándar de Chrome/Android para ofrecer la instalación de la PWA.
 type EventoInstalacion = Event & { prompt: () => Promise<void>; userChoice: Promise<{ outcome: string }> };
 
 // Instalar la app (PWA): botón real donde el navegador lo permite; en iPhone, los pasos de Safari.
-// D-137/D-138: además, APK e instalador de Windows desde el último Release de GitHub
-// (los archivos se suben con estos nombres fijos para que "latest" siempre apunte bien).
-const DESCARGAS = "https://github.com/JeyverMyers/citas-rapidas-1.0/releases/latest/download";
+// D-137/D-138: además, APK e instalador de Windows, y un QR a /descargar para mostrar en el negocio.
 const enlaceDescarga =
   "font-medium text-dock-cobalt underline-offset-4 hover:underline focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dock-cobalt";
 
@@ -76,11 +76,11 @@ export function InstalarApp() {
         )}
         <p className="mt-auto pt-6 text-[14px] text-dock-slate">
           ¿Prefieres descargarla?{" "}
-          <a href={`${DESCARGAS}/CitasRapidas.apk`} className={enlaceDescarga}>
+          <a href={URL_APK} className={enlaceDescarga}>
             APK para Android
           </a>{" "}
           ·{" "}
-          <a href={`${DESCARGAS}/CitasRapidas-Setup.exe`} className={enlaceDescarga}>
+          <a href={URL_INSTALADOR_WINDOWS} className={enlaceDescarga}>
             Instalador para Windows
           </a>
         </p>
@@ -102,6 +102,25 @@ export function InstalarApp() {
             </span>
           </Paso>
         </ol>
+      </div>
+
+      <div className="flex flex-col items-center gap-6 rounded-[16px] border border-dock-hairline bg-white p-6 text-center sm:flex-row sm:text-left md:col-span-2 md:p-8">
+        <Image
+          src="/qr-descargar.svg"
+          alt="Código QR para descargar Citas Rápidas"
+          width={176}
+          height={176}
+          unoptimized
+          className="h-44 w-44 shrink-0 rounded-[8px]"
+        />
+        <div>
+          <p className="text-[22px] font-semibold text-dock-ink">Muéstralo en tu negocio</p>
+          <p className="mt-2 max-w-[52ch] text-[15px] leading-relaxed text-dock-slate">
+            Tus clientes lo escanean con la cámara y listo: en Android se descarga la app, en iPhone ven cómo
+            agregarla a inicio y en un computador con Windows baja el instalador. Sin dictar direcciones ni buscar
+            enlaces.
+          </p>
+        </div>
       </div>
     </div>
   );
